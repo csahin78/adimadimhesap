@@ -13,6 +13,7 @@ ARACLAR = [  # (kaynak, slug, menü adı, kısa açıklama, ikon)
  ("kidem-ihbar-tazminati.html", "kidem-tazminati-hesaplama", "Kıdem ve İhbar Tazminatı", "Çalışma süresi, tavan ve kesintilerle net tazminat.", "📄"),
  ("kredi-hesaplama.html", "kredi-hesaplama", "Kredi Hesaplama", "KKDF ve BSMV dahil taksit; vade ve faiz karşılaştırması.", "🏦"),
  ("mevduat-faizi-hesaplama.html", "mevduat-faizi-hesaplama", "Mevduat Faizi", "Stopaj dahil net getiri, teklif karşılaştırma, vade yenileme.", "💰"),
+ ("kira-artis-hesaplama.html", "kira-artis-hesaplama", "Kira Artışı", "Yenileme ayına göre yasal tavan; TÜFE, ÜFE veya kendi oranınızla yeni kira.", "🏠"),
 ]
 
 LOGO = '<svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#2f6fdd"/><path d="M15 44 L27 32 L35 39 L49 22" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M40 22 H49 V31" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
@@ -141,7 +142,7 @@ page("iletisim", "İletişim", f"{AD} ile iletişim: hata bildirimi, araç öner
      f"""<h1>İletişim</h1><section class="card prose">
 <p>Hesaplamada bir hata gördüyseniz, bir oran güncel değilse veya yeni bir araç öneriniz varsa yazın: <strong>iletisim@adimadimhesap.com</strong></p>
 <p>Hata bildirirken hangi aracı kullandığınızı, girdiğiniz değerleri ve beklediğiniz sonucu yazarsanız en kısa sürede düzeltiriz.</p>
-<p>Instagram: <strong>@adimadimhesap</strong></p></section>""", "iletisim")
+</section>""", "iletisim")
 
 # 404
 page("404", "Sayfa bulunamadı", "Aradığınız sayfa yok.", f"""<h1>Sayfa bulunamadı</h1><p class="sub">Aradığınız adres taşınmış veya hiç olmamış olabilir.</p><div class="araclar">{kartlar}</div>""")
