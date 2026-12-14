@@ -54,6 +54,7 @@ def footer():
 def meta(slug, title, desc):
     url = f"{SITE}/{slug}/" if slug else SITE + "/"
     return f"""<link rel="canonical" href="{url}">
+<meta name="msvalidate.01" content="17B1DA964818FA3CAF1C89E551C174F9">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/logo-512.png">
 <meta property="og:type" content="website"><meta property="og:site_name" content="{AD}">
