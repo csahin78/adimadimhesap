@@ -19,3 +19,12 @@ Adım adım açıklamalı kişisel finans hesaplama araçları (maaş, emeklilik
 | Emeklilik tabloları | Yasa değişince | `emeklilik-hesaplama.html` → `EYT`, `Y2008` |
 
 Her değişiklikten sonra: `python3 faq_ld.py && python3 build.py`
+
+## Arama motoru kayıtları
+
+| Servis | Hesap | Doğrulama | Sitemap |
+|---|---|---|---|
+| Google Search Console | csahin78@gmail.com | DNS TXT (`google-site-verification=…`) | gönderildi (14.12.2026) |
+| Bing Webmaster Tools | csahin78@gmail.com | DNS CNAME `cc87ebc66905cbe8bd6443844cc69786 → verify.bing.com` (+ `msvalidate.01` meta etiketi tüm sayfalarda) | gönderildi (14.12.2026) |
+
+Not: Bing'in meta etiketi doğrulaması Cloudflare Bot Fight Mode yüzünden başarısız oldu ("Body tag not found"); CNAME yöntemi çalıştı. DNS kaydını ve meta etiketini silmeyin.
