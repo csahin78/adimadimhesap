@@ -155,6 +155,28 @@ for f in ["og.png", "logo-512.png"]:
 urls += [f"{SITE}/hakkinda/", f"{SITE}/gizlilik/", f"{SITE}/iletisim/"]
 (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
     "".join(f"  <url><loc>{u}</loc><lastmod>{TODAY}</lastmod></url>\n" for u in urls) + "</urlset>\n", encoding="utf-8")
-(OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n", encoding="utf-8")
+(OUT / "robots.txt").write_text(f"""User-agent: *
+Allow: /
+# Cloudflare e-posta gizleme bağlantıları (dizine eklenmesin)
+Disallow: /cdn-cgi/
+
+# Yapay zekâ eğitiminde kullanılmasın (arama sonuçlarını etkilemez)
+User-agent: Google-Extended
+Disallow: /
+
+User-agent: Applebot-Extended
+Disallow: /
+
+User-agent: GPTBot
+Disallow: /
+
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: CCBot
+Disallow: /
+
+Sitemap: {SITE}/sitemap.xml
+""", encoding="utf-8")
 (OUT / "_headers").write_text("/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n", encoding="utf-8")
 print("kuruldu:", *sorted(str(p.relative_to(OUT)) for p in OUT.rglob("*") if p.is_file()), sep="\n  ")

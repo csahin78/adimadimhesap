@@ -1,3 +1,22 @@
 User-agent: *
 Allow: /
+# Cloudflare e-posta gizleme bağlantıları (dizine eklenmesin)
+Disallow: /cdn-cgi/
+
+# Yapay zekâ eğitiminde kullanılmasın (arama sonuçlarını etkilemez)
+User-agent: Google-Extended
+Disallow: /
+
+User-agent: Applebot-Extended
+Disallow: /
+
+User-agent: GPTBot
+Disallow: /
+
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: CCBot
+Disallow: /
+
 Sitemap: https://adimadimhesap.com/sitemap.xml
