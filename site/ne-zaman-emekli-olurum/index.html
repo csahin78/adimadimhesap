@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ne Zaman Emekli Olurum? – SSK (4/a) Emeklilik Hesaplama 2026 | Adım Adım Hesap</title>
+<link rel="canonical" href="https://adimadimhesap.com/ne-zaman-emekli-olurum/">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/logo-512.png">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Adım Adım Hesap">
+<meta property="og:title" content="Ne Zaman Emekli Olurum? – SSK (4/a) Emeklilik Hesaplama 2026"><meta property="og:description" content="Sigorta giriş tarihinize, doğum tarihinize ve prim gününüze göre ne zaman emekli olacağınızı hesaplayın. EYT, 1999-2008 kademeli ve 2008 sonrası şartlar adım adım.">
+<meta property="og:url" content="https://adimadimhesap.com/ne-zaman-emekli-olurum/"><meta property="og:image" content="https://adimadimhesap.com/og.png"><meta property="og:locale" content="tr_TR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Sigorta giriş tarihinize, doğum tarihinize ve prim gününüze göre ne zaman emekli olacağınızı hesaplayın. EYT, 1999-2008 kademeli ve 2008 sonrası şartlar adım adım.">
+<style>
+  :root{
+    --bg:#f7f8fa; --card:#ffffff; --text:#1f2430; --muted:#6b7280; --line:#e5e7eb;
+    --accent:#2f6fdd; --accent-soft:#eef3fc; --ok:#3b8f63; --ok-soft:#eef7f1; --warn-soft:#fbf6ea; --warn:#b7791f;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0f1218; --card:#171b24; --text:#e6e8ee; --muted:#9aa3b2; --line:#2a3040;
+      --accent:#6b9cf0; --accent-soft:#1c2b48; --ok:#4cc27a; --ok-soft:#163324; --warn-soft:#3a2f16; --warn:#e2b45a;
+    }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  header{border-bottom:1px solid var(--line);background:var(--card)}
+  .wrap{max-width:980px;margin:0 auto;padding:16px 20px}
+  header .wrap{display:flex;align-items:center;justify-content:space-between}
+  .brand{font-weight:700;color:var(--accent);text-decoration:none;display:flex;align-items:center;gap:10px}
+  h1{font-size:1.6rem;margin:24px 0 6px}
+  .sub{color:var(--muted);margin:0 0 20px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:20px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+  label{display:block;font-size:.9rem;color:var(--muted);margin-bottom:6px}
+  input,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font-size:1.05rem;font-family:inherit}
+  input:focus,select:focus{outline:2px solid var(--accent);border-color:transparent}
+  input.bad{border-color:#d9534f;outline-color:#d9534f}
+  .err{font-size:.82rem;color:#d9534f;min-height:1.2em;margin-top:4px}
+  .seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  .seg button{flex:1;padding:10px;border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:.95rem}
+  .seg button.on{background:var(--accent);color:#fff}
+  .hero{background:var(--accent-soft);border-radius:10px;padding:18px 20px;margin-bottom:14px}
+  .hero .k{font-size:.9rem;color:var(--muted)}
+  .hero .v{font-size:1.6rem;font-weight:700;color:var(--accent);margin-top:2px}
+  .hero .age{font-size:.95rem;margin-top:4px}
+  .cond{display:grid;grid-template-columns:28px 1fr auto;gap:12px;align-items:start;padding:10px 0;border-bottom:1px dashed var(--line)}
+  .cond:last-child{border-bottom:0}
+  .dot{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;margin-top:2px}
+  .dot.ok{background:var(--ok-soft);color:var(--ok)}
+  .dot.no{background:var(--warn-soft);color:var(--warn)}
+  .cond .t{font-weight:600}
+  .cond .d{font-size:.9rem;color:var(--muted)}
+  .cond .r{text-align:right;font-size:.9rem;white-space:nowrap}
+  h2{font-size:1.25rem;margin:0 0 12px}
+  h3{font-size:1.05rem;margin:18px 0 8px}
+  table{width:100%;border-collapse:collapse;font-size:.92rem}
+  th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left}
+  th{color:var(--muted);font-weight:600;font-size:.82rem}
+  .scroll{overflow-x:auto}
+  .rule{background:var(--ok-soft);border-left:3px solid var(--ok);padding:10px 14px;border-radius:0 8px 8px 0;margin:10px 0;font-size:.95rem}
+  .note{background:var(--warn-soft);padding:10px 14px;border-radius:8px;font-size:.9rem}
+  .steps{counter-reset:s;padding-left:0;list-style:none}
+  .steps li{counter-increment:s;padding:10px 0 10px 40px;position:relative;border-bottom:1px dashed var(--line)}
+  .steps li::before{content:counter(s);position:absolute;left:0;top:10px;width:26px;height:26px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:.85rem;display:flex;align-items:center;justify-content:center}
+  .steps li:last-child{border-bottom:0}
+  details{border-top:1px solid var(--line);padding:10px 0}
+  summary{cursor:pointer;font-weight:600}
+  .small{font-size:.85rem;color:var(--muted)}
+  .opt{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-top:12px}
+  .opt.best{border-color:var(--accent)}
+  .opt h3{margin:0 0 6px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .badge{font-size:.75rem;font-weight:600;background:var(--accent);color:#fff;border-radius:999px;padding:2px 10px}
+  .ad{min-height:90px;border:1px dashed var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:.8rem;margin:16px 0}
+  .wa{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:9px 16px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--text);cursor:pointer;font-size:.92rem}
+  .wa:hover{border-color:#25d366;color:#25d366}
+  .wa svg{width:18px;height:18px;fill:#25d366}
+
+  .brand{white-space:nowrap}
+  nav.menu{display:flex;gap:2px;flex-wrap:wrap;align-items:center;justify-content:flex-end}
+  nav.menu a{color:var(--muted);text-decoration:none;font-size:.88rem;padding:6px 9px;border-radius:8px}
+  nav.menu a:hover,nav.menu a.on{color:var(--accent);background:var(--accent-soft)}
+  @media (max-width:760px){nav.menu{display:none}}
+  footer{color:var(--muted);font-size:.85rem;padding:28px 20px;border-top:1px solid var(--line);margin-top:20px}
+  footer .fwrap{max-width:1040px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px}
+  footer h4{margin:0 0 8px;font-size:.85rem;color:var(--text)}
+  footer a{color:var(--muted);text-decoration:none;display:block;padding:3px 0}
+  footer a:hover{color:var(--accent)}
+  footer .copy{max-width:1040px;margin:18px auto 0;font-size:.8rem}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Erkekler için prim günü tablosu\n    Kadınlar için prim günü tablosu\n\n    2. dönem: 9 Eylül 1999 – 30 Nisan 2008\n    Bu grupta yaş şartı vardır: kadın 58, erkek 60. İki seçenekten birini sağlamak yeterlidir:\n    \n      SeçenekYaşPrim günüSigortalılık süresi\n      \n        Normal emeklilikKadın 58 / Erkek 607.000Aranmaz\n        Yaştan (kısmi) emeklilikKadın 58 / Erkek 604.50025 yıl\n      \n    \"Kademeli emeklilik\" adıyla tartışılan ve bu grubun yaşını düşürmesi beklenen düzenleme henüz yasalaşmadı; bu araç yürürlükteki kuralları uygular.\n\n    3. dönem: 1 Mayıs 2008 ve sonrası\n    5510 sayılı kanun dönemi. Normal emeklilik için 7.200 prim günü gerekir; yaş şartı ise 7.200 günün tamamlandığı tarihe göre kademeli artar. 5.400 günle yaştan emeklilik seçeneği de vardır, ancak yaş üç yıl daha yüksektir.\n    \n      Prim gününün tamamlandığı dönem7.200 gün – Kadın7.200 gün – Erkek5.400 gün – Kadın5.400 gün – Erkek\n      \n        2035 sonuna kadar58606163\n        2036 – 203759616264\n        2038 – 203960626365\n        2040 – 204161636465\n        2042 – 204362646565\n        2044 – 204563656565\n        2046 – 204764656565\n        2048 ve sonrası65656565\n      \n\n    Prim günü nasıl sayılır?\n    Tam çalışılan her ay 30 gün sayılır; bir yıl 360 gündür. 7.200 gün 20 yıl, 5.400 gün 15 yıl tam çalışmaya karşılık gelir. Askerlik, doğum ve yurt dışı borçlanması ile eksik günler satın alınabilir.\n  \n\n  \n    Sık sorulan sorular\n    Kaç yaşında emekli olurum?", "acceptedAnswer": {"@type": "Answer", "text": "İlk sigorta girişinize bağlı: 8 Eylül 1999 öncesi girişlilerde yaş şartı yoktur (EYT); 9 Eylül 1999 – 30 Nisan 2008 arası girişlilerde kadın 58, erkek 60; 1 Mayıs 2008 sonrası girişlilerde 7.200 günü tamamladığınız yıla göre 58/60'tan 65'e kadar kademelidir. Yukarıdaki araç tarihinize göre net yaşı verir."}}, {"@type": "Question", "name": "Kaç gün primle emekli olurum?", "acceptedAnswer": {"@type": "Answer", "text": "1999 öncesi girişlilerde 5.000–5.975 gün, 1999–2008 arası girişlilerde 7.000 gün (veya 25 yıl + 4.500 gün), 2008 sonrası girişlilerde 7.200 gün (veya daha ileri yaşla 5.400 gün) gerekir."}}, {"@type": "Question", "name": "2000 yılında sigortalı olan ne zaman emekli olur?", "acceptedAnswer": {"@type": "Answer", "text": "9 Eylül 1999 – 30 Nisan 2008 dönemi kurallarına tabidir: kadın 58, erkek 60 yaşını doldurup 7.000 prim gününü tamamlayınca; ya da 25 yıl sigortalılık ve 4.500 günle aynı yaşta. Örneğin 2000 girişli 1975 doğumlu bir erkek, 7.000 günü tamamlamışsa 2035'te 60 yaşında emekli olur."}}, {"@type": "Question", "name": "18 yaşından önce sigortalı oldum, ne değişir?", "acceptedAnswer": {"@type": "Answer", "text": "1 Nisan 1981'den sonra 18 yaşından önce sigortalı olanlarda sigortalılık süresi 18 yaşın dolduğu tarihten başlatılır; ancak ödenen prim günleri geçerlidir. Araç bu kuralı uygular."}}, {"@type": "Question", "name": "Askerlik borçlanması giriş tarihimi geri çeker mi?", "acceptedAnswer": {"@type": "Answer", "text": "Evet. İlk sigorta girişinden önce yapılan askerlik borçlanması, giriş tarihini borçlanılan süre kadar geriye çeker ve daha avantajlı bir döneme girmenizi sağlayabilir. Bu hesaplamada giriş tarihi olarak borçlanma sonrası tarihi girin."}}, {"@type": "Question", "name": "3.600 günle emekli olabilir miyim?", "acceptedAnswer": {"@type": "Answer", "text": "8 Eylül 1999 öncesi sigortalılar için 15 yıl sigortalılık süresi ve 3.600 günle yaştan emeklilik vardır; yaş şartı kadınlarda 50-56, erkeklerde 55-60 arasında kademelidir ve 23 Mayıs 2002 tarihindeki duruma göre belirlenir. Bu seçenek araçta yer almaz; SGK'dan sorgulamanız gerekir."}}, {"@type": "Question", "name": "Bağ-Kur (4/b) veya memur (4/c) için geçerli mi?", "acceptedAnswer": {"@type": "Answer", "text": "Hayır, bu araç yalnızca SSK (4/a) içindir. Bağ-Kur ve Emekli Sandığı'nda prim günü şartları farklıdır (genellikle kadın 7.200, erkek 9.000 gün)."}}, {"@type": "Question", "name": "Sonuç kesin mi?", "acceptedAnswer": {"@type": "Answer", "text": "Araç yürürlükteki yasal şartları uygular ve ileriye dönük prim gününü her ay 30 gün çalışacağınız varsayımıyla hesaplar. Kesin tarih için SGK'ya veya e-Devlet'teki \"Ne Zaman Emekli Olurum\" hizmetine başvurun."}}]}</script>
+</head>
+<body>
+<header><div class="wrap"><a class="brand" href="/"><svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#2f6fdd"/><path d="M15 44 L27 32 L35 39 L49 22" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M40 22 H49 V31" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Adım Adım Hesap</a><nav class="menu"><a href="/maas-hesaplama/">Maaş Hesaplama</a><a href="/ocak-2027-zam-hesaplama/">Ocak 2027 Zammı</a><a href="/ne-zaman-emekli-olurum/" class=on>Ne Zaman Emekli Olurum?</a><a href="/kidem-tazminati-hesaplama/">Kıdem ve İhbar Tazminatı</a><a href="/kredi-hesaplama/">Kredi Hesaplama</a><a href="/mevduat-faizi-hesaplama/">Mevduat Faizi</a></nav></div></header>
+
+<main class="wrap">
+  <h1>Ne Zaman Emekli Olurum?</h1>
+  <p class="sub">SSK (4/a) çalışanları için: sigorta giriş tarihinize göre hangi şartlara tabi olduğunuzu ve en erken emeklilik tarihinizi hesaplayın.</p>
+
+  <section class="card">
+    <div class="grid">
+      <div>
+        <label>Cinsiyet</label>
+        <div class="seg">
+          <button id="bK" onclick="setSex('K')">Kadın</button>
+          <button id="bE" class="on" onclick="setSex('E')">Erkek</button>
+        </div>
+      </div>
+      <div><label>Doğum tarihi <span class="small">(gün ay yıl)</span></label><input type="text" id="dogum" class="tarih" inputmode="numeric" placeholder="GG.AA.YYYY" value="15.06.1985" maxlength="10" autocomplete="off"><div class="err" id="dogum-err"></div></div>
+      <div><label>İlk sigorta giriş tarihi <span class="small">(gün ay yıl)</span></label><input type="text" id="giris" class="tarih" inputmode="numeric" placeholder="GG.AA.YYYY" value="01.03.2006" maxlength="10" autocomplete="off"><div class="err" id="giris-err"></div></div>
+      <div><label>Bugüne kadar ödenen prim günü</label><input type="number" id="prim" value="5400" min="0" step="1" oninput="calc()"></div>
+      <div>
+        <label>Çalışma durumu</label>
+        <select id="calisma" onchange="calc()">
+          <option value="1">Çalışıyorum, prim ödemeye devam edeceğim</option>
+          <option value="0">Çalışmıyorum, prim ödemeyeceğim</option>
+        </select>
+      </div>
+    </div>
+    <p class="small">Prim gününüzü e-Devlet'te "SGK Tescil ve Hizmet Dökümü" sayfasından öğrenebilirsiniz. Askerlik ve doğum borçlanması gibi eklemeleri bu sayıya dahil edin.</p>
+  </section>
+
+  <section class="card" id="result"></section>
+
+  <div class="ad">reklam alanı</div>
+
+  <section class="card">
+    <h2>Adım adım nasıl hesaplandı?</h2>
+    <ol class="steps" id="steps"></ol>
+  </section>
+
+  <section class="card">
+    <h2>SSK emeklilik şartları nasıl belirlenir?</h2>
+    <p>Türkiye'de emeklilik şartları <strong>ilk sigorta giriş tarihinize</strong> göre üç ayrı döneme ayrılır. Hangi dönemde sigortalı olduysanız o dönemin kuralları size ömür boyu uygulanır; sonradan çıkan yasalar genellikle sadece yeni girenleri etkiler.</p>
+    <div class="rule"><strong>Emeklilik = Yaş şartı + Prim günü şartı + (bazı dönemlerde) Sigortalılık süresi şartı.</strong> Üçü de dolduğunda emekli olunur; en geç dolan şart emeklilik tarihini belirler.</div>
+
+    <h3>1. dönem: 8 Eylül 1999 ve öncesi (EYT)</h3>
+    <p>2023'te çıkan 7438 sayılı kanunla bu grupta <strong>yaş şartı kaldırıldı</strong>. İki şart kaldı: kadınlarda 20, erkeklerde 25 yıl sigortalılık süresi ve işe giriş tarihine göre 5.000 ile 5.975 arasında değişen prim günü. Sigortalılık süresi ilk giriş tarihinden itibaren takvimle işler; arada çalışmasanız da süre dolmaya devam eder.</p>
+    <details><summary>Erkekler için prim günü tablosu</summary><div class="scroll"><table id="tblE"></table></div></details>
+    <details><summary>Kadınlar için prim günü tablosu</summary><div class="scroll"><table id="tblK"></table></div></details>
+
+    <h3>2. dönem: 9 Eylül 1999 – 30 Nisan 2008</h3>
+    <p>Bu grupta yaş şartı vardır: kadın 58, erkek 60. İki seçenekten birini sağlamak yeterlidir:</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Seçenek</th><th>Yaş</th><th>Prim günü</th><th>Sigortalılık süresi</th></tr></thead>
+      <tbody>
+        <tr><td>Normal emeklilik</td><td>Kadın 58 / Erkek 60</td><td>7.000</td><td>Aranmaz</td></tr>
+        <tr><td>Yaştan (kısmi) emeklilik</td><td>Kadın 58 / Erkek 60</td><td>4.500</td><td>25 yıl</td></tr>
+      </tbody></table></div>
+    <p class="small">"Kademeli emeklilik" adıyla tartışılan ve bu grubun yaşını düşürmesi beklenen düzenleme henüz yasalaşmadı; bu araç yürürlükteki kuralları uygular.</p>
+
+    <h3>3. dönem: 1 Mayıs 2008 ve sonrası</h3>
+    <p>5510 sayılı kanun dönemi. Normal emeklilik için 7.200 prim günü gerekir; yaş şartı ise <strong>7.200 günün tamamlandığı tarihe</strong> göre kademeli artar. 5.400 günle yaştan emeklilik seçeneği de vardır, ancak yaş üç yıl daha yüksektir.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Prim gününün tamamlandığı dönem</th><th>7.200 gün – Kadın</th><th>7.200 gün – Erkek</th><th>5.400 gün – Kadın</th><th>5.400 gün – Erkek</th></tr></thead>
+      <tbody>
+        <tr><td>2035 sonuna kadar</td><td>58</td><td>60</td><td>61</td><td>63</td></tr>
+        <tr><td>2036 – 2037</td><td>59</td><td>61</td><td>62</td><td>64</td></tr>
+        <tr><td>2038 – 2039</td><td>60</td><td>62</td><td>63</td><td>65</td></tr>
+        <tr><td>2040 – 2041</td><td>61</td><td>63</td><td>64</td><td>65</td></tr>
+        <tr><td>2042 – 2043</td><td>62</td><td>64</td><td>65</td><td>65</td></tr>
+        <tr><td>2044 – 2045</td><td>63</td><td>65</td><td>65</td><td>65</td></tr>
+        <tr><td>2046 – 2047</td><td>64</td><td>65</td><td>65</td><td>65</td></tr>
+        <tr><td>2048 ve sonrası</td><td>65</td><td>65</td><td>65</td><td>65</td></tr>
+      </tbody></table></div>
+
+    <h3>Prim günü nasıl sayılır?</h3>
+    <p>Tam çalışılan her ay 30 gün sayılır; bir yıl 360 gündür. 7.200 gün 20 yıl, 5.400 gün 15 yıl tam çalışmaya karşılık gelir. Askerlik, doğum ve yurt dışı borçlanması ile eksik günler satın alınabilir.</p>
+  </section>
+
+  <section class="card">
+    <h2>Sık sorulan sorular</h2>
+    <details><summary>Kaç yaşında emekli olurum?</summary><p>İlk sigorta girişinize bağlı: 8 Eylül 1999 öncesi girişlilerde yaş şartı yoktur (EYT); 9 Eylül 1999 – 30 Nisan 2008 arası girişlilerde kadın 58, erkek 60; 1 Mayıs 2008 sonrası girişlilerde 7.200 günü tamamladığınız yıla göre 58/60'tan 65'e kadar kademelidir. Yukarıdaki araç tarihinize göre net yaşı verir.</p></details>
+    <details><summary>Kaç gün primle emekli olurum?</summary><p>1999 öncesi girişlilerde 5.000–5.975 gün, 1999–2008 arası girişlilerde 7.000 gün (veya 25 yıl + 4.500 gün), 2008 sonrası girişlilerde 7.200 gün (veya daha ileri yaşla 5.400 gün) gerekir.</p></details>
+    <details><summary>2000 yılında sigortalı olan ne zaman emekli olur?</summary><p>9 Eylül 1999 – 30 Nisan 2008 dönemi kurallarına tabidir: kadın 58, erkek 60 yaşını doldurup 7.000 prim gününü tamamlayınca; ya da 25 yıl sigortalılık ve 4.500 günle aynı yaşta. Örneğin 2000 girişli 1975 doğumlu bir erkek, 7.000 günü tamamlamışsa 2035'te 60 yaşında emekli olur.</p></details>
+    <details><summary>18 yaşından önce sigortalı oldum, ne değişir?</summary><p>1 Nisan 1981'den sonra 18 yaşından önce sigortalı olanlarda sigortalılık süresi 18 yaşın dolduğu tarihten başlatılır; ancak ödenen prim günleri geçerlidir. Araç bu kuralı uygular.</p></details>
+    <details><summary>Askerlik borçlanması giriş tarihimi geri çeker mi?</summary><p>Evet. İlk sigorta girişinden önce yapılan askerlik borçlanması, giriş tarihini borçlanılan süre kadar geriye çeker ve daha avantajlı bir döneme girmenizi sağlayabilir. Bu hesaplamada giriş tarihi olarak borçlanma sonrası tarihi girin.</p></details>
+    <details><summary>3.600 günle emekli olabilir miyim?</summary><p>8 Eylül 1999 öncesi sigortalılar için 15 yıl sigortalılık süresi ve 3.600 günle yaştan emeklilik vardır; yaş şartı kadınlarda 50-56, erkeklerde 55-60 arasında kademelidir ve 23 Mayıs 2002 tarihindeki duruma göre belirlenir. Bu seçenek araçta yer almaz; SGK'dan sorgulamanız gerekir.</p></details>
+    <details><summary>Bağ-Kur (4/b) veya memur (4/c) için geçerli mi?</summary><p>Hayır, bu araç yalnızca SSK (4/a) içindir. Bağ-Kur ve Emekli Sandığı'nda prim günü şartları farklıdır (genellikle kadın 7.200, erkek 9.000 gün).</p></details>
+    <details><summary>Sonuç kesin mi?</summary><p>Araç yürürlükteki yasal şartları uygular ve ileriye dönük prim gününü her ay 30 gün çalışacağınız varsayımıyla hesaplar. Kesin tarih için SGK'ya veya e-Devlet'teki "Ne Zaman Emekli Olurum" hizmetine başvurun.</p></details>
+  </section>
+
+  <p class="small">Kaynaklar: 506 sayılı Kanun geçici 81. madde, 5510 sayılı Kanun 28. madde, 7438 sayılı Kanun (EYT). Sonuçlar bilgilendirme amaçlıdır. Son güncelleme: 14.12.2026.</p>
+</main>
+<footer><div class="fwrap">
+  <div><h4>Araçlar</h4><a href="/maas-hesaplama/">Maaş Hesaplama</a><a href="/ocak-2027-zam-hesaplama/">Ocak 2027 Zammı</a><a href="/ne-zaman-emekli-olurum/">Ne Zaman Emekli Olurum?</a><a href="/kidem-tazminati-hesaplama/">Kıdem ve İhbar Tazminatı</a><a href="/kredi-hesaplama/">Kredi Hesaplama</a><a href="/mevduat-faizi-hesaplama/">Mevduat Faizi</a></div>
+  <div><h4>Site</h4><a href="/">Ana sayfa</a><a href="/hakkinda/">Hakkında</a><a href="/gizlilik/">Gizlilik ve çerezler</a><a href="/iletisim/">İletişim</a></div>
+  <div><h4>Uyarı</h4><p style="margin:0">Hesaplamalar bilgilendirme amaçlıdır; resmî kurumların ve bankanızın hesabı esastır. Oranlar yasal değişikliklerde güncellenir.</p></div>
+</div><div class="copy">© 2026 Adım Adım Hesap · adimadimhesap.com</div></footer>
+
+<script>
+// ---------- Tablolar ----------
+// EYT (8 Eylül 1999 ve öncesi): [giriş üst sınırı, prim günü]. Sigortalılık süresi kadın 20, erkek 25 yıl. Yaş şartı yok.
+const EYT = {
+  E: [["1980-11-23",5000],["1982-05-23",5075],["1983-11-23",5150],["1985-05-23",5225],["1986-11-23",5300],["1988-05-23",5375],["1989-11-23",5450],["1991-05-23",5525],["1992-11-23",5600],["1994-05-23",5675],["1995-11-23",5750],["1997-05-23",5825],["1998-11-23",5900],["1999-09-08",5975]],
+  K: [["1985-05-23",5000],["1986-05-23",5075],["1987-05-23",5150],["1988-05-23",5225],["1989-05-23",5300],["1990-05-23",5375],["1991-05-23",5450],["1992-05-23",5525],["1993-05-23",5600],["1994-05-23",5675],["1995-05-23",5750],["1996-05-23",5825],["1997-05-23",5900],["1999-09-08",5975]]
+};
+// 2008 sonrası: [tamamlama yılı üst sınırı, yaş]
+const Y2008 = {
+  7200: { K:[[2035,58],[2037,59],[2039,60],[2041,61],[2043,62],[2045,63],[2047,64],[9999,65]],
+          E:[[2035,60],[2037,61],[2039,62],[2041,63],[2043,64],[9999,65]] },
+  5400: { K:[[2035,61],[2037,62],[2039,63],[2041,64],[9999,65]],
+          E:[[2035,63],[2037,64],[9999,65]] }
+};
+const SURE = {K:20, E:25};
+let sex = 'E';
+
+// ---------- Tarih yardımcıları ----------
+const d = s => new Date(s + 'T00:00:00');
+// GG.AA.YYYY metin alanı: yalnızca rakam alınır, noktalar kendiliğinden eklenir
+function maskTarih(el){
+  const raw = el.value.replace(/\D/g,'').slice(0,8);
+  let out = raw;
+  if (raw.length > 4) out = raw.slice(0,2)+'.'+raw.slice(2,4)+'.'+raw.slice(4);
+  else if (raw.length > 2) out = raw.slice(0,2)+'.'+raw.slice(2);
+  el.value = out;
+  el.setSelectionRange(out.length, out.length);
+  return raw.length === 8;
+}
+function okuTarih(id){
+  const raw = document.getElementById(id).value.replace(/\D/g,'');
+  if (raw.length !== 8) return NaN;
+  const g = +raw.slice(0,2), a = +raw.slice(2,4), y = +raw.slice(4);
+  const t = new Date(y, a-1, g);
+  return (t.getFullYear()===y && t.getMonth()===a-1 && t.getDate()===g) ? t : NaN;
+}
+// Alan bazında uyarı: yazarken ay/gün sınırı, tamamlanınca gerçek tarih ve mantık kontrolleri
+function uyari(id, msg){
+  const el = document.getElementById(id);
+  el.classList.toggle('bad', !!msg);
+  document.getElementById(id+'-err').textContent = msg || '';
+  return !msg;
+}
+function kontrolTarih(id){
+  const raw = document.getElementById(id).value.replace(/\D/g,'');
+  if (raw.length >= 2 && (+raw.slice(0,2) < 1 || +raw.slice(0,2) > 31)) return uyari(id, 'Gün 1 ile 31 arasında olmalı.');
+  if (raw.length >= 4 && (+raw.slice(2,4) < 1 || +raw.slice(2,4) > 12)) return uyari(id, 'Ay 1 ile 12 arasında olmalı.');
+  if (raw.length < 8) return uyari(id, raw.length ? 'Tarihi gün, ay, yıl olarak 8 rakamla girin.' : '');
+  const t = okuTarih(id);
+  if (!(t instanceof Date)) return uyari(id, 'Böyle bir tarih yok (örn. 31 Şubat).');
+  if (t > today) return uyari(id, 'Tarih bugünden ileri olamaz.');
+  if (t.getFullYear() < 1900) return uyari(id, 'Yıl 1900\'den küçük olamaz.');
+  return uyari(id, '');
+}
+function kontrolHepsi(){
+  let ok = kontrolTarih('dogum') & kontrolTarih('giris');
+  const dg = okuTarih('dogum'), gi = okuTarih('giris');
+  if (ok && dg instanceof Date && gi instanceof Date){
+    if (gi < dg) ok = uyari('giris', 'Sigorta girişi doğum tarihinden önce olamaz.');
+    else if (yearsBetween(dg, gi) < 14) ok = uyari('giris', 'Sigorta girişi için en az 14 yaşında olunmalı.');
+  }
+  return !!ok;
+}
+document.querySelectorAll('.tarih').forEach(el => {
+  el.addEventListener('input', () => { maskTarih(el); if (kontrolHepsi()) calc(); });
+  el.addEventListener('focus', () => el.select());
+});
+const today = new Date(); today.setHours(0,0,0,0);
+const fmtD = x => x.toLocaleDateString('tr-TR', {day:'2-digit', month:'long', year:'numeric'});
+const addYears = (x,n) => { const r = new Date(x); r.setFullYear(r.getFullYear()+n); return r; };
+const addMonths = (x,m) => { const r = new Date(x); r.setMonth(r.getMonth()+m); return r; };
+const maxD = (...a) => new Date(Math.max(...a.map(x=>x.getTime())));
+const yearsBetween = (a,b) => { let y = b.getFullYear()-a.getFullYear(); const m = new Date(a); m.setFullYear(a.getFullYear()+y); if (m > b) y--; return y; };
+const ageAt = (dogum, t) => yearsBetween(dogum, t);
+
+function primTarihi(prim, gerekli, calisiyor){ // gerekli prim gününün dolacağı tarih
+  if (prim >= gerekli) return {t: today, done: true, kalan: 0};
+  if (!calisiyor) return {t: null, done: false, kalan: gerekli - prim};
+  const kalan = gerekli - prim;
+  return {t: addMonths(today, Math.ceil(kalan/30)), done: false, kalan};
+}
+
+function setSex(s){ sex = s; document.getElementById('bK').classList.toggle('on', s==='K'); document.getElementById('bE').classList.toggle('on', s==='E'); calc(); }
+
+// ---------- Hesap ----------
+function calc(){
+  const dogum = okuTarih('dogum'), giris = okuTarih('giris');
+  const prim = +document.getElementById('prim').value || 0;
+  const calisiyor = document.getElementById('calisma').value === '1';
+  if (!(dogum instanceof Date) || !(giris instanceof Date)) return;
+  if (!kontrolHepsi()) return;
+  const steps = [], options = [];
+  let donem;
+
+  // sigortalılık süresi başlangıcı: 18 yaş kuralı
+  const on8 = addYears(dogum, 18);
+  const sureBas = (giris > d('1981-04-01') && giris < on8) ? on8 : giris;
+  if (sureBas !== giris) steps.push(`18 yaşından önce sigortalı olduğunuz için sigortalılık süresi 18 yaşınızı doldurduğunuz <strong>${fmtD(sureBas)}</strong> tarihinden başlatılır (prim günleriniz geçerlidir).`);
+
+  if (giris <= d('1999-09-08')){
+    donem = '8 Eylül 1999 ve öncesi (EYT)';
+    const row = EYT[sex].find(r => giris <= d(r[0]));
+    const gerekli = row ? row[1] : 5000, yil = SURE[sex];
+    steps.push(`İlk sigorta girişiniz <strong>${fmtD(giris)}</strong>: EYT kapsamındasınız. Bu grupta yaş şartı aranmaz.`);
+    steps.push(`Tabloda giriş tarihinize karşılık gelen prim günü: <strong>${gerekli.toLocaleString('tr-TR')} gün</strong>; sigortalılık süresi: <strong>${yil} yıl</strong>.`);
+    const sureT = addYears(sureBas, yil), pr = primTarihi(prim, gerekli, calisiyor);
+    steps.push(`${yil} yıllık sigortalılık süresi ${fmtD(sureT)} tarihinde ${sureT<=today?'dolmuş':'dolacak'}.`);
+    steps.push(primStep(prim, gerekli, pr, calisiyor));
+    options.push(opt('EYT emekliliği', [
+      cond('Sigortalılık süresi', `${yil} yıl`, sureT),
+      condPrim(prim, gerekli, pr),
+    ]));
+  } else if (giris <= d('2008-04-30')){
+    donem = '9 Eylül 1999 – 30 Nisan 2008';
+    const yas = sex==='K'?58:60, yasT = addYears(dogum, yas);
+    steps.push(`İlk sigorta girişiniz <strong>${fmtD(giris)}</strong>: 1999–2008 dönemi şartlarına tabisiniz. Yaş şartı ${sex==='K'?'kadınlarda 58':'erkeklerde 60'}.`);
+    steps.push(`${yas} yaşınızı <strong>${fmtD(yasT)}</strong> tarihinde ${yasT<=today?'doldurdunuz':'dolduracaksınız'}.`);
+    const p7 = primTarihi(prim, 7000, calisiyor), p45 = primTarihi(prim, 4500, calisiyor), sureT = addYears(sureBas, 25);
+    steps.push('Seçenek 1: ' + primStep(prim, 7000, p7, calisiyor));
+    steps.push(`Seçenek 2: 25 yıllık sigortalılık süresi ${fmtD(sureT)} tarihinde ${sureT<=today?'dolmuş':'dolacak'}; ` + primStep(prim, 4500, p45, calisiyor));
+    options.push(opt('Normal emeklilik (7.000 gün)', [cond('Yaş', `${yas}`, yasT), condPrim(prim, 7000, p7)]));
+    options.push(opt('Yaştan emeklilik (4.500 gün + 25 yıl)', [cond('Yaş', `${yas}`, yasT), cond('Sigortalılık süresi', '25 yıl', sureT), condPrim(prim, 4500, p45)]));
+  } else {
+    donem = '1 Mayıs 2008 ve sonrası';
+    steps.push(`İlk sigorta girişiniz <strong>${fmtD(giris)}</strong>: 5510 sayılı Kanun (2008 sonrası) şartlarına tabisiniz. Yaş şartı, prim gününü tamamladığınız yıla göre belirlenir.`);
+    for (const g of [7200, 5400]){
+      const pr = primTarihi(prim, g, calisiyor);
+      let yas;
+      if (pr.t){ const y = pr.t.getFullYear(); yas = Y2008[g][sex].find(r => y <= r[0])[1]; }
+      steps.push((g===7200?'Normal emeklilik: ':'Yaştan emeklilik: ') + primStep(prim, g, pr, calisiyor) + (yas ? ` Bu tarih tabloda <strong>${yas} yaş</strong> basamağına denk geliyor; ${yas} yaşınızı ${fmtD(addYears(dogum,yas))} tarihinde ${addYears(dogum,yas)<=today?'doldurdunuz':'dolduracaksınız'}.` : ''));
+      options.push(opt(g===7200?'Normal emeklilik (7.200 gün)':'Yaştan emeklilik (5.400 gün)', [
+        cond('Yaş', yas ? `${yas} (${pr.t.getFullYear()} basamağı)` : 'prim tamamlanınca belli olur', yas ? addYears(dogum, yas) : null),
+        condPrim(prim, g, pr)
+      ]));
+    }
+  }
+
+  // en erken seçenek
+  options.forEach(o => { o.t = o.conds.every(c=>c.t) ? maxD(...o.conds.map(c=>c.t)) : null; });
+  const valid = options.filter(o=>o.t);
+  const best = valid.length ? valid.reduce((a,b)=> a.t<=b.t?a:b) : null;
+  if (best) steps.push(best.t <= today
+    ? `<strong>${best.ad}</strong> seçeneğinde tüm şartlar tamamlanmış durumda; emeklilik başvurusu yapabilirsiniz.`
+    : `En geç dolan şart emeklilik tarihini belirler: <strong>${best.ad}</strong> seçeneğinde tüm şartlar <strong>${fmtD(best.t)}</strong> tarihinde tamamlanıyor.`);
+  else steps.push('Çalışmadığınız için prim günü şartı dolmuyor; emeklilik tarihi ancak eksik günler tamamlanınca (çalışarak veya borçlanarak) hesaplanabilir.');
+
+  // çıktı
+  let html = `<div class="hero"><div class="k">Tabi olduğunuz dönem: ${donem}</div>`;
+  if (best){
+    const emekli = best.t <= today;
+    html += `<div class="v">${emekli ? 'Şartlarınız dolmuş, emeklilik başvurusu yapabilirsiniz' : 'En erken emeklilik tarihi: ' + fmtD(best.t)}</div>`;
+    html += `<div class="age">${emekli ? '' : `O tarihte ${ageAt(dogum, best.t)} yaşında olacaksınız · `}${best.ad}</div>`;
+  } else html += `<div class="v">Prim günü eksik</div><div class="age">Çalışmadan emeklilik tarihi belirlenemez.</div>`;
+  html += `</div>`;
+  html += options.map(o => `<div class="opt${o===best?' best':''}"><h3>${o.ad}${o===best?'<span class="badge">en erken</span>':''}</h3>${o.conds.map(c=>c.html).join('')}</div>`).join('');
+  document.getElementById('result').innerHTML = html + `<button class="wa" onclick="paylas()" aria-label="Sonucu WhatsApp'ta paylaş"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.6.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 12 12 0 0 0 4.6 4c.6.3 1.1.4 1.5.5a3.6 3.6 0 0 0 1.6.1c.5-.1 1.5-.6 1.7-1.2s.2-1.1.1-1.2-.2-.2-.4-.3z"/></svg>Sonucu WhatsApp'ta paylaş</button>`;
+  document.getElementById('steps').innerHTML = steps.map(s=>`<li>${s}</li>`).join('');
+}
+
+function primStep(prim, gerekli, pr, calisiyor){
+  if (pr.done) return `${gerekli.toLocaleString('tr-TR')} gün prim şartı dolmuş (mevcut: ${prim.toLocaleString('tr-TR')} gün).`;
+  if (!calisiyor) return `${gerekli.toLocaleString('tr-TR')} gün için ${pr.kalan.toLocaleString('tr-TR')} gün eksik; çalışmadığınız için dolmuyor.`;
+  return `${gerekli.toLocaleString('tr-TR')} gün için ${pr.kalan.toLocaleString('tr-TR')} gün eksik; ayda 30 gün prim ile <strong>${fmtD(pr.t)}</strong> tarihinde dolacak.`;
+}
+function opt(ad, conds){ return {ad, conds}; }
+function cond(baslik, deger, t){
+  const ok = t && t <= today;
+  const r = !t ? 'belirsiz' : ok ? 'tamamlandı' : fmtD(t);
+  return {t, html:`<div class="cond"><div class="dot ${ok?'ok':'no'}">${ok?'✓':'•'}</div><div><div class="t">${baslik}: ${deger}</div></div><div class="r">${r}</div></div>`};
+}
+function condPrim(prim, gerekli, pr){
+  const ok = pr.done;
+  const r = ok ? 'tamamlandı' : pr.t ? fmtD(pr.t) : 'çalışmadan dolmaz';
+  return {t: pr.t, html:`<div class="cond"><div class="dot ${ok?'ok':'no'}">${ok?'✓':'•'}</div><div><div class="t">Prim günü: ${gerekli.toLocaleString('tr-TR')}</div><div class="d">Mevcut ${prim.toLocaleString('tr-TR')} gün${ok?'':', eksik '+pr.kalan.toLocaleString('tr-TR')+' gün'}</div></div><div class="r">${r}</div></div>`};
+}
+
+// EYT tabloları (açıklama bölümü)
+function eytTable(id, rows, yil){
+  let prev = null, html = `<thead><tr><th>İşe giriş tarihi</th><th>Sigortalılık süresi</th><th>Prim günü</th></tr></thead><tbody>`;
+  for (const [ust, gun] of rows){
+    const u = d(ust), p = prev ? new Date(prev.getTime()+86400000) : null;
+    html += `<tr><td>${p ? fmtD(p)+' – ' : ''}${fmtD(u)}${p?'':' ve öncesi'}</td><td>${yil} yıl</td><td>${gun.toLocaleString('tr-TR')}</td></tr>`;
+    prev = u;
+  }
+  document.getElementById(id).innerHTML = html + '</tbody>';
+}
+eytTable('tblE', EYT.E, 25); eytTable('tblK', EYT.K, 20);
+calc();
+
+// ---- WhatsApp paylaşımı: sonuç özeti + sayfa bağlantısı ----
+function paylas(){
+  const metin = paylasMetni() + '\n\nHesapla: ' + location.href.split('#')[0];
+  window.open('https://wa.me/?text=' + encodeURIComponent(metin), '_blank', 'noopener');
+}
+function paylasMetni(){
+  const h = document.querySelector('#result .hero');
+  return 'Ne zaman emekli olurum?\n' + [...h.querySelectorAll('div')].map(x=>x.textContent.trim()).filter(Boolean).join('\n');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://adimadimhesap.com/sitemap.xml

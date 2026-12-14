@@ -1,0 +1,159 @@
+"""Araç sayfalarını site/ klasörüne temiz adreslerle kurar; ortak başlık, alt bilgi, meta etiketleri, sitemap, robots, 404 üretir."""
+import re, shutil, pathlib, datetime
+
+SITE = "https://adimadimhesap.com"
+AD = "Adım Adım Hesap"
+OUT = pathlib.Path("site")
+TODAY = datetime.date.today().isoformat()
+
+ARACLAR = [  # (kaynak, slug, menü adı, kısa açıklama, ikon)
+ ("maas-net-brut.html", "maas-hesaplama", "Maaş Hesaplama", "Brütten nete, netten brüte; 12 aylık tablo ve işveren maliyeti.", "₺"),
+ ("ocak-2027-zam.html", "ocak-2027-zam-hesaplama", "Ocak 2027 Zammı", "Emekli, memur, asgari ücretli ve özel sektör için yeni maaş.", "↗"),
+ ("emeklilik-hesaplama.html", "ne-zaman-emekli-olurum", "Ne Zaman Emekli Olurum?", "Sigorta girişinize göre yaş, prim günü ve en erken emeklilik tarihi.", "⌛"),
+ ("kidem-ihbar-tazminati.html", "kidem-tazminati-hesaplama", "Kıdem ve İhbar Tazminatı", "Çalışma süresi, tavan ve kesintilerle net tazminat.", "📄"),
+ ("kredi-hesaplama.html", "kredi-hesaplama", "Kredi Hesaplama", "KKDF ve BSMV dahil taksit; vade ve faiz karşılaştırması.", "🏦"),
+ ("mevduat-faizi-hesaplama.html", "mevduat-faizi-hesaplama", "Mevduat Faizi", "Stopaj dahil net getiri, teklif karşılaştırma, vade yenileme.", "💰"),
+]
+
+LOGO = '<svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#2f6fdd"/><path d="M15 44 L27 32 L35 39 L49 22" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M40 22 H49 V31" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+
+NAV_CSS = """
+  .brand{white-space:nowrap}
+  nav.menu{display:flex;gap:2px;flex-wrap:wrap;align-items:center;justify-content:flex-end}
+  nav.menu a{color:var(--muted);text-decoration:none;font-size:.88rem;padding:6px 9px;border-radius:8px}
+  nav.menu a:hover,nav.menu a.on{color:var(--accent);background:var(--accent-soft)}
+  @media (max-width:760px){nav.menu{display:none}}
+  footer{color:var(--muted);font-size:.85rem;padding:28px 20px;border-top:1px solid var(--line);margin-top:20px}
+  footer .fwrap{max-width:1040px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px}
+  footer h4{margin:0 0 8px;font-size:.85rem;color:var(--text)}
+  footer a{color:var(--muted);text-decoration:none;display:block;padding:3px 0}
+  footer a:hover{color:var(--accent)}
+  footer .copy{max-width:1040px;margin:18px auto 0;font-size:.8rem}
+"""
+
+def header(active):
+    links = "".join(f'<a href="/{s}/"{" class=on" if s==active else ""}>{m}</a>' for _, s, m, _, _ in ARACLAR)
+    return f'<header><div class="wrap"><a class="brand" href="/">{LOGO}{AD}</a><nav class="menu">{links}</nav></div></header>'
+
+def footer():
+    links = "".join(f'<a href="/{s}/">{m}</a>' for _, s, m, _, _ in ARACLAR)
+    return f"""<footer><div class="fwrap">
+  <div><h4>Araçlar</h4>{links}</div>
+  <div><h4>Site</h4><a href="/">Ana sayfa</a><a href="/hakkinda/">Hakkında</a><a href="/gizlilik/">Gizlilik ve çerezler</a><a href="/iletisim/">İletişim</a></div>
+  <div><h4>Uyarı</h4><p style="margin:0">Hesaplamalar bilgilendirme amaçlıdır; resmî kurumların ve bankanızın hesabı esastır. Oranlar yasal değişikliklerde güncellenir.</p></div>
+</div><div class="copy">© {datetime.date.today().year} {AD} · adimadimhesap.com</div></footer>"""
+
+def meta(slug, title, desc):
+    url = f"{SITE}/{slug}/" if slug else SITE + "/"
+    return f"""<link rel="canonical" href="{url}">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/logo-512.png">
+<meta property="og:type" content="website"><meta property="og:site_name" content="{AD}">
+<meta property="og:title" content="{title}"><meta property="og:description" content="{desc}">
+<meta property="og:url" content="{url}"><meta property="og:image" content="{SITE}/og.png"><meta property="og:locale" content="tr_TR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="{desc}">"""
+
+def build_tool(src, slug):
+    s = pathlib.Path(src).read_text(encoding="utf-8")
+    title = re.search(r"<title>(.*?)</title>", s).group(1)
+    desc = re.search(r'<meta name="description" content="(.*?)">', s).group(1)
+    s = s.replace(f"<title>{title}</title>", f"<title>{title} | {AD}</title>")
+    s = re.sub(r'<link rel="icon"[^>]*>\n?', "", s)
+    s = s.replace(f'<meta name="description" content="{desc}">', meta(slug, title, desc), 1)
+    s = re.sub(r"<header>.*?</header>", header(slug), s, count=1, flags=re.S)
+    s = re.sub(r"<footer>.*?</footer>", footer(), s, count=1, flags=re.S)
+    s = re.sub(r"\n  footer\{[^\n]*\}", "", s)  # eski footer stili
+    s = s.replace("</style>", NAV_CSS + "</style>", 1)
+    d = OUT / slug; d.mkdir(parents=True, exist_ok=True)
+    (d / "index.html").write_text(s, encoding="utf-8")
+    return title, desc
+
+def page(slug, title, desc, body, active=None):
+    css = pathlib.Path("maas-net-brut.html").read_text(encoding="utf-8")
+    css = re.search(r"<style>(.*?)</style>", css, re.S).group(1)
+    css = re.sub(r"\n  footer\{[^\n]*\}", "", css)
+    html = f"""<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}{'' if slug=='' else ' | ' + AD}</title>
+{meta(slug, title, desc)}
+<style>{css}{NAV_CSS}
+  .araclar{{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}}
+  .arac{{display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;text-decoration:none;color:var(--text)}}
+  .arac:hover{{border-color:var(--accent)}}
+  .arac .ikon{{font-size:1.4rem;margin-bottom:6px}}
+  .arac h3{{margin:0 0 6px;font-size:1.05rem;color:var(--accent)}}
+  .arac p{{margin:0;font-size:.9rem;color:var(--muted)}}
+  .prose p{{margin:0 0 12px}}
+</style>
+</head>
+<body>
+{header(active)}
+<main class="wrap">
+{body}
+</main>
+{footer()}
+</body>
+</html>"""
+    d = OUT / slug if slug else OUT
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "index.html").write_text(html, encoding="utf-8")
+
+# ---- kur ----
+if OUT.exists(): shutil.rmtree(OUT)
+OUT.mkdir()
+urls = [SITE + "/"]
+for src, slug, *_ in ARACLAR:
+    build_tool(src, slug); urls.append(f"{SITE}/{slug}/")
+
+# ana sayfa
+kartlar = "".join(f'<a class="arac" href="/{s}/"><h3>{m}</h3><p>{d}</p></a>' for _, s, m, d, i in ARACLAR)
+page("", f"{AD} – Maaş, Emeklilik, Tazminat, Kredi ve Faiz Hesaplama",
+     "Maaş net-brüt, emeklilik tarihi, kıdem tazminatı, kredi taksiti, mevduat getirisi ve Ocak 2027 zammı: güncel oranlarla, adım adım açıklamalı hesaplama araçları.",
+     f"""<h1>Adım adım açıklamalı hesaplama araçları</h1>
+<p class="sub">Sonucu değil, sonucun nasıl çıktığını da gösteren araçlar. Oranlar her yasal değişiklikte güncellenir; her sayfada kaynak ve güncelleme tarihi yazar.</p>
+<div class="araclar">{kartlar}</div>
+<section class="card" style="margin-top:24px"><h2>Neden adım adım?</h2>
+<div class="prose"><p>Çoğu hesaplama sitesi size tek bir rakam verir. Bordronuzla tutmayınca neden tutmadığını anlayamazsınız. Buradaki her araç, sonucun altında hesabı satır satır açar: hangi oran uygulandı, hangi istisna düşüldü, hangi tavan devreye girdi.</p>
+<p>Araçlar yalnızca yasal parametreleri (vergi dilimleri, SGK tavanı, kıdem tavanı, stopaj, KKDF/BSMV) kullanır; banka veya kurum reklamı içermez. Her sayfanın altında parametrenin kaynağı ve son güncelleme tarihi yer alır.</p></div></section>""")
+
+# hakkında
+page("hakkinda", "Hakkında", f"{AD} nedir, kim yapıyor, veriler nereden geliyor.",
+     f"""<h1>Hakkında</h1><section class="card prose">
+<p>{AD}, Türkiye'de çalışan ve emeklilerin en sık ihtiyaç duyduğu hesaplamaları güncel yasal oranlarla ve adım adım açıklamayla sunan bağımsız bir sitedir. Adım Adım Geometri'yi yapan ekibin ikinci projesidir.</p>
+<p>Parametreler Resmî Gazete, Gelir İdaresi Başkanlığı, SGK, TÜİK ve Hazine ve Maliye Bakanlığı duyurularından alınır; her sayfada kaynak ve son güncelleme tarihi belirtilir. Hata bildirmek veya yeni araç önermek için <a href="/iletisim/">iletişim</a> sayfasını kullanabilirsiniz.</p>
+<p>Site reklam geliriyle ayakta durur; hiçbir banka veya finans kuruluşuyla iş ortaklığı yoktur, araçlarda ürün yönlendirmesi yapılmaz.</p></section>""", "hakkinda")
+
+# gizlilik
+page("gizlilik", "Gizlilik ve Çerez Politikası", f"{AD} gizlilik ve çerez politikası: hangi veriler işlenir, çerezler ne için kullanılır.",
+     f"""<h1>Gizlilik ve Çerez Politikası</h1><section class="card prose">
+<h3>Girdiğiniz veriler</h3><p>Araçlara yazdığınız maaş, tarih, prim günü gibi bilgiler yalnızca tarayıcınızda işlenir; sunucuya gönderilmez, kaydedilmez. Sayfayı kapattığınızda silinir.</p>
+<h3>Çerezler ve reklamlar</h3><p>Sitede Google AdSense reklamları gösterilebilir. Google ve reklam ortakları, ilgi alanına dayalı reklam sunmak için çerez kullanabilir; bu çerezler sizi bu ve diğer sitelerdeki ziyaretlerinize göre tanımlar. Kişiselleştirilmiş reklamları <a href="https://www.google.com/settings/ads" rel="noopener">Google Reklam Ayarları</a> üzerinden kapatabilirsiniz.</p>
+<h3>İstatistikler</h3><p>Ziyaret sayıları ve en çok kullanılan araçlar gibi toplu istatistikler, kimlik bilgisi içermeyen gizlilik odaklı bir analitik aracıyla ölçülebilir.</p>
+<h3>Haklarınız</h3><p>6698 sayılı KVKK kapsamında verilerinize ilişkin taleplerinizi <a href="/iletisim/">iletişim</a> sayfasındaki adrese iletebilirsiniz. Site kişisel veri saklamadığı için çoğu talep çerezleri tarayıcınızdan temizlemekle karşılanır.</p>
+<p class="small">Son güncelleme: {TODAY}</p></section>""", "gizlilik")
+
+# iletişim
+page("iletisim", "İletişim", f"{AD} ile iletişim: hata bildirimi, araç önerisi, iş birliği.",
+     f"""<h1>İletişim</h1><section class="card prose">
+<p>Hesaplamada bir hata gördüyseniz, bir oran güncel değilse veya yeni bir araç öneriniz varsa yazın: <strong>iletisim@adimadimhesap.com</strong></p>
+<p>Hata bildirirken hangi aracı kullandığınızı, girdiğiniz değerleri ve beklediğiniz sonucu yazarsanız en kısa sürede düzeltiriz.</p>
+<p>Instagram: <strong>@adimadimhesap</strong></p></section>""", "iletisim")
+
+# 404
+page("404", "Sayfa bulunamadı", "Aradığınız sayfa yok.", f"""<h1>Sayfa bulunamadı</h1><p class="sub">Aradığınız adres taşınmış veya hiç olmamış olabilir.</p><div class="araclar">{kartlar}</div>""")
+shutil.move(OUT / "404" / "index.html", OUT / "404.html"); (OUT / "404").rmdir()
+
+# statik dosyalar
+for f in ["favicon.svg", "logo.svg"]: shutil.copy(f, OUT / f)
+for f in ["og.png", "logo-512.png"]:
+    if pathlib.Path(f).exists(): shutil.copy(f, OUT / f)
+urls += [f"{SITE}/hakkinda/", f"{SITE}/gizlilik/", f"{SITE}/iletisim/"]
+(OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+    "".join(f"  <url><loc>{u}</loc><lastmod>{TODAY}</lastmod></url>\n" for u in urls) + "</urlset>\n", encoding="utf-8")
+(OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n", encoding="utf-8")
+(OUT / "_headers").write_text("/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n", encoding="utf-8")
+print("kuruldu:", *sorted(str(p.relative_to(OUT)) for p in OUT.rglob("*") if p.is_file()), sep="\n  ")
