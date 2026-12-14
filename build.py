@@ -63,7 +63,7 @@ def meta(slug, title, desc):
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="{desc}">"""
 
-import sayfalar, yilbasi, rehber
+import sayfalar, yilbasi, rehber, kredi_mevduat
 from yilbasi import GUNDEM_HTML as GUNDEM
 HAZIR = {
  "maas-hesaplama": """<section class="card"><h2>Hazır hesaplar</h2><p>Brütten nete: """ + " · ".join(f"<a href='/maas-hesaplama/{b}-tl-brut-maas-net-ne-kadar/'>{b:,} TL</a>".replace(",", ".") for b in [33030,40000,50000,60000,75000,100000,150000,200000]) + """ · <a href="/maas-hesaplama/brut-net-maas-tablosu/">tüm tablo</a></p></section>""",
@@ -73,6 +73,8 @@ HAZIR = {
  "ne-zaman-emekli-olurum": """<section class="card"><h2>Giriş yılına göre</h2><p>""" + " · ".join(f"<a href='/ne-zaman-emekli-olurum/{y}-girisli-ne-zaman-emekli-olur/'>{y} girişli</a>" for y in [1990,1995,1998,1999,2000,2003,2005,2008,2010,2015,2020]) + """ · <a href="/ne-zaman-emekli-olurum/giris-yilina-gore/">tüm yıllar</a></p></section>""",
 }
 
+HAZIR["kredi-hesaplama"] = """<section class="card"><h2>Hazır hesaplar</h2><p>İhtiyaç: """ + " · ".join(f"<a href='/kredi-hesaplama/{x}-tl-ihtiyac-kredisi-taksiti/'>{x:,} TL</a>".replace(",", ".") for x in [50000,100000,200000,300000,500000,1000000]) + """<br>Konut: """ + " · ".join(f"<a href='/kredi-hesaplama/{x}-tl-konut-kredisi-taksiti/'>{x:,} TL</a>".replace(",", ".") for x in [1000000,2000000,3000000,5000000]) + """<br>Taşıt: """ + " · ".join(f"<a href='/kredi-hesaplama/{x}-tl-tasit-kredisi-taksiti/'>{x:,} TL</a>".replace(",", ".") for x in [500000,1000000,1500000]) + """</p></section>"""
+HAZIR["mevduat-faizi-hesaplama"] = """<section class="card"><h2>Tutara göre</h2><p>""" + " · ".join(f"<a href='/mevduat-faizi-hesaplama/{x}-tl-mevduat-faizi-ne-kadar/'>{x:,} TL</a>".replace(",", ".") for x in [100000,250000,500000,1000000,2000000,5000000]) + """</p></section>"""
 REHBER_MAP = {"maas-hesaplama": ("brutten-nete-maas-nasil-hesaplanir", "Brütten nete maaş nasıl hesaplanır?"), "kidem-tazminati-hesaplama": ("kidem-tazminati-kimlere-verilir-nasil-hesaplanir", "Kıdem tazminatı kimlere verilir, nasıl hesaplanır?"), "ne-zaman-emekli-olurum": ("ne-zaman-emekli-olurum-eyt-sartlari", "EYT, 1999–2008 ve 2008 sonrası emeklilik şartları"), "kredi-hesaplama": ("kredi-faizi-nasil-hesaplanir", "Kredi faizi nasıl hesaplanır?"), "kira-artis-hesaplama": ("kira-artis-orani-nasil-belirlenir", "Kira artış oranı nasıl belirlenir?"), "issizlik-maasi-hesaplama": ("issizlik-maasi-sartlari-ne-kadar", "İşsizlik maaşı şartları, süresi ve tutarı")}
 for k, (rs, rt) in REHBER_MAP.items():
     HAZIR[k] = HAZIR.get(k, "") + f'<section class="card"><h2>Rehber</h2><p><a href="/rehber/{rs}/">{rt}</a> — kuralları ve örnek hesabı adım adım anlatan yazı.</p></section>'
@@ -149,6 +151,8 @@ page("", f"{AD} – Maaş, Emeklilik, Tazminat, Kredi ve Faiz Hesaplama",
 # yıl ve tutar bazlı otomatik sayfalar
 urls += yilbasi.yilbasi_sayfalari(page, SITE)
 urls += rehber.rehber_sayfalari(page, SITE)
+urls += kredi_mevduat.kredi_sayfalari(page, SITE)
+urls += kredi_mevduat.mevduat_sayfalari(page, SITE)
 urls += sayfalar.maas_sayfalari(page, SITE)
 urls += sayfalar.emeklilik_sayfalari(page, SITE)
 urls += sayfalar.kira_sayfalari(page, SITE)
@@ -166,7 +170,7 @@ page("gizlilik", "Gizlilik ve Çerez Politikası", f"{AD} gizlilik ve çerez pol
      f"""<h1>Gizlilik ve Çerez Politikası</h1><section class="card prose">
 <h3>Girdiğiniz veriler</h3><p>Araçlara yazdığınız maaş, tarih, prim günü gibi bilgiler yalnızca tarayıcınızda işlenir; sunucuya gönderilmez, kaydedilmez. Sayfayı kapattığınızda silinir.</p>
 <h3>Çerezler ve reklamlar</h3><p>Sitede Google AdSense reklamları gösterilebilir. Google ve reklam ortakları, ilgi alanına dayalı reklam sunmak için çerez kullanabilir; bu çerezler sizi bu ve diğer sitelerdeki ziyaretlerinize göre tanımlar. Kişiselleştirilmiş reklamları <a href="https://www.google.com/settings/ads" rel="noopener">Google Reklam Ayarları</a> üzerinden kapatabilirsiniz.</p>
-<h3>İstatistikler</h3><p>Ziyaret sayıları ve en çok kullanılan araçlar gibi toplu istatistikler, kimlik bilgisi içermeyen gizlilik odaklı bir analitik aracıyla ölçülebilir.</p>
+<h3>İstatistikler</h3><p>Ziyaret sayıları ve en çok kullanılan araçlar gibi toplu istatistikler, çerez kullanmayan ve kişisel veri toplamayan Cloudflare Web Analytics ile ölçülür.</p>
 <h3>Haklarınız</h3><p>6698 sayılı KVKK kapsamında verilerinize ilişkin taleplerinizi <a href="/iletisim/">iletişim</a> sayfasındaki adrese iletebilirsiniz. Site kişisel veri saklamadığı için çoğu talep çerezleri tarayıcınızdan temizlemekle karşılanır.</p>
 <p class="small">Son güncelleme: {TODAY}</p></section>""", "gizlilik")
 

@@ -147,7 +147,7 @@
   </section>
 
   <p class="small">Kaynaklar: KKDF (88/12944 sayılı Karar) ve BSMV (6802 sayılı Kanun) oranları, Tüketici Kredisi Sözleşmeleri Yönetmeliği (tahsis ücreti sınırı). Sonuçlar bilgilendirme amaçlıdır; bankanızın ödeme planı esastır. Son güncelleme: 14.12.2026.</p>
-<section class="card"><h2>Rehber</h2><p><a href="/rehber/kredi-faizi-nasil-hesaplanir/">Kredi faizi nasıl hesaplanır?</a> — kuralları ve örnek hesabı adım adım anlatan yazı.</p></section>
+<section class="card"><h2>Hazır hesaplar</h2><p>İhtiyaç: <a href='/kredi-hesaplama/50000-tl-ihtiyac-kredisi-taksiti/'>50.000 TL</a> · <a href='/kredi-hesaplama/100000-tl-ihtiyac-kredisi-taksiti/'>100.000 TL</a> · <a href='/kredi-hesaplama/200000-tl-ihtiyac-kredisi-taksiti/'>200.000 TL</a> · <a href='/kredi-hesaplama/300000-tl-ihtiyac-kredisi-taksiti/'>300.000 TL</a> · <a href='/kredi-hesaplama/500000-tl-ihtiyac-kredisi-taksiti/'>500.000 TL</a> · <a href='/kredi-hesaplama/1000000-tl-ihtiyac-kredisi-taksiti/'>1.000.000 TL</a><br>Konut: <a href='/kredi-hesaplama/1000000-tl-konut-kredisi-taksiti/'>1.000.000 TL</a> · <a href='/kredi-hesaplama/2000000-tl-konut-kredisi-taksiti/'>2.000.000 TL</a> · <a href='/kredi-hesaplama/3000000-tl-konut-kredisi-taksiti/'>3.000.000 TL</a> · <a href='/kredi-hesaplama/5000000-tl-konut-kredisi-taksiti/'>5.000.000 TL</a><br>Taşıt: <a href='/kredi-hesaplama/500000-tl-tasit-kredisi-taksiti/'>500.000 TL</a> · <a href='/kredi-hesaplama/1000000-tl-tasit-kredisi-taksiti/'>1.000.000 TL</a> · <a href='/kredi-hesaplama/1500000-tl-tasit-kredisi-taksiti/'>1.500.000 TL</a></p></section><section class="card"><h2>Rehber</h2><p><a href="/rehber/kredi-faizi-nasil-hesaplanir/">Kredi faizi nasıl hesaplanır?</a> — kuralları ve örnek hesabı adım adım anlatan yazı.</p></section>
 </main>
 <footer><div class="fwrap">
   <div><h4>Araçlar</h4><a href="/maas-hesaplama/">Maaş Hesaplama</a><a href="/ocak-2027-zam-hesaplama/">Ocak 2027 Zammı</a><a href="/ne-zaman-emekli-olurum/">Ne Zaman Emekli Olurum?</a><a href="/emekli-maasi-hesaplama/">Emekli Maaşı Tahmini</a><a href="/kidem-tazminati-hesaplama/">Kıdem ve İhbar Tazminatı</a><a href="/kredi-hesaplama/">Kredi Hesaplama</a><a href="/mevduat-faizi-hesaplama/">Mevduat Faizi</a><a href="/kira-artis-hesaplama/">Kira Artışı</a><a href="/yillik-izin-hesaplama/">Yıllık İzin</a><a href="/fazla-mesai-hesaplama/">Fazla Mesai</a><a href="/issizlik-maasi-hesaplama/">İşsizlik Maaşı</a><a href="/enflasyon-hesaplama/">Alım Gücü</a></div>
@@ -269,6 +269,7 @@ function paylas(){
   const metin = paylasMetni() + '\n\nHesapla: ' + location.href.split('#')[0];
   window.open('https://wa.me/?text=' + encodeURIComponent(metin), '_blank', 'noopener');
 }
+(function(){ const q = new URLSearchParams(location.search); const t = parseFloat(q.get('tutar')), f = parseFloat(q.get('faiz')), v = parseInt(q.get('vade')), tur = q.get('tur'); if (t > 0) sen[0].tutar = t; if (f > 0) sen[0].faiz = f; if (v > 0) sen[0].vade = v; if (tur && TUR[tur]) sen[0].tur = tur; })();
 render();
 </script>
 </body>

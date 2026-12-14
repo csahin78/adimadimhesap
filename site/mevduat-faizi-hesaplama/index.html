@@ -156,6 +156,7 @@
   </section>
 
   <p class="small">Kaynaklar: Gelir Vergisi Kanunu geçici 67. madde; 10041 ve 11444 sayılı Cumhurbaşkanı Kararları (stopaj oranları). Sonuçlar bilgilendirme amaçlıdır; bankanızın vade sonu hesabı esastır. Son güncelleme: 14.12.2026.</p>
+<section class="card"><h2>Tutara göre</h2><p><a href='/mevduat-faizi-hesaplama/100000-tl-mevduat-faizi-ne-kadar/'>100.000 TL</a> · <a href='/mevduat-faizi-hesaplama/250000-tl-mevduat-faizi-ne-kadar/'>250.000 TL</a> · <a href='/mevduat-faizi-hesaplama/500000-tl-mevduat-faizi-ne-kadar/'>500.000 TL</a> · <a href='/mevduat-faizi-hesaplama/1000000-tl-mevduat-faizi-ne-kadar/'>1.000.000 TL</a> · <a href='/mevduat-faizi-hesaplama/2000000-tl-mevduat-faizi-ne-kadar/'>2.000.000 TL</a> · <a href='/mevduat-faizi-hesaplama/5000000-tl-mevduat-faizi-ne-kadar/'>5.000.000 TL</a></p></section>
 </main>
 <footer><div class="fwrap">
   <div><h4>Araçlar</h4><a href="/maas-hesaplama/">Maaş Hesaplama</a><a href="/ocak-2027-zam-hesaplama/">Ocak 2027 Zammı</a><a href="/ne-zaman-emekli-olurum/">Ne Zaman Emekli Olurum?</a><a href="/emekli-maasi-hesaplama/">Emekli Maaşı Tahmini</a><a href="/kidem-tazminati-hesaplama/">Kıdem ve İhbar Tazminatı</a><a href="/kredi-hesaplama/">Kredi Hesaplama</a><a href="/mevduat-faizi-hesaplama/">Mevduat Faizi</a><a href="/kira-artis-hesaplama/">Kira Artışı</a><a href="/yillik-izin-hesaplama/">Yıllık İzin</a><a href="/fazla-mesai-hesaplama/">Fazla Mesai</a><a href="/issizlik-maasi-hesaplama/">İşsizlik Maaşı</a><a href="/enflasyon-hesaplama/">Alım Gücü</a></div>
@@ -268,6 +269,7 @@ function paylas(){
   const metin = paylasMetni() + '\n\nHesapla: ' + location.href.split('#')[0];
   window.open('https://wa.me/?text=' + encodeURIComponent(metin), '_blank', 'noopener');
 }
+(function(){ const q = new URLSearchParams(location.search); const t = parseFloat(q.get('tutar')), f = parseFloat(q.get('faiz')), g = parseInt(q.get('gun')); if (t > 0) sen[0].tutar = t; if (f > 0) sen[0].faiz = f; if (g > 0) sen[0].gun = g; })();
 render();
 </script>
 </body>

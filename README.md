@@ -42,3 +42,9 @@ Not: Bing'in meta etiketi doğrulaması Cloudflare Bot Fight Mode yüzünden ba�
 ## Rehber yazıları (`rehber.py`)
 
 `/rehber/` + 6 yazı (maaş, kıdem, emeklilik, kredi, kira, işsizlik). Oranlar yazıların içinde sabit metin olarak geçer; yıllık parametre güncellemesinde (asgari ücret, vergi dilimleri, kıdem tavanı, işsizlik tavanı) `rehber.py` de taranmalı.
+
+## Kredi ve mevduat otomatik sayfaları (`kredi_mevduat.py`)
+
+`/kredi-hesaplama/{tutar}-tl-{ihtiyac|konut|tasit}-kredisi-taksiti/` (20 sayfa) ve `/mevduat-faizi-hesaplama/{tutar}-tl-mevduat-faizi-ne-kadar/` (8 sayfa). Faiz sütunları sabit senaryolardır (`KREDI`, `MEV_FAIZ`); piyasa oranları belirgin değişirse aralıkları kaydırın. Stopaj oranları değişirse `stopaj()`.
+
+Analitik: Cloudflare Web Analytics (otomatik enjeksiyon, 14.12.2026) · IndexNow: Cloudflare Crawler Hints açık.

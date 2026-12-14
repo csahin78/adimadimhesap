@@ -246,6 +246,7 @@ function paylas(){
   const metin = paylasMetni() + '\n\nHesapla: ' + location.href.split('#')[0];
   window.open('https://wa.me/?text=' + encodeURIComponent(metin), '_blank', 'noopener');
 }
+(function(){ const q = new URLSearchParams(location.search); const t = parseFloat(q.get('tutar')), f = parseFloat(q.get('faiz')), g = parseInt(q.get('gun')); if (t > 0) sen[0].tutar = t; if (f > 0) sen[0].faiz = f; if (g > 0) sen[0].gun = g; })();
 render();
 </script>
 </body>
