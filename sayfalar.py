@@ -186,6 +186,8 @@ def kira_sayfalari(page, SITE):
 <tr><td>TÜFE–ÜFE ortalaması (eski "TEFE-TÜFE")</td><td class=n>{pct(ort)}</td></tr></tbody></table></div>
 <p>Sözleşmede daha düşük bir oran yazıyorsa o uygulanır; {pct(t12)}'i aşan her artış geçersizdir. Sözleşmede ÜFE veya "TEFE-TÜFE ortalaması" yazsa bile sonuç yasal tavanı aşamaz.</p></section>"""
             desc = f"{ay} kira artış oranı {pct(t12)} (TÜFE 12 aylık ortalaması, {veri} verisi). 10.000–75.000 TL kira için yeni kira tablosu; yıllık TÜFE ve ÜFE karşılaştırması."
+        if t12 is None:
+            from yilbasi import gundem; body += gundem("kira-artis-hesaplama/ocak-2027-kira-artis-orani")
         diger = " · ".join(f"<a href='/kira-artis-hesaplama/{s2}-kira-artis-orani/'>{a2}</a>" for a2, s2, *_ in KIRA if s2 != slug)
         body += f"""<section class="card"><h2>Diğer aylar</h2><p>{diger}</p><p><a href="/kira-artis-hesaplama/">Kira artış hesaplama aracı</a></p></section>"""
         page(full, f"{ay} Kira Artış Oranı Ne Kadar? {pct(t12) if t12 else 'Ne Zaman Açıklanacak?'}", desc, body, "kira-artis-hesaplama")

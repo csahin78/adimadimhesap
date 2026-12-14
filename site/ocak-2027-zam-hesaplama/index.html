@@ -169,6 +169,7 @@
   </section>
 
   <p class="small">Kaynaklar: TÜİK TÜFE verileri (Temmuz–Kasım 2026), 5510 sayılı Kanun 55. madde (emekli aylığı artışı), Kamu Görevlileri Hakem Kurulu 2026–2027 kararı, 7590 sayılı Kanun (en düşük emekli aylığı). Sonuçlar tahmini ve bilgilendirme amaçlıdır. Son güncelleme: 14.12.2026.</p>
+<section class="card"><h2>Yılbaşı gündemi</h2><p><a href='/2027-asgari-ucret/'>2027 asgari ücret</a> · <a href='/ocak-2027-memur-zammi/'>Ocak 2027 memur zammı</a> · <a href='/ocak-2027-emekli-zammi/'>Ocak 2027 emekli zammı</a> · <a href='/2027-kidem-tazminati-tavani/'>2027 kıdem tavanı</a> · <a href='/kira-artis-hesaplama/ocak-2027-kira-artis-orani/'>Ocak 2027 kira artışı</a></p></section>
 </main>
 <footer><div class="fwrap">
   <div><h4>Araçlar</h4><a href="/maas-hesaplama/">Maaş Hesaplama</a><a href="/ocak-2027-zam-hesaplama/">Ocak 2027 Zammı</a><a href="/ne-zaman-emekli-olurum/">Ne Zaman Emekli Olurum?</a><a href="/emekli-maasi-hesaplama/">Emekli Maaşı Tahmini</a><a href="/kidem-tazminati-hesaplama/">Kıdem ve İhbar Tazminatı</a><a href="/kredi-hesaplama/">Kredi Hesaplama</a><a href="/mevduat-faizi-hesaplama/">Mevduat Faizi</a><a href="/kira-artis-hesaplama/">Kira Artışı</a><a href="/yillik-izin-hesaplama/">Yıllık İzin</a><a href="/fazla-mesai-hesaplama/">Fazla Mesai</a><a href="/issizlik-maasi-hesaplama/">İşsizlik Maaşı</a><a href="/enflasyon-hesaplama/">Alım Gücü</a></div>
@@ -283,6 +284,7 @@ document.getElementById('asgChips').innerHTML = [20,25,30,35].map(a => `<button 
 // TÜFE tablosu
 (function(){ let k = 1; document.getElementById('tufeTbl').innerHTML = TUFE.map(([a,o]) => { k *= 1+o/100; return `<tr><td>${a} 2026</td><td class="n">%${o.toLocaleString('tr-TR')}</td><td class="n">${pct(k-1)}</td></tr>`; }).join('') + `<tr><td>Aralık 2026</td><td class="n">5 Ocak'ta açıklanacak</td><td class="n">—</td></tr>`; })();
 ['maas','ek','asgZam','ozelOran'].forEach(id => document.getElementById(id).addEventListener('blur', e => { const v = parseTR(e.target.value); if (v) e.target.value = v.toLocaleString('tr-TR'); }));
+(function(){ const q = new URLSearchParams(location.search); const g = q.get('grup'); if (g && AYLAR_DEF[g]) setGrup(g); const m = parseFloat(q.get('maas')); if (m > 0 && g !== 'asgari') document.getElementById('maas').value = m.toLocaleString('tr-TR'); })();
 calc();
 
 // ---- WhatsApp paylaşımı: sonuç özeti + sayfa bağlantısı ----

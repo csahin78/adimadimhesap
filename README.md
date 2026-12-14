@@ -28,3 +28,13 @@ Her değişiklikten sonra: `python3 faq_ld.py && python3 build.py`
 | Bing Webmaster Tools | csahin78@gmail.com | DNS CNAME `cc87ebc66905cbe8bd6443844cc69786 → verify.bing.com` (+ `msvalidate.01` meta etiketi tüm sayfalarda) | gönderildi (14.12.2026) |
 
 Not: Bing'in meta etiketi doğrulaması Cloudflare Bot Fight Mode yüzünden başarısız oldu ("Body tag not found"); CNAME yöntemi çalıştı. DNS kaydını ve meta etiketini silmeyin.
+
+## Yılbaşı gündem sayfaları (`yilbasi.py`)
+
+`/2027-asgari-ucret/`, `/ocak-2027-memur-zammi/`, `/ocak-2027-emekli-zammi/`, `/2027-kidem-tazminati-tavani/` (+ kira Ocak 2027 sayfası `sayfalar.py`'de). Açıklama günü güncellenecek sabitler:
+
+| Tarih | Sabit | Nerede |
+|---|---|---|
+| Asgari ücret açıklanınca (Aralık sonu) | `ASG_2027`; sayfa metnini "açıklandı" diline çevir, senaryo tablosunu gerçek rakamla değiştir | yilbasi.py |
+| 5 Ocak 2027 (Aralık TÜFE) | `ARALIK`, `TUFE` listesine Aralık; `KIDEM_TAVAN` genelge çıkınca | yilbasi.py, ocak-2027-zam.html, sayfalar.py KIRA |
+| En düşük emekli aylığı değişirse | `EN_DUSUK_EMEKLI` | yilbasi.py, ocak-2027-zam.html |

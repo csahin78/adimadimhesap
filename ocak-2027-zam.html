@@ -261,6 +261,7 @@ document.getElementById('asgChips').innerHTML = [20,25,30,35].map(a => `<button 
 // TÜFE tablosu
 (function(){ let k = 1; document.getElementById('tufeTbl').innerHTML = TUFE.map(([a,o]) => { k *= 1+o/100; return `<tr><td>${a} 2026</td><td class="n">%${o.toLocaleString('tr-TR')}</td><td class="n">${pct(k-1)}</td></tr>`; }).join('') + `<tr><td>Aralık 2026</td><td class="n">5 Ocak'ta açıklanacak</td><td class="n">—</td></tr>`; })();
 ['maas','ek','asgZam','ozelOran'].forEach(id => document.getElementById(id).addEventListener('blur', e => { const v = parseTR(e.target.value); if (v) e.target.value = v.toLocaleString('tr-TR'); }));
+(function(){ const q = new URLSearchParams(location.search); const g = q.get('grup'); if (g && AYLAR_DEF[g]) setGrup(g); const m = parseFloat(q.get('maas')); if (m > 0 && g !== 'asgari') document.getElementById('maas').value = m.toLocaleString('tr-TR'); })();
 calc();
 
 // ---- WhatsApp paylaşımı: sonuç özeti + sayfa bağlantısı ----

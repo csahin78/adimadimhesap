@@ -63,10 +63,13 @@ def meta(slug, title, desc):
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="{desc}">"""
 
+import sayfalar, yilbasi
+from yilbasi import GUNDEM_HTML as GUNDEM
 HAZIR = {
  "maas-hesaplama": """<section class="card"><h2>Hazır hesaplar</h2><p>Brütten nete: """ + " · ".join(f"<a href='/maas-hesaplama/{b}-tl-brut-maas-net-ne-kadar/'>{b:,} TL</a>".replace(",", ".") for b in [33030,40000,50000,60000,75000,100000,150000,200000]) + """ · <a href="/maas-hesaplama/brut-net-maas-tablosu/">tüm tablo</a></p></section>""",
  "kira-artis-hesaplama": """<section class="card"><h2>Aylara göre kira artış oranı</h2><p>""" + " · ".join(f"<a href='/kira-artis-hesaplama/{s}-kira-artis-orani/'>{a}</a>" for a, s in [("Ocak 2027","ocak-2027"),("Aralık 2026","aralik-2026"),("Kasım 2026","kasim-2026"),("Ekim 2026","ekim-2026"),("Eylül 2026","eylul-2026"),("Ağustos 2026","agustos-2026"),("Temmuz 2026","temmuz-2026")]) + """</p></section>""",
- "kidem-tazminati-hesaplama": """<section class="card"><h2>Çalışma yılına göre</h2><p>""" + " · ".join(f"<a href='/kidem-tazminati-hesaplama/{n}-yil-calisan-ne-kadar-kidem-tazminati-alir/'>{n} yıl</a>" for n in [1,2,3,5,7,10,15,20,25,30]) + """</p></section>""",
+ "ocak-2027-zam-hesaplama": GUNDEM,
+ "kidem-tazminati-hesaplama": GUNDEM + """<section class="card"><h2>Çalışma yılına göre</h2><p>""" + " · ".join(f"<a href='/kidem-tazminati-hesaplama/{n}-yil-calisan-ne-kadar-kidem-tazminati-alir/'>{n} yıl</a>" for n in [1,2,3,5,7,10,15,20,25,30]) + """</p></section>""",
  "ne-zaman-emekli-olurum": """<section class="card"><h2>Giriş yılına göre</h2><p>""" + " · ".join(f"<a href='/ne-zaman-emekli-olurum/{y}-girisli-ne-zaman-emekli-olur/'>{y} girişli</a>" for y in [1990,1995,1998,1999,2000,2003,2005,2008,2010,2015,2020]) + """ · <a href="/ne-zaman-emekli-olurum/giris-yilina-gore/">tüm yıllar</a></p></section>""",
 }
 
@@ -133,13 +136,14 @@ page("", f"{AD} – Maaş, Emeklilik, Tazminat, Kredi ve Faiz Hesaplama",
      "Maaş net-brüt, emeklilik tarihi, kıdem tazminatı, kredi taksiti, mevduat getirisi ve Ocak 2027 zammı: güncel oranlarla, adım adım açıklamalı hesaplama araçları.",
      f"""<h1>Adım adım açıklamalı hesaplama araçları</h1>
 <p class="sub">Sonucu değil, sonucun nasıl çıktığını da gösteren araçlar. Oranlar her yasal değişiklikte güncellenir; her sayfada kaynak ve güncelleme tarihi yazar.</p>
-<div class="araclar" id="araclar">{kartlar}</div>
+{yilbasi.GUNDEM_HTML}
+<div class="araclar" id="araclar" style="margin-top:20px">{kartlar}</div>
 <section class="card" style="margin-top:24px"><h2>Neden adım adım?</h2>
 <div class="prose"><p>Çoğu hesaplama sitesi size tek bir rakam verir. Bordronuzla tutmayınca neden tutmadığını anlayamazsınız. Buradaki her araç, sonucun altında hesabı satır satır açar: hangi oran uygulandı, hangi istisna düşüldü, hangi tavan devreye girdi.</p>
 <p>Araçlar yalnızca yasal parametreleri (vergi dilimleri, SGK tavanı, kıdem tavanı, stopaj, KKDF/BSMV) kullanır; banka veya kurum reklamı içermez. Her sayfanın altında parametrenin kaynağı ve son güncelleme tarihi yer alır.</p></div></section>""")
 
 # yıl ve tutar bazlı otomatik sayfalar
-import sayfalar
+urls += yilbasi.yilbasi_sayfalari(page, SITE)
 urls += sayfalar.maas_sayfalari(page, SITE)
 urls += sayfalar.emeklilik_sayfalari(page, SITE)
 urls += sayfalar.kira_sayfalari(page, SITE)
