@@ -18,6 +18,7 @@ ARACLAR = [  # (kaynak, slug, menü adı, kısa açıklama, ikon)
  ("yillik-izin-hesaplama.html", "yillik-izin-hesaplama", "Yıllık İzin", "Kıdeme göre izin günü, biriken hak ve kullanılmayan izin ücreti.", "🏖"),
  ("fazla-mesai-hesaplama.html", "fazla-mesai-hesaplama", "Fazla Mesai", "Saatlik ücret, %50 ve %25 zamlı mesai, hafta tatili ve genel tatil ücreti.", "⏱"),
  ("issizlik-maasi-hesaplama.html", "issizlik-maasi-hesaplama", "İşsizlik Maaşı", "Son 4 ay ücretine göre aylık ödenek, süre ve toplam tutar.", "🧾"),
+ ("enflasyon-hesaplama.html", "enflasyon-hesaplama", "Alım Gücü", "Geçmişteki para bugün kaç TL? Toplam enflasyon, yıllık ortalama ve grafik.", "📈"),
 ]
 
 LOGO = '<svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#2f6fdd"/><path d="M15 44 L27 32 L35 39 L49 22" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M40 22 H49 V31" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
@@ -37,7 +38,9 @@ NAV_CSS = """
 """
 
 def header(active):
-    links = "".join(f'<a href="/{s}/"{" class=on" if s==active else ""}>{m}</a>' for _, s, m, _, _ in ARACLAR)
+    ana = ["maas-hesaplama", "ocak-2027-zam-hesaplama", "ne-zaman-emekli-olurum", "kidem-tazminati-hesaplama", "kredi-hesaplama", "kira-artis-hesaplama"]
+    links = "".join(f'<a href="/{s}/"{" class=on" if s==active else ""}>{m}</a>' for _, s, m, _, _ in ARACLAR if s in ana)
+    links += '<a href="/#araclar">Tüm araçlar ›</a>'
     return f'<header><div class="wrap"><a class="brand" href="/">{LOGO}{AD}</a><nav class="menu">{links}</nav></div></header>'
 
 def footer():
@@ -129,7 +132,7 @@ page("", f"{AD} – Maaş, Emeklilik, Tazminat, Kredi ve Faiz Hesaplama",
      "Maaş net-brüt, emeklilik tarihi, kıdem tazminatı, kredi taksiti, mevduat getirisi ve Ocak 2027 zammı: güncel oranlarla, adım adım açıklamalı hesaplama araçları.",
      f"""<h1>Adım adım açıklamalı hesaplama araçları</h1>
 <p class="sub">Sonucu değil, sonucun nasıl çıktığını da gösteren araçlar. Oranlar her yasal değişiklikte güncellenir; her sayfada kaynak ve güncelleme tarihi yazar.</p>
-<div class="araclar">{kartlar}</div>
+<div class="araclar" id="araclar">{kartlar}</div>
 <section class="card" style="margin-top:24px"><h2>Neden adım adım?</h2>
 <div class="prose"><p>Çoğu hesaplama sitesi size tek bir rakam verir. Bordronuzla tutmayınca neden tutmadığını anlayamazsınız. Buradaki her araç, sonucun altında hesabı satır satır açar: hangi oran uygulandı, hangi istisna düşüldü, hangi tavan devreye girdi.</p>
 <p>Araçlar yalnızca yasal parametreleri (vergi dilimleri, SGK tavanı, kıdem tavanı, stopaj, KKDF/BSMV) kullanır; banka veya kurum reklamı içermez. Her sayfanın altında parametrenin kaynağı ve son güncelleme tarihi yer alır.</p></div></section>""")
