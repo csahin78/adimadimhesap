@@ -238,6 +238,12 @@ function paylas(){
   window.open('https://wa.me/?text=' + encodeURIComponent(metin), '_blank', 'noopener');
 }
 document.getElementById('kira').addEventListener('blur', e => { const v = parseTR(e.target.value); if (v) e.target.value = v.toLocaleString('tr-TR'); });
+// URL parametresi: ?ay=Aralık 2026 (ay sayfalarından)
+(function(){
+  const q = new URLSearchParams(location.search);
+  if (q.get('ay')){ const i = ORANLAR.findIndex(r => r[0] === q.get('ay')); if (i >= 0) document.getElementById('ay').value = i; }
+  if (q.get('kira')) document.getElementById('kira').value = (+q.get('kira')).toLocaleString('tr-TR');
+})();
 calc();
 </script>
 </body>

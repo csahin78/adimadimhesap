@@ -150,6 +150,7 @@
   </section>
 
   <p class="small">Kaynaklar: TÜİK TÜFE ve Yİ-ÜFE bültenleri (Aralık 2025 – Kasım 2026), 6098 sayılı Türk Borçlar Kanunu 344. madde. Sonuçlar bilgilendirme amaçlıdır. Son güncelleme: 14.12.2026.</p>
+<section class="card"><h2>Aylara göre kira artış oranı</h2><p><a href='/kira-artis-hesaplama/ocak-2027-kira-artis-orani/'>Ocak 2027</a> · <a href='/kira-artis-hesaplama/aralik-2026-kira-artis-orani/'>Aralık 2026</a> · <a href='/kira-artis-hesaplama/kasim-2026-kira-artis-orani/'>Kasım 2026</a> · <a href='/kira-artis-hesaplama/ekim-2026-kira-artis-orani/'>Ekim 2026</a> · <a href='/kira-artis-hesaplama/eylul-2026-kira-artis-orani/'>Eylül 2026</a> · <a href='/kira-artis-hesaplama/agustos-2026-kira-artis-orani/'>Ağustos 2026</a> · <a href='/kira-artis-hesaplama/temmuz-2026-kira-artis-orani/'>Temmuz 2026</a></p></section>
 </main>
 <footer><div class="fwrap">
   <div><h4>Araçlar</h4><a href="/maas-hesaplama/">Maaş Hesaplama</a><a href="/ocak-2027-zam-hesaplama/">Ocak 2027 Zammı</a><a href="/ne-zaman-emekli-olurum/">Ne Zaman Emekli Olurum?</a><a href="/emekli-maasi-hesaplama/">Emekli Maaşı Tahmini</a><a href="/kidem-tazminati-hesaplama/">Kıdem ve İhbar Tazminatı</a><a href="/kredi-hesaplama/">Kredi Hesaplama</a><a href="/mevduat-faizi-hesaplama/">Mevduat Faizi</a><a href="/kira-artis-hesaplama/">Kira Artışı</a></div>
@@ -260,6 +261,12 @@ function paylas(){
   window.open('https://wa.me/?text=' + encodeURIComponent(metin), '_blank', 'noopener');
 }
 document.getElementById('kira').addEventListener('blur', e => { const v = parseTR(e.target.value); if (v) e.target.value = v.toLocaleString('tr-TR'); });
+// URL parametresi: ?ay=Aralık 2026 (ay sayfalarından)
+(function(){
+  const q = new URLSearchParams(location.search);
+  if (q.get('ay')){ const i = ORANLAR.findIndex(r => r[0] === q.get('ay')); if (i >= 0) document.getElementById('ay').value = i; }
+  if (q.get('kira')) document.getElementById('kira').value = (+q.get('kira')).toLocaleString('tr-TR');
+})();
 calc();
 </script>
 </body>

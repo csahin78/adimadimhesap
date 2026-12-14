@@ -177,6 +177,7 @@
   </section>
 
   <p class="small">Kaynaklar: 1475 sayılı İş Kanunu 14. madde, 4857 sayılı İş Kanunu 17. madde, Hazine ve Maliye Bakanlığı Mali ve Sosyal Haklar Genelgeleri (kıdem tavanı). Sonuçlar bilgilendirme amaçlıdır. Son güncelleme: 14.12.2026.</p>
+<section class="card"><h2>Çalışma yılına göre</h2><p><a href='/kidem-tazminati-hesaplama/1-yil-calisan-ne-kadar-kidem-tazminati-alir/'>1 yıl</a> · <a href='/kidem-tazminati-hesaplama/2-yil-calisan-ne-kadar-kidem-tazminati-alir/'>2 yıl</a> · <a href='/kidem-tazminati-hesaplama/3-yil-calisan-ne-kadar-kidem-tazminati-alir/'>3 yıl</a> · <a href='/kidem-tazminati-hesaplama/5-yil-calisan-ne-kadar-kidem-tazminati-alir/'>5 yıl</a> · <a href='/kidem-tazminati-hesaplama/7-yil-calisan-ne-kadar-kidem-tazminati-alir/'>7 yıl</a> · <a href='/kidem-tazminati-hesaplama/10-yil-calisan-ne-kadar-kidem-tazminati-alir/'>10 yıl</a> · <a href='/kidem-tazminati-hesaplama/15-yil-calisan-ne-kadar-kidem-tazminati-alir/'>15 yıl</a> · <a href='/kidem-tazminati-hesaplama/20-yil-calisan-ne-kadar-kidem-tazminati-alir/'>20 yıl</a> · <a href='/kidem-tazminati-hesaplama/25-yil-calisan-ne-kadar-kidem-tazminati-alir/'>25 yıl</a> · <a href='/kidem-tazminati-hesaplama/30-yil-calisan-ne-kadar-kidem-tazminati-alir/'>30 yıl</a></p></section>
 </main>
 <footer><div class="fwrap">
   <div><h4>Araçlar</h4><a href="/maas-hesaplama/">Maaş Hesaplama</a><a href="/ocak-2027-zam-hesaplama/">Ocak 2027 Zammı</a><a href="/ne-zaman-emekli-olurum/">Ne Zaman Emekli Olurum?</a><a href="/emekli-maasi-hesaplama/">Emekli Maaşı Tahmini</a><a href="/kidem-tazminati-hesaplama/">Kıdem ve İhbar Tazminatı</a><a href="/kredi-hesaplama/">Kredi Hesaplama</a><a href="/mevduat-faizi-hesaplama/">Mevduat Faizi</a><a href="/kira-artis-hesaplama/">Kira Artışı</a></div>
@@ -322,6 +323,16 @@ document.getElementById('tavanTbl').innerHTML = TAVAN.map((t,i) => {
   const bas = d(t[0]); const bit = new Date(bas); bit.setMonth(bit.getMonth()+6); bit.setDate(bit.getDate()-1);
   return `<tr><td>${fmtD(bas)} – ${fmtD(bit)}</td><td class="n">${fmt(t[1])} TL</td></tr>`;
 }).join('');
+// URL parametresi: ?yil=N (çıkış bugün, giriş N yıl önce) ve ?brut=
+(function(){
+  const q = new URLSearchParams(location.search);
+  if (q.get('yil')){
+    const n = +q.get('yil'); const c = new Date(); const g = new Date(c); g.setFullYear(c.getFullYear() - n); g.setDate(g.getDate() + 1);
+    const f = d => String(d.getDate()).padStart(2,'0') + '.' + String(d.getMonth()+1).padStart(2,'0') + '.' + d.getFullYear();
+    document.getElementById('giris').value = f(g); document.getElementById('cikis').value = f(c);
+  }
+  if (q.get('brut')) document.getElementById('brut').value = (+q.get('brut')).toLocaleString('tr-TR');
+})();
 calc();
 
 // ---- WhatsApp paylaşımı: sonuç özeti + sayfa bağlantısı ----

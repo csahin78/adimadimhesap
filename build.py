@@ -58,6 +58,8 @@ def meta(slug, title, desc):
 
 HAZIR = {
  "maas-hesaplama": """<section class="card"><h2>Hazır hesaplar</h2><p>Brütten nete: """ + " · ".join(f"<a href='/maas-hesaplama/{b}-tl-brut-maas-net-ne-kadar/'>{b:,} TL</a>".replace(",", ".") for b in [33030,40000,50000,60000,75000,100000,150000,200000]) + """ · <a href="/maas-hesaplama/brut-net-maas-tablosu/">tüm tablo</a></p></section>""",
+ "kira-artis-hesaplama": """<section class="card"><h2>Aylara göre kira artış oranı</h2><p>""" + " · ".join(f"<a href='/kira-artis-hesaplama/{s}-kira-artis-orani/'>{a}</a>" for a, s in [("Ocak 2027","ocak-2027"),("Aralık 2026","aralik-2026"),("Kasım 2026","kasim-2026"),("Ekim 2026","ekim-2026"),("Eylül 2026","eylul-2026"),("Ağustos 2026","agustos-2026"),("Temmuz 2026","temmuz-2026")]) + """</p></section>""",
+ "kidem-tazminati-hesaplama": """<section class="card"><h2>Çalışma yılına göre</h2><p>""" + " · ".join(f"<a href='/kidem-tazminati-hesaplama/{n}-yil-calisan-ne-kadar-kidem-tazminati-alir/'>{n} yıl</a>" for n in [1,2,3,5,7,10,15,20,25,30]) + """</p></section>""",
  "ne-zaman-emekli-olurum": """<section class="card"><h2>Giriş yılına göre</h2><p>""" + " · ".join(f"<a href='/ne-zaman-emekli-olurum/{y}-girisli-ne-zaman-emekli-olur/'>{y} girişli</a>" for y in [1990,1995,1998,1999,2000,2003,2005,2008,2010,2015,2020]) + """ · <a href="/ne-zaman-emekli-olurum/giris-yilina-gore/">tüm yıllar</a></p></section>""",
 }
 
@@ -133,6 +135,8 @@ page("", f"{AD} – Maaş, Emeklilik, Tazminat, Kredi ve Faiz Hesaplama",
 import sayfalar
 urls += sayfalar.maas_sayfalari(page, SITE)
 urls += sayfalar.emeklilik_sayfalari(page, SITE)
+urls += sayfalar.kira_sayfalari(page, SITE)
+urls += sayfalar.kidem_sayfalari(page, SITE)
 
 # hakkında
 page("hakkinda", "Hakkında", f"{AD} nedir, kim yapıyor, veriler nereden geliyor.",

@@ -146,3 +146,80 @@ def emeklilik_sayfalari(page, SITE):
 <section class="card"><div class="scroll"><table><thead><tr><th>Giriş yılı</th><th>Dönem</th><th>Şartlar (özet)</th></tr></thead><tbody>{''.join(f"<tr><td><a href='/ne-zaman-emekli-olurum/{y}-girisli-ne-zaman-emekli-olur/'>{y}</a></td><td>{d}</td><td>{s}</td></tr>" for y,d,s in hub_rows)}</tbody></table></div></section>""", "ne-zaman-emekli-olurum")
     urls.append(f"{SITE}/ne-zaman-emekli-olurum/giris-yilina-gore/")
     return urls
+
+# ---------------- Kira: ay bazlı sayfalar ----------------
+# [yenileme ayı, slug, TÜFE 12 ay ort., yıllık TÜFE, Yİ-ÜFE 12 ay ort., veri ayı]
+KIRA = [
+ ("Ocak 2027","ocak-2027",None,None,None,"Aralık 2026 (5 Ocak 2027'de açıklanacak)"),
+ ("Aralık 2026","aralik-2026",31.13,30.08,27.89,"Kasım 2026"),("Kasım 2026","kasim-2026",31.23,29.77,27.83,"Ekim 2026"),
+ ("Ekim 2026","ekim-2026",31.49,29.73,27.81,"Eylül 2026"),("Eylül 2026","eylul-2026",31.79,31.51,27.76,"Ağustos 2026"),
+ ("Ağustos 2026","agustos-2026",31.90,31.75,27.54,"Temmuz 2026"),("Temmuz 2026","temmuz-2026",32.03,32.11,27.26,"Haziran 2026"),
+ ("Haziran 2026","haziran-2026",32.24,32.61,26.96,"Mayıs 2026"),("Mayıs 2026","mayis-2026",32.43,32.37,26.48,"Nisan 2026"),
+ ("Nisan 2026","nisan-2026",32.82,30.87,25.98,"Mart 2026"),("Mart 2026","mart-2026",33.39,31.53,25.60,"Şubat 2026"),
+ ("Şubat 2026","subat-2026",33.98,30.65,25.39,"Ocak 2026"),("Ocak 2026","ocak-2026",34.88,None,25.36,"Aralık 2025"),
+]
+def pct(x): return "%" + f"{x:.2f}".replace(".", ",")
+
+def kira_sayfalari(page, SITE):
+    urls = []
+    kiralar = [10000, 15000, 20000, 25000, 30000, 40000, 50000, 75000]
+    for ay, slug, t12, ty, u12, veri in KIRA:
+        full = f"kira-artis-hesaplama/{slug}-kira-artis-orani"
+        link = f"/kira-artis-hesaplama/?ay={ay.replace(' ', '%20')}"
+        if t12 is None:
+            body = f"""<h1>{ay} kira artış oranı ne kadar?</h1>
+<p class="sub">{ay}'de yenilenecek sözleşmelerin yasal artış tavanı, TÜİK'in <strong>{veri}</strong> verisindeki TÜFE 12 aylık ortalamasıdır. Henüz açıklanmadı.</p>
+<section class="card"><h2>Ne bekleniyor?</h2><p>Son açıklanan oran Aralık 2026 yenilemeleri için {pct(31.13)}. Aralık ayı enflasyonu Kasım'daki gibi %1–2 aralığında gelirse 12 aylık ortalama %30,5–31 bandına inecek; kesin oran 5 Ocak 2027'de belli olur ve bu sayfa o gün güncellenir.</p>
+<div class="scroll"><table><thead><tr><th>Mevcut kira</th><th class=n>%30,5 olursa</th><th class=n>%31 olursa</th><th class=n>%31,13 (Aralık oranı)</th></tr></thead><tbody>{''.join(f"<tr><td>{fmt0(k)} TL</td><td class=n>{fmt(k*1.305)}</td><td class=n>{fmt(k*1.31)}</td><td class=n>{fmt(k*1.3113)}</td></tr>" for k in kiralar)}</tbody></table></div>
+<p><a style="display:inline-block;margin-top:6px;border:1px solid var(--accent);border-radius:999px;padding:8px 14px;color:var(--accent);text-decoration:none" href="/kira-artis-hesaplama/">Kira artış hesaplama aracı</a></p></section>"""
+            desc = f"{ay} kira artış oranı 5 Ocak 2027'de açıklanacak; beklenen bant ve kira tutarına göre tahmini yeni kira tablosu."
+        else:
+            ort = round((t12 + u12) / 2, 2)
+            body = f"""<h1>{ay} kira artış oranı: {pct(t12)}</h1>
+<p class="sub">{ay}'de yenilenen konut ve çatılı iş yeri kira sözleşmelerinde yasal artış tavanı <strong>{pct(t12)}</strong>. Bu, TÜİK'in {veri} bültenindeki TÜFE 12 aylık ortalamasıdır (TBK m. 344).</p>
+<section class="card"><h2>Kira tutarına göre yeni kira</h2><div class="scroll"><table><thead><tr><th>Mevcut kira</th><th class=n>Artış ({pct(t12)})</th><th class=n>Yeni kira</th><th class=n>Yıllık fark</th></tr></thead><tbody>{''.join(f"<tr><td>{fmt0(k)} TL</td><td class=n>{fmt(k*t12/100)}</td><td class=n><strong>{fmt(k*(1+t12/100))}</strong></td><td class=n>{fmt(k*t12/100*12)}</td></tr>" for k in kiralar)}</tbody></table></div>
+<p><a style="display:inline-block;margin-top:6px;border:1px solid var(--accent);border-radius:999px;padding:8px 14px;color:var(--accent);text-decoration:none" href="{link}">Kendi kiramla hesapla</a></p></section>
+<section class="card"><h2>{ay} için diğer oranlar</h2><div class="scroll"><table><tbody>
+<tr><td>TÜFE 12 aylık ortalaması (yasal tavan)</td><td class=n><strong>{pct(t12)}</strong></td></tr>
+<tr><td>Yıllık TÜFE ({veri})</td><td class=n>{pct(ty) if ty is not None else '—'}</td></tr>
+<tr><td>Yİ-ÜFE 12 aylık ortalaması</td><td class=n>{pct(u12)}</td></tr>
+<tr><td>TÜFE–ÜFE ortalaması (eski "TEFE-TÜFE")</td><td class=n>{pct(ort)}</td></tr></tbody></table></div>
+<p>Sözleşmede daha düşük bir oran yazıyorsa o uygulanır; {pct(t12)}'i aşan her artış geçersizdir. Sözleşmede ÜFE veya "TEFE-TÜFE ortalaması" yazsa bile sonuç yasal tavanı aşamaz.</p></section>"""
+            desc = f"{ay} kira artış oranı {pct(t12)} (TÜFE 12 aylık ortalaması, {veri} verisi). 10.000–75.000 TL kira için yeni kira tablosu; yıllık TÜFE ve ÜFE karşılaştırması."
+        diger = " · ".join(f"<a href='/kira-artis-hesaplama/{s2}-kira-artis-orani/'>{a2}</a>" for a2, s2, *_ in KIRA if s2 != slug)
+        body += f"""<section class="card"><h2>Diğer aylar</h2><p>{diger}</p><p><a href="/kira-artis-hesaplama/">Kira artış hesaplama aracı</a></p></section>"""
+        page(full, f"{ay} Kira Artış Oranı Ne Kadar? {pct(t12) if t12 else 'Ne Zaman Açıklanacak?'}", desc, body, "kira-artis-hesaplama")
+        urls.append(f"{SITE}/{full}/")
+    return urls
+
+# ---------------- Kıdem: çalışma yılına göre sayfalar ----------------
+KIDEM_TAVAN = 73729.87; DAMGA = 0.00759
+KIDEM_YILLAR = [1,2,3,4,5,6,7,8,9,10,12,15,20,25,30]
+def ihbar_gun(yil): return 14 if yil < 0.5 else 28 if yil < 1.5 else 42 if yil < 3 else 56
+
+def kidem_sayfalari(page, SITE):
+    urls = []
+    ucretler = [33030, 40000, 50000, 60000, 75000, 100000, 150000]
+    for n in KIDEM_YILLAR:
+        slug = f"kidem-tazminati-hesaplama/{n}-yil-calisan-ne-kadar-kidem-tazminati-alir"
+        rows = ""
+        for u in ucretler:
+            esas = min(u, KIDEM_TAVAN); brut = esas * n; net = brut * (1 - DAMGA)
+            ihbar = u / 30 * ihbar_gun(n)
+            rows += f"<tr><td>{fmt0(u)} TL{' (tavan üstü)' if u > KIDEM_TAVAN else ''}</td><td class=n>{fmt(brut)}</td><td class=n><strong>{fmt(net)}</strong></td><td class=n>{fmt(ihbar)}</td></tr>"
+        ornek = 60000; e_brut = min(ornek, KIDEM_TAVAN) * n; e_net = e_brut * (1 - DAMGA)
+        body = f"""<h1>{n} yıl çalışan ne kadar kıdem tazminatı alır?</h1>
+<p class="sub">{n} tam yıl çalışıp kıdem tazminatına hak kazanan işçiye, her yıl için bir aylık giydirilmiş brüt ücret ödenir: <strong>{n} × aylık brüt ücret</strong>. Aylık ücret Temmuz–Aralık 2026 tavanı olan {fmt(KIDEM_TAVAN)} TL'yi aşıyorsa hesap tavan üzerinden yapılır. Tek kesinti binde 7,59 damga vergisidir.</p>
+<section class="card"><h2>Ücrete göre {n} yıllık kıdem tazminatı</h2><div class="scroll"><table><thead><tr><th>Aylık brüt ücret</th><th class=n>Brüt kıdem</th><th class=n>Net kıdem</th><th class=n>İhbar tazminatı ({ihbar_gun(n)} gün, brüt)</th></tr></thead><tbody>{rows}</tbody></table></div>
+<p class="small">İhbar tazminatı yalnızca işveren ihbar süresi kullandırmadan çıkardığında ödenir; gelir vergisi ve damga vergisi kesilir. Kıdem süresi {n} yıl olan işçinin ihbar süresi {ihbar_gun(n)//7} haftadır.</p>
+<p><a style="display:inline-block;margin-top:6px;border:1px solid var(--accent);border-radius:999px;padding:8px 14px;color:var(--accent);text-decoration:none" href="/kidem-tazminati-hesaplama/?yil={n}">Kendi tarihlerim ve ücretimle hesapla</a></p></section>
+<section class="card"><h2>Örnek: {fmt0(ornek)} TL brüt ücretle {n} yıl</h2><ol class="steps">
+<li>Giydirilmiş aylık ücret {fmt(ornek)} TL, tavanın ({fmt(KIDEM_TAVAN)} TL) altında; hesap ücret üzerinden.</li>
+<li>Brüt kıdem: {fmt(ornek)} × {n} = <strong>{fmt(e_brut)} TL</strong>.</li>
+<li>Damga vergisi: {fmt(e_brut)} × ‰7,59 = {fmt(e_brut*DAMGA)} TL.</li>
+<li>Net kıdem: <strong>{fmt(e_net)} TL</strong>. Artan aylar ve günler varsa oranlı eklenir.</li></ol></section>
+<section class="card"><h2>Diğer süreler</h2><p>{' · '.join(f"<a href='/kidem-tazminati-hesaplama/{x}-yil-calisan-ne-kadar-kidem-tazminati-alir/'>{x} yıl</a>" for x in KIDEM_YILLAR if x != n)}</p><p><a href="/kidem-tazminati-hesaplama/">Kıdem ve ihbar tazminatı aracı</a></p></section>"""
+        page(slug, f"{n} Yıl Çalışan Ne Kadar Kıdem Tazminatı Alır? (2026)",
+             f"{n} yıl çalışan işçinin kıdem tazminatı: {n} × aylık brüt ücret, tavan {fmt(KIDEM_TAVAN)} TL. 33.030–150.000 TL ücretler için brüt ve net kıdem ile ihbar tazminatı tablosu.", body, "kidem-tazminati-hesaplama")
+        urls.append(f"{SITE}/{slug}/")
+    return urls

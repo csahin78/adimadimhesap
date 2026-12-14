@@ -301,6 +301,16 @@ document.getElementById('tavanTbl').innerHTML = TAVAN.map((t,i) => {
   const bas = d(t[0]); const bit = new Date(bas); bit.setMonth(bit.getMonth()+6); bit.setDate(bit.getDate()-1);
   return `<tr><td>${fmtD(bas)} – ${fmtD(bit)}</td><td class="n">${fmt(t[1])} TL</td></tr>`;
 }).join('');
+// URL parametresi: ?yil=N (çıkış bugün, giriş N yıl önce) ve ?brut=
+(function(){
+  const q = new URLSearchParams(location.search);
+  if (q.get('yil')){
+    const n = +q.get('yil'); const c = new Date(); const g = new Date(c); g.setFullYear(c.getFullYear() - n); g.setDate(g.getDate() + 1);
+    const f = d => String(d.getDate()).padStart(2,'0') + '.' + String(d.getMonth()+1).padStart(2,'0') + '.' + d.getFullYear();
+    document.getElementById('giris').value = f(g); document.getElementById('cikis').value = f(c);
+  }
+  if (q.get('brut')) document.getElementById('brut').value = (+q.get('brut')).toLocaleString('tr-TR');
+})();
 calc();
 
 // ---- WhatsApp paylaşımı: sonuç özeti + sayfa bağlantısı ----
