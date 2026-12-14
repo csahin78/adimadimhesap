@@ -15,6 +15,9 @@ ARACLAR = [  # (kaynak, slug, menü adı, kısa açıklama, ikon)
  ("kredi-hesaplama.html", "kredi-hesaplama", "Kredi Hesaplama", "KKDF ve BSMV dahil taksit; vade ve faiz karşılaştırması.", "🏦"),
  ("mevduat-faizi-hesaplama.html", "mevduat-faizi-hesaplama", "Mevduat Faizi", "Stopaj dahil net getiri, teklif karşılaştırma, vade yenileme.", "💰"),
  ("kira-artis-hesaplama.html", "kira-artis-hesaplama", "Kira Artışı", "Yenileme ayına göre yasal tavan; TÜFE, ÜFE veya kendi oranınızla yeni kira.", "🏠"),
+ ("yillik-izin-hesaplama.html", "yillik-izin-hesaplama", "Yıllık İzin", "Kıdeme göre izin günü, biriken hak ve kullanılmayan izin ücreti.", "🏖"),
+ ("fazla-mesai-hesaplama.html", "fazla-mesai-hesaplama", "Fazla Mesai", "Saatlik ücret, %50 ve %25 zamlı mesai, hafta tatili ve genel tatil ücreti.", "⏱"),
+ ("issizlik-maasi-hesaplama.html", "issizlik-maasi-hesaplama", "İşsizlik Maaşı", "Son 4 ay ücretine göre aylık ödenek, süre ve toplam tutar.", "🧾"),
 ]
 
 LOGO = '<svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#2f6fdd"/><path d="M15 44 L27 32 L35 39 L49 22" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M40 22 H49 V31" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
