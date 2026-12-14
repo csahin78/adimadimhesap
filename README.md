@@ -38,3 +38,7 @@ Not: Bing'in meta etiketi doğrulaması Cloudflare Bot Fight Mode yüzünden ba�
 | Asgari ücret açıklanınca (Aralık sonu) | `ASG_2027`; sayfa metnini "açıklandı" diline çevir, senaryo tablosunu gerçek rakamla değiştir | yilbasi.py |
 | 5 Ocak 2027 (Aralık TÜFE) | `ARALIK`, `TUFE` listesine Aralık; `KIDEM_TAVAN` genelge çıkınca | yilbasi.py, ocak-2027-zam.html, sayfalar.py KIRA |
 | En düşük emekli aylığı değişirse | `EN_DUSUK_EMEKLI` | yilbasi.py, ocak-2027-zam.html |
+
+## Rehber yazıları (`rehber.py`)
+
+`/rehber/` + 6 yazı (maaş, kıdem, emeklilik, kredi, kira, işsizlik). Oranlar yazıların içinde sabit metin olarak geçer; yıllık parametre güncellemesinde (asgari ücret, vergi dilimleri, kıdem tavanı, işsizlik tavanı) `rehber.py` de taranmalı.

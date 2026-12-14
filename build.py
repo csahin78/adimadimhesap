@@ -40,14 +40,14 @@ NAV_CSS = """
 def header(active):
     ana = ["maas-hesaplama", "ocak-2027-zam-hesaplama", "ne-zaman-emekli-olurum", "kidem-tazminati-hesaplama", "kredi-hesaplama", "kira-artis-hesaplama"]
     links = "".join(f'<a href="/{s}/"{" class=on" if s==active else ""}>{m}</a>' for _, s, m, _, _ in ARACLAR if s in ana)
-    links += '<a href="/#araclar">Tüm araçlar ›</a>'
+    links += f'<a href="/rehber/"{" class=on" if active=="rehber" else ""}>Rehber</a><a href="/#araclar">Tüm araçlar ›</a>'
     return f'<header><div class="wrap"><a class="brand" href="/">{LOGO}{AD}</a><nav class="menu">{links}</nav></div></header>'
 
 def footer():
     links = "".join(f'<a href="/{s}/">{m}</a>' for _, s, m, _, _ in ARACLAR)
     return f"""<footer><div class="fwrap">
   <div><h4>Araçlar</h4>{links}</div>
-  <div><h4>Site</h4><a href="/">Ana sayfa</a><a href="/hakkinda/">Hakkında</a><a href="/gizlilik/">Gizlilik ve çerezler</a><a href="/iletisim/">İletişim</a></div>
+  <div><h4>Site</h4><a href="/">Ana sayfa</a><a href="/rehber/">Rehber</a><a href="/hakkinda/">Hakkında</a><a href="/gizlilik/">Gizlilik ve çerezler</a><a href="/iletisim/">İletişim</a></div>
   <div><h4>Uyarı</h4><p style="margin:0">Hesaplamalar bilgilendirme amaçlıdır; resmî kurumların ve bankanızın hesabı esastır. Oranlar yasal değişikliklerde güncellenir.</p></div>
 </div><div class="copy">© {datetime.date.today().year} {AD} · adimadimhesap.com</div></footer>"""
 
@@ -63,7 +63,7 @@ def meta(slug, title, desc):
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="{desc}">"""
 
-import sayfalar, yilbasi
+import sayfalar, yilbasi, rehber
 from yilbasi import GUNDEM_HTML as GUNDEM
 HAZIR = {
  "maas-hesaplama": """<section class="card"><h2>Hazır hesaplar</h2><p>Brütten nete: """ + " · ".join(f"<a href='/maas-hesaplama/{b}-tl-brut-maas-net-ne-kadar/'>{b:,} TL</a>".replace(",", ".") for b in [33030,40000,50000,60000,75000,100000,150000,200000]) + """ · <a href="/maas-hesaplama/brut-net-maas-tablosu/">tüm tablo</a></p></section>""",
@@ -72,6 +72,10 @@ HAZIR = {
  "kidem-tazminati-hesaplama": GUNDEM + """<section class="card"><h2>Çalışma yılına göre</h2><p>""" + " · ".join(f"<a href='/kidem-tazminati-hesaplama/{n}-yil-calisan-ne-kadar-kidem-tazminati-alir/'>{n} yıl</a>" for n in [1,2,3,5,7,10,15,20,25,30]) + """</p></section>""",
  "ne-zaman-emekli-olurum": """<section class="card"><h2>Giriş yılına göre</h2><p>""" + " · ".join(f"<a href='/ne-zaman-emekli-olurum/{y}-girisli-ne-zaman-emekli-olur/'>{y} girişli</a>" for y in [1990,1995,1998,1999,2000,2003,2005,2008,2010,2015,2020]) + """ · <a href="/ne-zaman-emekli-olurum/giris-yilina-gore/">tüm yıllar</a></p></section>""",
 }
+
+REHBER_MAP = {"maas-hesaplama": ("brutten-nete-maas-nasil-hesaplanir", "Brütten nete maaş nasıl hesaplanır?"), "kidem-tazminati-hesaplama": ("kidem-tazminati-kimlere-verilir-nasil-hesaplanir", "Kıdem tazminatı kimlere verilir, nasıl hesaplanır?"), "ne-zaman-emekli-olurum": ("ne-zaman-emekli-olurum-eyt-sartlari", "EYT, 1999–2008 ve 2008 sonrası emeklilik şartları"), "kredi-hesaplama": ("kredi-faizi-nasil-hesaplanir", "Kredi faizi nasıl hesaplanır?"), "kira-artis-hesaplama": ("kira-artis-orani-nasil-belirlenir", "Kira artış oranı nasıl belirlenir?"), "issizlik-maasi-hesaplama": ("issizlik-maasi-sartlari-ne-kadar", "İşsizlik maaşı şartları, süresi ve tutarı")}
+for k, (rs, rt) in REHBER_MAP.items():
+    HAZIR[k] = HAZIR.get(k, "") + f'<section class="card"><h2>Rehber</h2><p><a href="/rehber/{rs}/">{rt}</a> — kuralları ve örnek hesabı adım adım anlatan yazı.</p></section>'
 
 def build_tool(src, slug):
     s = pathlib.Path(src).read_text(encoding="utf-8")
@@ -144,6 +148,7 @@ page("", f"{AD} – Maaş, Emeklilik, Tazminat, Kredi ve Faiz Hesaplama",
 
 # yıl ve tutar bazlı otomatik sayfalar
 urls += yilbasi.yilbasi_sayfalari(page, SITE)
+urls += rehber.rehber_sayfalari(page, SITE)
 urls += sayfalar.maas_sayfalari(page, SITE)
 urls += sayfalar.emeklilik_sayfalari(page, SITE)
 urls += sayfalar.kira_sayfalari(page, SITE)
