@@ -10,6 +10,7 @@ ARACLAR = [  # (kaynak, slug, menü adı, kısa açıklama, ikon)
  ("maas-net-brut.html", "maas-hesaplama", "Maaş Hesaplama", "Brütten nete, netten brüte; 12 aylık tablo ve işveren maliyeti.", "₺"),
  ("ocak-2027-zam.html", "ocak-2027-zam-hesaplama", "Ocak 2027 Zammı", "Emekli, memur, asgari ücretli ve özel sektör için yeni maaş.", "↗"),
  ("emeklilik-hesaplama.html", "ne-zaman-emekli-olurum", "Ne Zaman Emekli Olurum?", "Sigorta girişinize göre yaş, prim günü ve en erken emeklilik tarihi.", "⌛"),
+ ("emekli-maasi-hesaplama.html", "emekli-maasi-hesaplama", "Emekli Maaşı Tahmini", "Prim günü ve kazanca göre üç dönemli karma hesapla tahmini aylık.", "💵"),
  ("kidem-ihbar-tazminati.html", "kidem-tazminati-hesaplama", "Kıdem ve İhbar Tazminatı", "Çalışma süresi, tavan ve kesintilerle net tazminat.", "📄"),
  ("kredi-hesaplama.html", "kredi-hesaplama", "Kredi Hesaplama", "KKDF ve BSMV dahil taksit; vade ve faiz karşılaştırması.", "🏦"),
  ("mevduat-faizi-hesaplama.html", "mevduat-faizi-hesaplama", "Mevduat Faizi", "Stopaj dahil net getiri, teklif karşılaştırma, vade yenileme.", "💰"),
