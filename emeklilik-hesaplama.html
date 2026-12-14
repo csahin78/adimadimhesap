@@ -355,6 +355,14 @@ function eytTable(id, rows, yil){
   document.getElementById(id).innerHTML = html + '</tbody>';
 }
 eytTable('tblE', EYT.E, 25); eytTable('tblK', EYT.K, 20);
+// URL parametreleriyle ön doldurma (yıl sayfalarından gelen bağlantılar)
+(function(){
+  const q = new URLSearchParams(location.search);
+  if (q.get('giris')) document.getElementById('giris').value = q.get('giris');
+  if (q.get('dogum')) document.getElementById('dogum').value = q.get('dogum');
+  else if (q.get('giris')) { const y = +q.get('giris').slice(-4); if (y) document.getElementById('dogum').value = '01.01.' + (y - 22); }
+  if (q.get('cinsiyet') === 'K') setSex('K');
+})();
 calc();
 
 // ---- WhatsApp paylaşımı: sonuç özeti + sayfa bağlantısı ----

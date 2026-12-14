@@ -200,6 +200,7 @@
   </section>
 
   <p class="small">Parametre kaynakları: 332 Seri No.lu Gelir Vergisi Genel Tebliği (31.12.2025 tarihli Resmî Gazete), Asgari Ücret Tespit Komisyonu 2025/1 sayılı kararı, SGK prime esas kazanç sınırları. Sonuçlar bilgilendirme amaçlıdır; bordronuz işyerinize özgü kalemlerle farklılaşabilir. Son güncelleme: 14.12.2026.</p>
+<section class="card"><h2>Hazır hesaplar</h2><p>Brütten nete: <a href='/maas-hesaplama/33030-tl-brut-maas-net-ne-kadar/'>33.030 TL</a> · <a href='/maas-hesaplama/40000-tl-brut-maas-net-ne-kadar/'>40.000 TL</a> · <a href='/maas-hesaplama/50000-tl-brut-maas-net-ne-kadar/'>50.000 TL</a> · <a href='/maas-hesaplama/60000-tl-brut-maas-net-ne-kadar/'>60.000 TL</a> · <a href='/maas-hesaplama/75000-tl-brut-maas-net-ne-kadar/'>75.000 TL</a> · <a href='/maas-hesaplama/100000-tl-brut-maas-net-ne-kadar/'>100.000 TL</a> · <a href='/maas-hesaplama/150000-tl-brut-maas-net-ne-kadar/'>150.000 TL</a> · <a href='/maas-hesaplama/200000-tl-brut-maas-net-ne-kadar/'>200.000 TL</a> · <a href="/maas-hesaplama/brut-net-maas-tablosu/">tüm tablo</a></p></section>
 </main>
 
 <footer><div class="fwrap">
@@ -336,6 +337,12 @@ function calc(){
 })();
 
 document.getElementById('amount').addEventListener('blur', e => { const v = parseTR(e.target.value); if (v) e.target.value = v.toLocaleString('tr-TR'); });
+// URL parametreleriyle ön doldurma (tutar sayfalarından gelen bağlantılar)
+(function(){
+  const q = new URLSearchParams(location.search);
+  if (q.get('net')) { document.getElementById('amount').value = (+q.get('net')).toLocaleString('tr-TR'); setDir('net'); }
+  else if (q.get('brut')) document.getElementById('amount').value = (+q.get('brut')).toLocaleString('tr-TR');
+})();
 calc();
 
 // ---- WhatsApp paylaşımı: sonuç özeti + sayfa bağlantısı ----

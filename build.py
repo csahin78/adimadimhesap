@@ -56,6 +56,11 @@ def meta(slug, title, desc):
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="{desc}">"""
 
+HAZIR = {
+ "maas-hesaplama": """<section class="card"><h2>Hazır hesaplar</h2><p>Brütten nete: """ + " · ".join(f"<a href='/maas-hesaplama/{b}-tl-brut-maas-net-ne-kadar/'>{b:,} TL</a>".replace(",", ".") for b in [33030,40000,50000,60000,75000,100000,150000,200000]) + """ · <a href="/maas-hesaplama/brut-net-maas-tablosu/">tüm tablo</a></p></section>""",
+ "ne-zaman-emekli-olurum": """<section class="card"><h2>Giriş yılına göre</h2><p>""" + " · ".join(f"<a href='/ne-zaman-emekli-olurum/{y}-girisli-ne-zaman-emekli-olur/'>{y} girişli</a>" for y in [1990,1995,1998,1999,2000,2003,2005,2008,2010,2015,2020]) + """ · <a href="/ne-zaman-emekli-olurum/giris-yilina-gore/">tüm yıllar</a></p></section>""",
+}
+
 def build_tool(src, slug):
     s = pathlib.Path(src).read_text(encoding="utf-8")
     title = re.search(r"<title>(.*?)</title>", s).group(1)
@@ -65,6 +70,8 @@ def build_tool(src, slug):
     s = s.replace(f'<meta name="description" content="{desc}">', meta(slug, title, desc), 1)
     s = re.sub(r"<header>.*?</header>", header(slug), s, count=1, flags=re.S)
     s = re.sub(r"<footer>.*?</footer>", footer(), s, count=1, flags=re.S)
+    ek = HAZIR.get(slug)
+    if ek: s = s.replace("</main>", ek + "\n</main>", 1)
     s = re.sub(r"\n  footer\{[^\n]*\}", "", s)  # eski footer stili
     s = s.replace("</style>", NAV_CSS + "</style>", 1)
     d = OUT / slug; d.mkdir(parents=True, exist_ok=True)
@@ -121,6 +128,11 @@ page("", f"{AD} – Maaş, Emeklilik, Tazminat, Kredi ve Faiz Hesaplama",
 <section class="card" style="margin-top:24px"><h2>Neden adım adım?</h2>
 <div class="prose"><p>Çoğu hesaplama sitesi size tek bir rakam verir. Bordronuzla tutmayınca neden tutmadığını anlayamazsınız. Buradaki her araç, sonucun altında hesabı satır satır açar: hangi oran uygulandı, hangi istisna düşüldü, hangi tavan devreye girdi.</p>
 <p>Araçlar yalnızca yasal parametreleri (vergi dilimleri, SGK tavanı, kıdem tavanı, stopaj, KKDF/BSMV) kullanır; banka veya kurum reklamı içermez. Her sayfanın altında parametrenin kaynağı ve son güncelleme tarihi yer alır.</p></div></section>""")
+
+# yıl ve tutar bazlı otomatik sayfalar
+import sayfalar
+urls += sayfalar.maas_sayfalari(page, SITE)
+urls += sayfalar.emeklilik_sayfalari(page, SITE)
 
 # hakkında
 page("hakkinda", "Hakkında", f"{AD} nedir, kim yapıyor, veriler nereden geliyor.",

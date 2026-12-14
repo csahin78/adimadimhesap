@@ -182,6 +182,7 @@
   </section>
 
   <p class="small">Kaynaklar: 506 sayılı Kanun geçici 81. madde, 5510 sayılı Kanun 28. madde, 7438 sayılı Kanun (EYT). Sonuçlar bilgilendirme amaçlıdır. Son güncelleme: 14.12.2026.</p>
+<section class="card"><h2>Giriş yılına göre</h2><p><a href='/ne-zaman-emekli-olurum/1990-girisli-ne-zaman-emekli-olur/'>1990 girişli</a> · <a href='/ne-zaman-emekli-olurum/1995-girisli-ne-zaman-emekli-olur/'>1995 girişli</a> · <a href='/ne-zaman-emekli-olurum/1998-girisli-ne-zaman-emekli-olur/'>1998 girişli</a> · <a href='/ne-zaman-emekli-olurum/1999-girisli-ne-zaman-emekli-olur/'>1999 girişli</a> · <a href='/ne-zaman-emekli-olurum/2000-girisli-ne-zaman-emekli-olur/'>2000 girişli</a> · <a href='/ne-zaman-emekli-olurum/2003-girisli-ne-zaman-emekli-olur/'>2003 girişli</a> · <a href='/ne-zaman-emekli-olurum/2005-girisli-ne-zaman-emekli-olur/'>2005 girişli</a> · <a href='/ne-zaman-emekli-olurum/2008-girisli-ne-zaman-emekli-olur/'>2008 girişli</a> · <a href='/ne-zaman-emekli-olurum/2010-girisli-ne-zaman-emekli-olur/'>2010 girişli</a> · <a href='/ne-zaman-emekli-olurum/2015-girisli-ne-zaman-emekli-olur/'>2015 girişli</a> · <a href='/ne-zaman-emekli-olurum/2020-girisli-ne-zaman-emekli-olur/'>2020 girişli</a> · <a href="/ne-zaman-emekli-olurum/giris-yilina-gore/">tüm yıllar</a></p></section>
 </main>
 <footer><div class="fwrap">
   <div><h4>Araçlar</h4><a href="/maas-hesaplama/">Maaş Hesaplama</a><a href="/ocak-2027-zam-hesaplama/">Ocak 2027 Zammı</a><a href="/ne-zaman-emekli-olurum/">Ne Zaman Emekli Olurum?</a><a href="/emekli-maasi-hesaplama/">Emekli Maaşı Tahmini</a><a href="/kidem-tazminati-hesaplama/">Kıdem ve İhbar Tazminatı</a><a href="/kredi-hesaplama/">Kredi Hesaplama</a><a href="/mevduat-faizi-hesaplama/">Mevduat Faizi</a><a href="/kira-artis-hesaplama/">Kira Artışı</a></div>
@@ -376,6 +377,14 @@ function eytTable(id, rows, yil){
   document.getElementById(id).innerHTML = html + '</tbody>';
 }
 eytTable('tblE', EYT.E, 25); eytTable('tblK', EYT.K, 20);
+// URL parametreleriyle ön doldurma (yıl sayfalarından gelen bağlantılar)
+(function(){
+  const q = new URLSearchParams(location.search);
+  if (q.get('giris')) document.getElementById('giris').value = q.get('giris');
+  if (q.get('dogum')) document.getElementById('dogum').value = q.get('dogum');
+  else if (q.get('giris')) { const y = +q.get('giris').slice(-4); if (y) document.getElementById('dogum').value = '01.01.' + (y - 22); }
+  if (q.get('cinsiyet') === 'K') setSex('K');
+})();
 calc();
 
 // ---- WhatsApp paylaşımı: sonuç özeti + sayfa bağlantısı ----

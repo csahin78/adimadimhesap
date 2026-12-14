@@ -315,6 +315,12 @@ function calc(){
 })();
 
 document.getElementById('amount').addEventListener('blur', e => { const v = parseTR(e.target.value); if (v) e.target.value = v.toLocaleString('tr-TR'); });
+// URL parametreleriyle ön doldurma (tutar sayfalarından gelen bağlantılar)
+(function(){
+  const q = new URLSearchParams(location.search);
+  if (q.get('net')) { document.getElementById('amount').value = (+q.get('net')).toLocaleString('tr-TR'); setDir('net'); }
+  else if (q.get('brut')) document.getElementById('amount').value = (+q.get('brut')).toLocaleString('tr-TR');
+})();
 calc();
 
 // ---- WhatsApp paylaşımı: sonuç özeti + sayfa bağlantısı ----
