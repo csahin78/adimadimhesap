@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fazla Mesai Ücretim Ne Kadar? Fazla Mesai Hesaplama 2026</title>
-<meta name="description" content="Aylık brüt ücretinize göre saatlik ücret, %50 zamlı fazla çalışma, %25 zamlı fazla süreli çalışma, hafta tatili ve genel tatil çalışması ücreti; 4857 sayılı İş Kanunu 41 ve 47. maddelere göre.">
+<title>Fazla Mesai Hesaplama 2026: 50.000 TL Brütle Saati 333 TL</title>
+<meta name="description" content="Fazla mesai ücreti: aylık brüt ÷ 225 = saatlik ücret, %50 zamlı (fazla çalışma) veya %25 zamlı (fazla süreli). Örnek: 50.000 TL brüt → 222,22 TL saatlik, 333,33 TL mesai saati. Hafta tatili ve genel tatil ücreti dahil.">
 <style>
   :root{
     --bg:#f7f8fa; --card:#ffffff; --text:#1f2430; --muted:#6b7280; --line:#e5e7eb;
@@ -123,6 +123,7 @@ function calc(){
   document.getElementById('steps').innerHTML = steps.map(s=>`<li>${s}</li>`).join('');
 }
 document.getElementById('brut').addEventListener('blur', e => { const v = parseTR(e.target.value); if (v) e.target.value = v.toLocaleString('tr-TR'); });
+(function(){ const q = new URLSearchParams(location.search); const b = parseFloat(q.get('brut')); if (b > 0) document.getElementById('brut').value = b.toLocaleString('tr-TR');  })();
 calc();
  
 </script>

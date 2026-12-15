@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ne Kadar İşsizlik Maaşı Alırım? İşsizlik Maaşı Hesaplama 2026</title>
-<meta name="description" content="Son 4 aylık brüt ücretinize ve son 3 yıldaki prim gününüze göre aylık işsizlik ödeneği tutarı ve süresi. 2026 taban 13.212 TL, tavan 26.424 TL; şartlar ve başvuru adım adım.">
+<title>İşsizlik Maaşı Hesaplama 2026: 13.112–26.223 TL Net</title>
+<meta name="description" content="İşsizlik ödeneği: son 4 ay brüt ortalamasının %40'ı; 2026'da en az 13.111,72 TL, en çok 26.223,44 TL net. 600/900/1.080 gün prime göre 6, 8 veya 10 ay. Şartlar ve toplam tutar adım adım.">
 <style>
   :root{
     --bg:#f7f8fa; --card:#ffffff; --text:#1f2430; --muted:#6b7280; --line:#e5e7eb;
@@ -134,6 +134,7 @@ function calc(){
   document.getElementById('steps').innerHTML = steps.map(s=>`<li>${s}</li>`).join('');
 }
 document.getElementById('brut').addEventListener('blur', e => { const v = parseTR(e.target.value); if (v) e.target.value = v.toLocaleString('tr-TR'); });
+(function(){ const q = new URLSearchParams(location.search); const b = parseFloat(q.get('brut')); if (b > 0) document.getElementById('brut').value = b.toLocaleString('tr-TR');  })();
 calc();
  
 </script>

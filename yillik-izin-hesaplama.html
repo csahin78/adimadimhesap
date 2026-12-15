@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kaç Gün Yıllık İznim Var? Yıllık İzin Hesaplama 2026</title>
-<meta name="description" content="Kıdeminize ve yaşınıza göre yıllık ücretli izin hakkınız, kullanılmayan izin ücreti ve kesintileri. 4857 sayılı İş Kanunu 53. maddeye göre adım adım.">
+<title>Yıllık İzin Hesaplama 2026: 14, 20 veya 26 Gün ve İzin Ücreti</title>
+<meta name="description" content="Kıdeme göre yıllık izin: 1–5 yıl 14 gün, 5–15 yıl 20 gün, 15 yıl üstü 26 gün; 18 yaş altı ve 50 yaş üstü en az 20 gün. Biriken izin ve işten çıkışta ödenecek izin ücretini hesaplayın.">
 <style>
   :root{
     --bg:#f7f8fa; --card:#ffffff; --text:#1f2430; --muted:#6b7280; --line:#e5e7eb;
@@ -133,6 +133,7 @@ function calc(){
   document.getElementById('steps').innerHTML = steps.map(s=>`<li>${s}</li>`).join('');
 }
 document.getElementById('brut').addEventListener('blur', e => { const v = parseTR(e.target.value); if (v) e.target.value = v.toLocaleString('tr-TR'); });
+(function(){ const q = new URLSearchParams(location.search); const b = parseFloat(q.get('brut')); if (b > 0) document.getElementById('brut').value = b.toLocaleString('tr-TR'); const g = q.get('giris'); if (g && /^\d{2}\.\d{2}\.\d{4}$/.test(g)) document.getElementById('giris').value = g; })();
 calc();
  
 </script>

@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ne Kadar Kıdem Tazminatı Alırım? Kıdem ve İhbar Tazminatı Hesaplama 2026</title>
+<title>Kıdem Tazminatı Hesaplama 2026: Tavan 73.729 TL, Net Tutar ve İhbar</title>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<meta name="description" content="2026 kıdem tazminatı ve ihbar tazminatı hesaplama. Çalışma süresi, giydirilmiş ücret, kıdem tavanı, ihbar süreleri ve kesintiler adım adım.">
+<meta name="description" content="2026 kıdem ve ihbar tazminatı hesaplama. Tavan 73.729,87 TL, yalnızca ‰7,59 damga vergisi kesintisi; 10 yıl çalışan 80.000 TL brütle 731.702 TL net alır. Adım adım hesap.">
 <style>
   :root{
     --bg:#f7f8fa; --card:#ffffff; --text:#1f2430; --muted:#6b7280; --line:#e5e7eb;
@@ -310,6 +310,7 @@ document.getElementById('tavanTbl').innerHTML = TAVAN.map((t,i) => {
     document.getElementById('giris').value = f(g); document.getElementById('cikis').value = f(c);
   }
   if (q.get('brut')) document.getElementById('brut').value = (+q.get('brut')).toLocaleString('tr-TR');
+  const g = q.get('giris'); if (g && /^\d{2}\.\d{2}\.\d{4}$/.test(g)) { document.getElementById('giris').value = g; const c = new Date(); document.getElementById('cikis').value = String(c.getDate()).padStart(2,'0') + '.' + String(c.getMonth()+1).padStart(2,'0') + '.' + c.getFullYear(); }
 })();
 calc();
 

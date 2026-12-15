@@ -77,6 +77,7 @@ function grafik(tutar, a, b){
   document.getElementById('grafik').innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" role="img" aria-label="Paranın değeri grafiği">${ticks}<path d="${path}" fill="none" stroke="var(--accent)" stroke-width="2.5"/><path d="${path2}" fill="none" stroke="var(--ok)" stroke-width="2.5" stroke-dasharray="6 4"/>${dots}${labels}</svg>`;
   document.getElementById('grafikAcik').innerHTML = `<span style="color:var(--accent)">■</span> ${a} yılındaki ${fmt0(tutar)} TL'lik sepetin her yıl sonundaki fiyatı &nbsp; <span style="color:var(--ok)">■</span> aynı ${fmt0(tutar)} TL elde tutulsaydı ${a} fiyatlarıyla alım gücü`;
 }
+(function(){ const t = parseFloat(new URLSearchParams(location.search).get('tutar')); if (t > 0) document.getElementById('tutar').value = t.toLocaleString('tr-TR'); })();
 document.getElementById('tutar').addEventListener('blur', e => { const v = parseTR(e.target.value); if (v) e.target.value = v.toLocaleString('tr-TR'); });
 calc();
 """
