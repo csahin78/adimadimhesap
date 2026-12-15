@@ -9,6 +9,7 @@ def tbl(head, rows):
 def faq_html(items):
     ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": re.sub(r"<[^>]+>", "", a)}} for q, a in items]}
     return '<section class="card"><h2>Sık sorulanlar</h2>' + "".join(f"<details><summary>{q}</summary><p>{a}</p></details>" for q, a in items) + "</section>" + f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>'
+def ltr(s): return s.replace("İ", "i").replace("I", "ı").lower()
 def tl(n): return fmt0(n).replace(".", "") if False else fmt0(n)
 def kisa(n): return f"{n//1000000} milyon" if n % 1000000 == 0 else f"{n//1000} bin"
 
@@ -32,8 +33,8 @@ def kredi_sayfalari(page, SITE):
                 rows.append(r)
             r0 = of / 100 * k; t0 = taksit(P, r0, ov); kk = f"{(1+r0)**ov:.4f}".replace(".", ",")
             vergi = "" if k == 1 else f" Vergili oran: {pct(of)} × 1,30 = <strong>{pct(of*k)}</strong> (KKDF %15 + BSMV %15)."
-            body = f"""<h1>{fmt0(P)} TL {ad.lower()} kredisi taksiti ne kadar?</h1>
-<p class="sub">{fmt0(P)} TL {ad.lower()} kredisinin aylık taksiti vadeye ve faize göre aşağıdaki tabloda{"; KKDF ve BSMV dahildir" if k > 1 else "; konut kredisinde KKDF ve BSMV yoktur"}. Oranlar bankadan bankaya değiştiği için dört farklı faiz seviyesi verilmiştir; kendi oranınızı araçta deneyin.</p>
+            body = f"""<h1>{fmt0(P)} TL {ltr(ad)} kredisi taksiti ne kadar?</h1>
+<p class="sub">{fmt0(P)} TL {ltr(ad)} kredisinin aylık taksiti vadeye ve faize göre aşağıdaki tabloda{"; KKDF ve BSMV dahildir" if k > 1 else "; konut kredisinde KKDF ve BSMV yoktur"}. Oranlar bankadan bankaya değiştiği için dört farklı faiz seviyesi verilmiştir; kendi oranınızı araçta deneyin.</p>
 <section class="card"><h2>Vade ve aylık faize göre taksit (TL)</h2>
 {tbl(["Vade"] + [f"Aylık {pct(f)}" for f in faizler], rows)}
 <p class="small">Taksit = anapara × r × (1+r)ⁿ ÷ ((1+r)ⁿ − 1); r vergili aylık oran, n ay sayısı. Tahsis ücreti (en çok kredinin binde 5'i) ve sigorta dahil değildir.</p>
@@ -45,14 +46,14 @@ def kredi_sayfalari(page, SITE):
 <li>Toplam geri ödeme {fmt(t0*ov)} TL; bunun <strong>{fmt(t0*ov-P)} TL</strong>'si faiz{"" if k == 1 else " ve vergi"}.</li>
 <li>İlk taksitin {fmt(P*of/100*k)} TL'si faiz{"" if k == 1 else "+vergi"}, {fmt(t0-P*of/100*k)} TL'si anaparadır; aylar ilerledikçe anapara payı artar.</li></ol></section>
 {faq([
- (f"{fmt0(P)} TL {ad.lower()} kredisi için gelir şartı var mı?", "Yasal bir gelir şartı yoktur; bankalar genellikle taksitin net gelirin %50'sini aşmamasını ister. " + f"{ov} ay vadede {pct(of)} faizle taksit {fmt(t0)} TL olduğundan yaklaşık {fmt0(t0*2)} TL net gelir beklenir."),
+ (f"{fmt0(P)} TL {ltr(ad)} kredisi için gelir şartı var mı?", "Yasal bir gelir şartı yoktur; bankalar genellikle taksitin net gelirin %50'sini aşmamasını ister. " + f"{ov} ay vadede {pct(of)} faizle taksit {fmt(t0)} TL olduğundan yaklaşık {fmt0(t0*2)} TL net gelir beklenir."),
  ("Taksit tutarı neden bankanın hesabından farklı?", "Bankalar ilk taksit tarihini ve ay uzunluklarını farklı uygular, tahsis ücreti ve sigortayı plana ekleyebilir; fark genellikle küçüktür. Kesin tutar için bankanın ödeme planını isteyin."),
  ("Vade uzatınca toplam maliyet ne kadar artar?", f"Aynı faizle vade iki katına çıktığında taksit yarıya inmez, toplam faiz neredeyse iki katına çıkar. Yukarıdaki tabloda aynı sütunda satırları karşılaştırın."),
  ("Erken kapatabilir miyim?", "Evet; kalan anapara ve işlemiş faiz ödenir. " + ("Konut kredisinde kalan vade 36 ayı aşmıyorsa %1, aşıyorsa %2 erken kapatma ücreti alınabilir." if tur == "konut" else "İhtiyaç ve taşıt kredilerinde erken kapatma ücreti yoktur.")),
 ])}
 <section class="card"><h2>Diğer tutarlar</h2><p>{' · '.join(f"<a href='/kredi-hesaplama/{x}-tl-{sp}-taksiti/'>{fmt0(x)} TL</a>" for x in tutarlar if x != P)}</p><p><a href="/kredi-hesaplama/">Kredi hesaplama aracı</a> · <a href="/rehber/kredi-faizi-nasil-hesaplanir/">Kredi faizi nasıl hesaplanır?</a></p></section>"""
             page(slug, f"{fmt0(P)} TL {ad} Kredisi Taksiti Ne Kadar? ({', '.join(str(v) for v in vadeler)} Ay)",
-                 f"{fmt0(P)} TL {ad.lower()} kredisi taksiti: {', '.join(str(v) for v in vadeler)} ay vade ve {pct(faizler[0])}–{pct(faizler[-1])} aylık faiz için {'KKDF-BSMV dahil ' if k > 1 else ''}aylık taksit ve toplam geri ödeme tablosu, adım adım örnek.", body, "kredi-hesaplama")
+                 f"{fmt0(P)} TL {ltr(ad)} kredisi taksiti: {', '.join(str(v) for v in vadeler)} ay vade ve {pct(faizler[0])}–{pct(faizler[-1])} aylık faiz için {'KKDF-BSMV dahil ' if k > 1 else ''}aylık taksit ve toplam geri ödeme tablosu, adım adım örnek.", body, "kredi-hesaplama")
             urls.append(f"{SITE}/{slug}/")
     return urls
 
