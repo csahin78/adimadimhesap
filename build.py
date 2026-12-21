@@ -23,6 +23,7 @@ ARACLAR = [  # (kaynak, slug, menü adı, kısa açıklama, ikon)
 
 LOGO = '<svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#2f6fdd"/><path d="M15 44 L27 32 L35 39 L49 22" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M40 22 H49 V31" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 
+import arayuz
 NAV_CSS = """
   .brand{white-space:nowrap}
   nav.menu{display:flex;gap:2px;flex-wrap:wrap;align-items:center;justify-content:flex-end}
@@ -35,13 +36,13 @@ NAV_CSS = """
   footer a{color:var(--muted);text-decoration:none;display:block;padding:3px 0}
   footer a:hover{color:var(--accent)}
   footer .copy{max-width:1040px;margin:18px auto 0;font-size:.8rem}
-"""
+""" + arayuz.CSS
 
 def header(active):
     ana = ["maas-hesaplama", "ocak-2027-zam-hesaplama", "ne-zaman-emekli-olurum", "kidem-tazminati-hesaplama", "kredi-hesaplama", "kira-artis-hesaplama"]
     links = "".join(f'<a href="/{s}/"{" class=on" if s==active else ""}>{m}</a>' for _, s, m, _, _ in ARACLAR if s in ana)
     links += f'<a href="/rehber/"{" class=on" if active=="rehber" else ""}>Rehber</a><a href="/#araclar">Tüm araçlar ›</a>'
-    return f'<header><div class="wrap"><a class="brand" href="/">{LOGO}{AD}</a><nav class="menu">{links}</nav></div></header>'
+    return f'<header><div class="wrap"><a class="brand" href="/">{LOGO}{AD}</a><nav class="menu">{links}</nav>{arayuz.mobil_menu(ARACLAR, active)}</div></header>'
 
 def footer():
     links = "".join(f'<a href="/{s}/">{m}</a>' for _, s, m, _, _ in ARACLAR)
@@ -59,9 +60,10 @@ def meta(slug, title, desc):
 <link rel="apple-touch-icon" href="/logo-512.png">
 <meta property="og:type" content="website"><meta property="og:site_name" content="{AD}">
 <meta property="og:title" content="{title}"><meta property="og:description" content="{desc}">
-<meta property="og:url" content="{url}"><meta property="og:image" content="{SITE}/og.png"><meta property="og:locale" content="tr_TR">
+<meta property="og:url" content="{url}"><meta property="og:image" content="{arayuz.og_kaydet(slug, title, desc)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="tr_TR">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="description" content="{desc}">"""
+<meta name="description" content="{desc}">
+{arayuz.breadcrumb(slug, title, {sl: m for _, sl, m, _, _ in ARACLAR})}"""
 
 import sayfalar, yilbasi, rehber, kredi_mevduat
 from yilbasi import GUNDEM_HTML as GUNDEM
@@ -88,11 +90,12 @@ def build_tool(src, slug):
     s = s.replace(f'<meta name="description" content="{desc}">', meta(slug, title, desc), 1)
     s = re.sub(r"<header>.*?</header>", header(slug), s, count=1, flags=re.S)
     s = re.sub(r"<footer>.*?</footer>", footer(), s, count=1, flags=re.S)
+    s = re.sub(r'(<p class="sub">.*?</p>)', lambda m: m.group(1) + arayuz.guven(slug), s, count=1, flags=re.S)
     ek = HAZIR.get(slug)
     if ek: s = s.replace("</main>", ek + "\n</main>", 1)
     s = re.sub(r"\n  footer\{[^\n]*\}", "", s)  # eski footer stili
     s = s.replace("</style>", NAV_CSS + "</style>", 1)
-    s = s.replace("</body>", "<script>" + pathlib.Path("gorsel.js").read_text(encoding="utf-8") + "</script>\n<script>" + pathlib.Path("zincir.js").read_text(encoding="utf-8") + "</script>\n</body>", 1)
+    s = s.replace("</body>", "<script>" + pathlib.Path("gorsel.js").read_text(encoding="utf-8") + "</script>\n<script>" + pathlib.Path("zincir.js").read_text(encoding="utf-8") + "</script>\n<script>" + pathlib.Path("arayuz.js").read_text(encoding="utf-8") + "</script>\n</body>", 1)
     d = OUT / slug; d.mkdir(parents=True, exist_ok=True)
     (d / "index.html").write_text(s, encoding="utf-8")
     return title, desc
@@ -109,13 +112,7 @@ def page(slug, title, desc, body, active=None):
 <title>{title}{'' if slug=='' else ' | ' + AD}</title>
 {meta(slug, title, desc)}
 <style>{css}{NAV_CSS}
-  .araclar{{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}}
-  .arac{{display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;text-decoration:none;color:var(--text)}}
-  .arac:hover{{border-color:var(--accent)}}
-  .arac .ikon{{font-size:1.4rem;margin-bottom:6px}}
-  .arac h3{{margin:0 0 6px;font-size:1.05rem;color:var(--accent)}}
-  .arac p{{margin:0;font-size:.9rem;color:var(--muted)}}
-  .prose p{{margin:0 0 12px}}
+{arayuz.SAYFA_CSS}
 </style>
 </head>
 <body>
@@ -137,18 +134,6 @@ urls = [SITE + "/"]
 for src, slug, *_ in ARACLAR:
     build_tool(src, slug); urls.append(f"{SITE}/{slug}/")
 
-# ana sayfa
-kartlar = "".join(f'<a class="arac" href="/{s}/"><h3>{m}</h3><p>{d}</p></a>' for _, s, m, d, i in ARACLAR)
-page("", f"{AD} – Maaş, Emeklilik, Tazminat, Kredi ve Faiz Hesaplama",
-     "Maaş net-brüt, emeklilik tarihi, kıdem tazminatı, kredi taksiti, mevduat getirisi ve Ocak 2027 zammı: güncel oranlarla, adım adım açıklamalı hesaplama araçları.",
-     f"""<h1>Adım adım açıklamalı hesaplama araçları</h1>
-<p class="sub">Sonucu değil, sonucun nasıl çıktığını da gösteren araçlar. Oranlar her yasal değişiklikte güncellenir; her sayfada kaynak ve güncelleme tarihi yazar.</p>
-{yilbasi.GUNDEM_HTML}
-<div class="araclar" id="araclar" style="margin-top:20px">{kartlar}</div>
-<section class="card" style="margin-top:24px"><h2>Neden adım adım?</h2>
-<div class="prose"><p>Çoğu hesaplama sitesi size tek bir rakam verir. Bordronuzla tutmayınca neden tutmadığını anlayamazsınız. Buradaki her araç, sonucun altında hesabı satır satır açar: hangi oran uygulandı, hangi istisna düşüldü, hangi tavan devreye girdi.</p>
-<p>Araçlar yalnızca yasal parametreleri (vergi dilimleri, SGK tavanı, kıdem tavanı, stopaj, KKDF/BSMV) kullanır; banka veya kurum reklamı içermez. Her sayfanın altında parametrenin kaynağı ve son güncelleme tarihi yer alır.</p></div></section>""")
-
 # yıl ve tutar bazlı otomatik sayfalar
 urls += yilbasi.yilbasi_sayfalari(page, SITE)
 urls += rehber.rehber_sayfalari(page, SITE)
@@ -158,6 +143,33 @@ urls += sayfalar.maas_sayfalari(page, SITE)
 urls += sayfalar.emeklilik_sayfalari(page, SITE)
 urls += sayfalar.kira_sayfalari(page, SITE)
 urls += sayfalar.kidem_sayfalari(page, SITE)
+
+# ana sayfa (rehber listesi dolduktan sonra)
+kartlar = "".join(f'<a class="arac" href="/{sl}/"><span class="ikon">{arayuz.ikon(sl)}</span><h3>{m}</h3><p>{d}</p><span class="git">Hesapla →</span></a>' for _, sl, m, d, _ in ARACLAR)
+_e5 = yilbasi.bes_aylik(); _m5 = yilbasi.memur(_e5)[1]
+ORNEK = {"maas-hesaplama": "50.000 TL brüt → 40.207,52 TL net (Ocak)",
+         "ne-zaman-emekli-olurum": "EYT'de yaş şartı yok; 1999–2008 girişte 58/60 yaş",
+         "ocak-2027-zam-hesaplama": f"SSK-Bağ-Kur {sayfalar.pct(_e5*100)}, memur {sayfalar.pct(_m5*100)} (şimdilik)"}
+CIPLER = [("50.000 TL brüt kaç net?", "/maas-hesaplama/50000-tl-brut-maas-net-ne-kadar/"),
+          ("1999 girişli ne zaman emekli olur?", "/ne-zaman-emekli-olurum/1999-girisli-ne-zaman-emekli-olur/"),
+          ("Aralık kira artışı %31,13", "/kira-artis-hesaplama/aralik-2026-kira-artis-orani/"),
+          ("Ocak 2027 emekli zammı", "/ocak-2027-emekli-zammi/"),
+          ("100.000 TL kredi taksiti", "/kredi-hesaplama/100000-tl-ihtiyac-kredisi-taksiti/"),
+          ("10 yıl çalışan kıdem tazminatı", "/kidem-tazminati-hesaplama/10-yil-calisan-ne-kadar-kidem-tazminati-alir/")]
+ARA = [[m, f"/{sl}/", "Araç", d + " " + sl.replace("-", " ")] for _, sl, m, d, _ in ARACLAR]
+ARA += [[t.split(":")[0].split("(")[0].strip(), f"/rehber/{sl}/", "Rehber", d] for sl, t, d, _ in rehber.REHBERLER]
+ARA += [["2027 asgari ücret ne kadar olacak?", "/2027-asgari-ucret/", "Gündem", "asgari ucret 2027 net brut zam"],
+        ["Ocak 2027 memur zammı", "/ocak-2027-memur-zammi/", "Gündem", "memur maas zam enflasyon farki toplu sozlesme"],
+        ["Ocak 2027 emekli zammı", "/ocak-2027-emekli-zammi/", "Gündem", "emekli maas zam ssk bagkur"],
+        ["2027 kıdem tazminatı tavanı", "/2027-kidem-tazminati-tavani/", "Gündem", "kidem tavan tazminat 2027"]]
+ARA += [[f"{a} kira artış oranı", f"/kira-artis-hesaplama/{sl}-kira-artis-orani/", "Kira", "kira artis orani tufe"] for a, sl, *_ in sayfalar.KIRA]
+page("", f"{AD} – Maaş, Emeklilik, Tazminat, Kredi ve Faiz Hesaplama",
+     "Maaş net-brüt, emeklilik tarihi, kıdem tazminatı, kredi taksiti, mevduat getirisi ve Ocak 2027 zammı: güncel oranlarla, adım adım açıklamalı hesaplama araçları.",
+     arayuz.ana_sayfa(ARACLAR, yilbasi.GUNDEM_HTML, ORNEK, ARA, CIPLER) + """
+<section class="card" style="margin-top:24px"><h2>Neden adım adım?</h2>
+<div class="prose"><p>Çoğu hesaplama sitesi size tek bir rakam verir. Bordronuzla tutmayınca neden tutmadığını anlayamazsınız. Buradaki her araç, sonucun altında hesabı satır satır açar: hangi oran uygulandı, hangi istisna düşüldü, hangi tavan devreye girdi.</p>
+<p>Araçlar yalnızca yasal parametreleri (vergi dilimleri, SGK tavanı, kıdem tavanı, stopaj, KKDF/BSMV) kullanır; banka veya kurum reklamı içermez. Her sayfanın altında parametrenin kaynağı ve son güncelleme tarihi yer alır.</p></div></section>""")
+
 
 # hakkında
 page("hakkinda", "Hakkında", f"{AD} nedir, kim yapıyor, veriler nereden geliyor.",
@@ -188,6 +200,7 @@ shutil.move(OUT / "404" / "index.html", OUT / "404.html"); (OUT / "404").rmdir()
 
 # statik dosyalar
 for f in ["favicon.svg", "logo.svg"]: shutil.copy(f, OUT / f)
+print("OG görseli:", arayuz.og_uret(OUT / "og"))
 for f in ["og.png", "logo-512.png"]:
     if pathlib.Path(f).exists(): shutil.copy(f, OUT / f)
 urls += [f"{SITE}/hakkinda/", f"{SITE}/gizlilik/", f"{SITE}/iletisim/"]

@@ -36,8 +36,15 @@ def faq(items):
     return '<section class="card"><h2>Sık sorulanlar</h2>' + "".join(f"<details><summary>{q}</summary><p>{a}</p></details>" for q, a in items) + "</section>" + f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>'
 
 def gundem(aktif):
-    L = [("2027-asgari-ucret", "2027 asgari ücret"), ("ocak-2027-memur-zammi", "Ocak 2027 memur zammı"), ("ocak-2027-emekli-zammi", "Ocak 2027 emekli zammı"), ("2027-kidem-tazminati-tavani", "2027 kıdem tavanı"), ("kira-artis-hesaplama/ocak-2027-kira-artis-orani", "Ocak 2027 kira artışı")]
-    return '<section class="card"><h2>Yılbaşı gündemi</h2><p>' + " · ".join(f"<a href='/{s}/'>{a}</a>" if s != aktif else f"<strong>{a}</strong>" for s, a in L) + "</p></section>"
+    e5 = bes_aylik(); _, m5 = memur(e5)
+    L = [("2027-asgari-ucret", "2027 asgari ücret", "Komisyon toplanıyor; karar Aralık sonunda"),
+         ("ocak-2027-memur-zammi", "Ocak 2027 memur zammı", f"Şimdilik {pct(m5*100)}; 5 Ocak'ta kesinleşir"),
+         ("ocak-2027-emekli-zammi", "Ocak 2027 emekli zammı", f"SSK-Bağ-Kur şimdilik {pct(e5*100)}"),
+         ("2027-kidem-tazminati-tavani", "2027 kıdem tavanı", f"En az {fmt0(KIDEM_TAVAN*(1+m5))} TL"),
+         ("kira-artis-hesaplama/ocak-2027-kira-artis-orani", "Ocak 2027 kira artışı", "Oran 5 Ocak'ta açıklanır")]
+    kutu = "".join((f'<div class="g-kutu on"><strong>{a}</strong><span>{n}</span></div>' if s == aktif else
+                    f'<a class="g-kutu" href="/{s}/"><strong>{a}</strong><span>{n}</span></a>') for s, a, n in L)
+    return f'<section class="gundem"><div class="gundem-bas"><span class="rozet">Gündem</span><h2>Yılbaşı gündemi</h2></div><div class="gundem-grid">{kutu}</div></section>'
 
 GUNDEM_HTML = gundem(None)
 

@@ -48,3 +48,8 @@ Not: Bing'in meta etiketi doğrulaması Cloudflare Bot Fight Mode yüzünden ba�
 `/kredi-hesaplama/{tutar}-tl-{ihtiyac|konut|tasit}-kredisi-taksiti/` (20 sayfa) ve `/mevduat-faizi-hesaplama/{tutar}-tl-mevduat-faizi-ne-kadar/` (8 sayfa). Faiz sütunları sabit senaryolardır (`KREDI`, `MEV_FAIZ`); piyasa oranları belirgin değişirse aralıkları kaydırın. Stopaj oranları değişirse `stopaj()`.
 
 Analitik: Cloudflare Web Analytics (otomatik enjeksiyon, 14.12.2026) · IndexNow: Cloudflare Crawler Hints açık.
+
+## Arayüz katmanı (Aralık 2026)
+- `arayuz.py`: ortak CSS, mobil "Araçlar" menüsü, ana sayfa (arama kutusu, hazır soru çipleri, öne çıkan 3 araç, gruplu kartlar), güven rozeti (`GUNCEL` tarihi oran güncellenince değiştirilmeli), BreadcrumbList JSON-LD, sayfaya özel paylaşım görselleri (`site/og/*.png`, cairocffi ile her derlemede üretilir).
+- `arayuz.js`: araç sayfalarına eklenir; mobilde yapışık sonuç çubuğu, sonuç bağlam satırı, sonuç değişince vurgu, 2–4 kısa seçenekli açılır listeleri düğmeye çevirme.
+- Ana sayfa çipleri ve öne çıkan araç örnek satırları `build.py` içinde (`CIPLER`, `ORNEK`); oranlar değişince bunlar da güncellenmeli.

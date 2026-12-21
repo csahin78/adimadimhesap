@@ -74,10 +74,10 @@
     <div><label>Son 3 yılda ödenen prim günü</label><input type="text" id="prim" inputmode="numeric" value="900" oninput="calc()"><div class="chips"><button onclick="setPrim(600)">600</button><button onclick="setPrim(900)">900</button><button onclick="setPrim(1080)">1080</button></div></div>
     <div><label>Son 120 gün kesintisiz çalıştınız mı?</label><select id="kesintisiz" onchange="calc()"><option value="1">Evet</option><option value="0">Hayır</option></select></div>
     <div><label>İşten ayrılma şekli</label><select id="fesih" onchange="calc()">
-      <option value="1">İşveren çıkardı (haklı neden yok) / sözleşme süresi bitti</option>
-      <option value="1">İşçi haklı nedenle feshetti (ücret ödenmemesi vb.)</option>
+      <option value="1">İşveren çıkardı / sözleşme bitti</option>
+      <option value="1">İşçi haklı nedenle ayrıldı</option>
       <option value="0">İstifa</option>
-      <option value="0">İşveren haklı nedenle (ahlak ve iyi niyet) çıkardı</option>
+      <option value="0">Ahlak-iyi niyet nedeniyle çıkış</option>
       <option value="1">Emeklilik için ayrılmadı, askerlik/evlilik dışı diğer</option></select></div>
   </div></section>
   <section class="card" id="result"></section>

@@ -10,9 +10,10 @@
 <link rel="apple-touch-icon" href="/logo-512.png">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Adım Adım Hesap">
 <meta property="og:title" content="Fazla Mesai Hesaplama 2026: 50.000 TL Brütle Saati 333 TL"><meta property="og:description" content="Fazla mesai ücreti: aylık brüt ÷ 225 = saatlik ücret, %50 zamlı (fazla çalışma) veya %25 zamlı (fazla süreli). Örnek: 50.000 TL brüt → 222,22 TL saatlik, 333,33 TL mesai saati. Hafta tatili ve genel tatil ücreti dahil.">
-<meta property="og:url" content="https://adimadimhesap.com/fazla-mesai-hesaplama/"><meta property="og:image" content="https://adimadimhesap.com/og.png"><meta property="og:locale" content="tr_TR">
+<meta property="og:url" content="https://adimadimhesap.com/fazla-mesai-hesaplama/"><meta property="og:image" content="https://adimadimhesap.com/og/fazla-mesai-hesaplama.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="tr_TR">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Fazla mesai ücreti: aylık brüt ÷ 225 = saatlik ücret, %50 zamlı (fazla çalışma) veya %25 zamlı (fazla süreli). Örnek: 50.000 TL brüt → 222,22 TL saatlik, 333,33 TL mesai saati. Hafta tatili ve genel tatil ücreti dahil.">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ana sayfa", "item": "https://adimadimhesap.com/"}, {"@type": "ListItem", "position": 2, "name": "Fazla Mesai", "item": "https://adimadimhesap.com/fazla-mesai-hesaplama/"}]}</script>
 <style>
   :root{
     --bg:#f7f8fa; --card:#ffffff; --text:#1f2430; --muted:#6b7280; --line:#e5e7eb;
@@ -79,14 +80,63 @@
   footer a{color:var(--muted);text-decoration:none;display:block;padding:3px 0}
   footer a:hover{color:var(--accent)}
   footer .copy{max-width:1040px;margin:18px auto 0;font-size:.8rem}
+
+  header .wrap{position:relative}
+  .mnav{display:none;border:0!important;padding:0!important;margin:0!important;background:none}
+  .mnav summary{list-style:none;display:flex;align-items:center;gap:6px;cursor:pointer;color:var(--text);font-size:.92rem;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+  .mnav summary::-webkit-details-marker{display:none}
+  .mnav[open] summary{border-color:var(--accent);color:var(--accent)}
+  .mnav-panel{position:absolute;left:12px;right:12px;top:calc(100% - 4px);z-index:50;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgba(15,20,30,.14);padding:8px 8px 10px;max-height:75vh;overflow:auto}
+  .mnav-panel h4{margin:10px 10px 4px;font-size:.75rem;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+  .mnav-panel a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;color:var(--text);text-decoration:none;font-size:.95rem}
+  .mnav-panel a svg{color:var(--accent);flex:none}
+  .mnav-panel a.on,.mnav-panel a:active{background:var(--accent-soft);color:var(--accent)}
+  @media (max-width:760px){.mnav{display:block}}
+
+  .guven{display:inline-flex;align-items:center;gap:6px;font-size:.82rem;color:var(--ok);background:var(--ok-soft);border-radius:999px;padding:4px 11px;margin:-8px 0 18px}
+
+  .gundem{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px 18px;margin-bottom:20px}
+  .gundem-bas{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .gundem-bas h2{margin:0;font-size:1.05rem}
+  .rozet{font-size:.72rem;font-weight:600;letter-spacing:.03em;color:#b4561b;background:#fdf1e7;border-radius:999px;padding:3px 9px}
+  @media (prefers-color-scheme: dark){.rozet{color:#f0a36b;background:#3a2414}}
+  .gundem-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+  .g-kutu{display:block;border:1px solid var(--line);border-radius:10px;padding:10px 12px;text-decoration:none;color:var(--text);background:var(--bg);transition:border-color .15s,transform .15s}
+  a.g-kutu:hover{border-color:var(--accent);transform:translateY(-1px)}
+  .g-kutu strong{display:block;font-size:.92rem;color:var(--accent);margin-bottom:2px}
+  .g-kutu span{display:block;font-size:.8rem;color:var(--muted);line-height:1.35}
+  .g-kutu.on{background:var(--accent-soft);border-color:transparent}
+  .g-kutu.on strong{color:var(--text)}
+  @media (max-width:760px){.gundem-grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-right:-18px;padding-right:18px;scrollbar-width:none}.gundem-grid::-webkit-scrollbar{display:none}.g-kutu{flex:0 0 72%;scroll-snap-align:start}}
+
+  .seg-oto{display:flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+  .seg-oto button{flex:1 1 auto;min-height:44px;padding:8px 10px;border:0;border-right:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer;font:inherit;font-size:.92rem}
+  .seg-oto button:last-child{border-right:0}
+  .seg-oto button.on{background:var(--accent);color:#fff}
+
+  .baglam{margin-top:8px;font-size:.88rem;color:var(--muted)}
+  .baglam strong{color:var(--text)}
+  .tazele{animation:tazele .7s ease}
+  @keyframes tazele{0%{background:var(--accent-soft);box-shadow:0 0 0 4px var(--accent-soft)}100%{box-shadow:0 0 0 0 transparent}}
+
+  #sonucCubuk{position:fixed;left:0;right:0;bottom:0;z-index:40;display:none;align-items:center;gap:10px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(15,20,30,.08)}
+  #sonucCubuk .sk{font-size:.75rem;color:var(--muted);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #sonucCubuk .sv{font-size:1.15rem;font-weight:700;color:var(--accent);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #sonucCubuk .sm{flex:1;min-width:0}
+  #sonucCubuk button{flex:none;border:1px solid var(--accent);color:var(--accent);background:transparent;border-radius:999px;padding:8px 14px;font:inherit;font-size:.88rem;cursor:pointer}
+  @media (max-width:760px){
+    h1{font-size:1.32rem;line-height:1.3;margin-top:18px}
+    .sub{font-size:.95rem}
+    body.cubuk-var{padding-bottom:72px}
+  }
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Saatlik ücret neden 225'e bölünerek bulunuyor?", "acceptedAnswer": {"@type": "Answer", "text": "Aylık ücret 30 gün, günlük çalışma 7,5 saat kabul edilir: 30 × 7,5 = 225 saat. Yargıtay ve SGK uygulaması bu şekildedir; haftalık 45 saat çalışan işçi için aylık 195 saat fiilen çalışılsa da hafta tatili ücretli olduğundan 225 esas alınır."}}, {"@type": "Question", "name": "Cumartesi çalışmak fazla mesai midir?", "acceptedAnswer": {"@type": "Answer", "text": "Haftalık toplam 45 saati aşmıyorsa hayır. Haftada 6 gün 7,5 saat çalışan işçi 45 saati tam doldurur; cumartesi çalışması o düzende normal çalışmadır. Haftada 5 gün 9 saat çalışıp cumartesi de gelen işçi için ise cumartesi saatleri fazla çalışmadır."}}, {"@type": "Question", "name": "Gece çalışması zamlı mı?", "acceptedAnswer": {"@type": "Answer", "text": "Gece çalışmasının kendisi için yasal zam yoktur; ancak gece döneminde 7,5 saatten fazla çalıştırılamaz ve aşan kısım fazla çalışma sayılır. Toplu sözleşmelerde gece zammı ayrıca düzenlenebilir."}}, {"@type": "Question", "name": "Fazla mesai ücretimi alamazsam ne yapabilirim?", "acceptedAnswer": {"@type": "Answer", "text": "Önce yazılı talep edin; ödenmezse işçi haklı nedenle fesih yapıp kıdem tazminatına hak kazanabilir. Ödenmeyen mesailer 5 yıl geriye dönük talep edilebilir; bordro, giriş-çıkış kayıtları ve tanık delil olur."}}, {"@type": "Question", "name": "Fazla mesai net ne kadar olur?", "acceptedAnswer": {"@type": "Answer", "text": "Mesai ücreti vergi dilimine göre kesintiye uğrar; yüksek dilimde olanlarda yaklaşık %30–35'i kesilir. Brüt maaşınız + mesai toplamını Maaş Hesaplama aracına yazarak neti görebilirsiniz."}}]}</script>
 </head>
 <body>
-<header><div class="wrap"><a class="brand" href="/"><svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#2f6fdd"/><path d="M15 44 L27 32 L35 39 L49 22" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M40 22 H49 V31" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Adım Adım Hesap</a><nav class="menu"><a href="/maas-hesaplama/">Maaş Hesaplama</a><a href="/ocak-2027-zam-hesaplama/">Ocak 2027 Zammı</a><a href="/ne-zaman-emekli-olurum/">Ne Zaman Emekli Olurum?</a><a href="/kidem-tazminati-hesaplama/">Kıdem ve İhbar Tazminatı</a><a href="/kredi-hesaplama/">Kredi Hesaplama</a><a href="/kira-artis-hesaplama/">Kira Artışı</a><a href="/rehber/">Rehber</a><a href="/#araclar">Tüm araçlar ›</a></nav></div></header>
+<header><div class="wrap"><a class="brand" href="/"><svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#2f6fdd"/><path d="M15 44 L27 32 L35 39 L49 22" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M40 22 H49 V31" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Adım Adım Hesap</a><nav class="menu"><a href="/maas-hesaplama/">Maaş Hesaplama</a><a href="/ocak-2027-zam-hesaplama/">Ocak 2027 Zammı</a><a href="/ne-zaman-emekli-olurum/">Ne Zaman Emekli Olurum?</a><a href="/kidem-tazminati-hesaplama/">Kıdem ve İhbar Tazminatı</a><a href="/kredi-hesaplama/">Kredi Hesaplama</a><a href="/kira-artis-hesaplama/">Kira Artışı</a><a href="/rehber/">Rehber</a><a href="/#araclar">Tüm araçlar ›</a></nav><details class="mnav"><summary aria-label="Araçlar menüsü"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Araçlar</summary><div class="mnav-panel"><h4>Maaş ve çalışma</h4><a href="/maas-hesaplama/"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6.5 9.5h.01M17.5 14.5h.01"/></svg>Maaş Hesaplama</a><a href="/ocak-2027-zam-hesaplama/"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="15 7 21 7 21 13"/></svg>Ocak 2027 Zammı</a><a href="/kidem-tazminati-hesaplama/"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 13h18"/></svg>Kıdem ve İhbar Tazminatı</a><a href="/yillik-izin-hesaplama/"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Yıllık İzin</a><a href="/fazla-mesai-hesaplama/" class=on><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>Fazla Mesai</a><a href="/issizlik-maasi-hesaplama/"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>İşsizlik Maaşı</a><h4>Emeklilik</h4><a href="/ne-zaman-emekli-olurum/"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M9 15l2 2 4-4"/></svg>Ne Zaman Emekli Olurum?</a><a href="/emekli-maasi-hesaplama/"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="7" rx="7" ry="3"/><path d="M5 7v5c0 1.7 3.1 3 7 3s7-1.3 7-3V7"/><path d="M5 12v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/></svg>Emekli Maaşı Tahmini</a><h4>Kredi ve birikim</h4><a href="/kredi-hesaplama/"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-6 9 6"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/></svg>Kredi Hesaplama</a><a href="/mevduat-faizi-hesaplama/"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="2.2"/><circle cx="17" cy="17" r="2.2"/><path d="M19 5L5 19"/></svg>Mevduat Faizi</a><h4>Kira ve enflasyon</h4><a href="/kira-artis-hesaplama/"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg>Kira Artışı</a><a href="/enflasyon-hesaplama/"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><polyline points="7 15 11 11 14 14 20 7"/></svg>Alım Gücü</a><h4>Diğer</h4><a href="/rehber/"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg>Rehber yazıları</a><a href="/"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg>Ana sayfa</a></div></details><script>document.addEventListener('click',function(e){var d=document.querySelector('.mnav');if(d&&d.open&&!d.contains(e.target))d.open=false});</script></div></header>
 <main class="wrap">
   <h1>Fazla mesai ücretim ne kadar?</h1>
-  <p class="sub">Aylık brüt ücretinizi ve ay içinde yaptığınız fazla çalışma saatlerini yazın; her kalemin zamlı ücretini ve toplam brüt mesai ücretini görün.</p>
+  <p class="sub">Aylık brüt ücretinizi ve ay içinde yaptığınız fazla çalışma saatlerini yazın; her kalemin zamlı ücretini ve toplam brüt mesai ücretini görün.</p><p class="guven"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Güncel oranlar: 14.12.2026 · Kaynak: 4857 sayılı İş Kanunu</p>
 
   <section class="card"><div class="grid">
     <div><label>Aylık brüt ücret (TL)</label><input type="text" id="brut" inputmode="decimal" value="50.000" oninput="calc()"></div>
@@ -260,6 +310,129 @@ calc();
   }
   new MutationObserver(() => { try { ciz(); } catch(e){} }).observe(document.body, {childList: true, subtree: true, characterData: true});
   try { ciz(); } catch(e){}
+})();
+</script>
+<script>// Araç sayfaları: mobilde yapışık sonuç çubuğu, sonuç bağlam satırı, sonuç değişince vurgu,
+// kısa seçenekli açılır listeleri dokunmatik düğmelere çevirme.
+(function(){
+  const slug = location.pathname.split('/').filter(Boolean)[0] || '';
+  const sayi = t => { const m = String(t || '').match(/-?[\d.]+(,\d+)?/); return m ? parseFloat(m[0].replace(/\./g, '').replace(',', '.')) : NaN; };
+  const tl = n => n.toLocaleString('tr-TR', {maximumFractionDigits: 0});
+  const girdi = id => { const e = document.getElementById(id); return e ? sayi(e.value) : NaN; };
+
+  function ana(){
+    const h = document.querySelector('#result .hero, #sonuc .hero');
+    if (h) return {el: h, k: h.querySelector('.k'), v: h.querySelector('.v')};
+    const t = document.querySelector('#tiles .tile.main');
+    if (t) return {el: t, k: t.querySelector('.k'), v: t.querySelector('.v')};
+    return null;
+  }
+
+  // ---- bağlam satırı ----
+  const BAGLAM = {
+    'maas-hesaplama': () => {
+      const net = [...document.querySelectorAll('#tiles .tile')].find(t => /Net maaş/.test(t.textContent));
+      const n = net ? sayi(net.querySelector('.v').textContent) : NaN;
+      if (!(n > 0)) return '';
+      const k = n / 28075.5;
+      return k < 1.03 ? 'Net maaş, 2026 net asgari ücret düzeyinde.' : `Net maaş, 2026 net asgari ücretin <strong>${k.toLocaleString('tr-TR', {maximumFractionDigits: 1})} katı</strong>.`;
+    },
+    'kidem-tazminati-hesaplama': () => {
+      const a = ana(), b = girdi('brut'); const n = a ? sayi(a.v.textContent) : NaN;
+      if (!(n > 0 && b > 0)) return '';
+      return `Toplam net tutar, son brüt ücretinizin <strong>${(n / b).toLocaleString('tr-TR', {maximumFractionDigits: 1})} katı</strong>.`;
+    },
+    'emekli-maasi-hesaplama': () => {
+      const a = ana(); const n = a ? sayi(a.v.textContent) : NaN;
+      if (!(n > 0)) return '';
+      return n <= 23552 ? 'Hesaplanan tutar en düşük emekli aylığının (23.552 TL) altında kalıyor; bu durumda taban aylık ödenir.' : `En düşük emekli aylığının (23.552 TL) <strong>${(n / 23552).toLocaleString('tr-TR', {maximumFractionDigits: 1})} katı</strong>.`;
+    },
+    'ocak-2027-zam-hesaplama': () => {
+      const a = ana(); const s = a && a.el.querySelector('.s'); const m = s && s.textContent.match(/aylık artış ([\d.,]+) TL/);
+      const n = m ? sayi(m[1]) : NaN;
+      if (!(n > 0)) return '';
+      return `Bir yılda toplam yaklaşık <strong>+${tl(n * 12)} TL</strong> ek gelir.`;
+    },
+    'kira-artis-hesaplama': () => {
+      const a = ana(), k = girdi('kira'); const n = a ? sayi(a.v.textContent) : NaN;
+      if (!(n > 0 && k > 0 && n > k)) return '';
+      return `Aylık <strong>+${tl(n - k)} TL</strong>, bir kira yılında +${tl((n - k) * 12)} TL fazla ödeme.`;
+    },
+  };
+
+  let sonDeger = null, ilk = true;
+  function guncelle(){
+    const a = ana(); if (!a || !a.v) return;
+    // bağlam
+    const f = BAGLAM[slug];
+    if (f){
+      let b = document.getElementById('baglam'); const html = f();
+      if (html){
+        if (!b){ b = document.createElement('div'); b.id = 'baglam'; b.className = 'baglam'; }
+        const yer = a.el.classList.contains('tile') ? a.el.closest('.result') || a.el : a.el;
+        if (b.parentNode !== yer.parentNode || b.previousElementSibling !== yer) yer.insertAdjacentElement('afterend', b);
+        if (b.innerHTML !== html) b.innerHTML = html;
+      } else if (b) b.remove();
+    }
+    // vurgu
+    const v = a.v.textContent.trim();
+    if (!ilk && v !== sonDeger){ a.el.classList.remove('tazele'); void a.el.offsetWidth; a.el.classList.add('tazele'); }
+    sonDeger = v; ilk = false;
+    // çubuk
+    cubukYaz(a);
+  }
+
+  // ---- yapışık sonuç çubuğu (mobil) ----
+  const cubuk = document.createElement('div');
+  cubuk.id = 'sonucCubuk';
+  cubuk.innerHTML = '<div class="sm"><div class="sk"></div><div class="sv"></div></div><button type="button">Detay ↓</button>';
+  document.body.appendChild(cubuk);
+  let gorunur = true;
+  function cubukYaz(a){
+    let k = (a.k ? a.k.textContent : 'Sonuç').trim(), v = a.v.textContent.trim();
+    const i = v.indexOf(': ');
+    if (i > 0 && i < 40){ k = v.slice(0, i); v = v.slice(i + 2); }
+    if (cubuk.querySelector('.sk').textContent !== k) cubuk.querySelector('.sk').textContent = k;
+    if (cubuk.querySelector('.sv').textContent !== v) cubuk.querySelector('.sv').textContent = v;
+    goster();
+  }
+  function goster(){
+    const mobil = window.matchMedia('(max-width:760px)').matches;
+    const ac = mobil && !gorunur && ana();
+    cubuk.style.display = ac ? 'flex' : 'none';
+    document.body.classList.toggle('cubuk-var', !!ac);
+  }
+  cubuk.querySelector('button').addEventListener('click', () => { const a = ana(); if (a) a.el.scrollIntoView({behavior: 'smooth', block: 'center'}); });
+  let izlenen = null;
+  const io = new IntersectionObserver(es => { es.forEach(e => { gorunur = e.isIntersecting; }); goster(); }, {threshold: 0.25});
+  function izle(){ const a = ana(); if (a && a.el !== izlenen){ if (izlenen) io.unobserve(izlenen); izlenen = a.el; gorunur = false; io.observe(a.el); } }
+  window.addEventListener('resize', goster);
+
+  // ---- kısa seçenekli açılır listeler → düğmeler ----
+  const donusen = [];
+  document.querySelectorAll('main select').forEach(sel => {
+    if (sel.closest('#senaryolar') || sel.multiple) return;
+    const ops = [...sel.options];
+    if (ops.length < 2 || ops.length > 4 || ops.some(o => o.text.trim().length > 22)) return;
+    const seg = document.createElement('div'); seg.className = 'seg-oto'; seg.setAttribute('role', 'group');
+    ops.forEach(o => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = o.text.trim(); b.dataset.v = o.value;
+      b.addEventListener('click', () => { sel.value = o.value; sel.dispatchEvent(new Event('input', {bubbles: true})); sel.dispatchEvent(new Event('change', {bubbles: true})); esitle(); });
+      seg.appendChild(b);
+    });
+    sel.style.display = 'none'; sel.insertAdjacentElement('afterend', seg);
+    donusen.push([sel, seg]);
+  });
+  function esitle(){ donusen.forEach(([sel, seg]) => seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === sel.value))); }
+  document.addEventListener('change', esitle, true);
+  esitle();
+
+  // ---- izleme ----
+  const kok = document.querySelector('main') || document.body;
+  let bekle = false;
+  new MutationObserver(() => { if (bekle) return; bekle = true; requestAnimationFrame(() => { bekle = false; try { izle(); guncelle(); esitle(); } catch(e){} }); })
+    .observe(kok, {childList: true, subtree: true, characterData: true});
+  try { izle(); guncelle(); } catch(e){}
 })();
 </script>
 </body>
