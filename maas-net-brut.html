@@ -201,6 +201,13 @@ const PARAMS = {
     ]
   }
 };
+if (typeof DONEM !== 'undefined' && DONEM.asg27 && DONEM.vergi27){ // donem.py doldurulunca 2027 seçeneği açılır
+  PARAMS[2027] = Object.assign({}, PARAMS[2026], {asgariBrut: DONEM.asg27, sgkTavan: Math.round(DONEM.asg27*900)/100,
+    dilimler: DONEM.vergi27.map(([u, o]) => [u === null ? Infinity : u, o])});
+  const ys = document.getElementById('year'); ys.insertAdjacentHTML('beforeend', '<option value="2027">2027</option>');
+  const qy = new URLSearchParams(location.search).get('yil');
+  ys.value = qy === '2026' || qy === '2027' ? qy : (Date.now() >= DONEM.gecis ? '2027' : '2026');
+}
 const AYLAR = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
 let dir = 'brut';
 

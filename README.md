@@ -53,3 +53,12 @@ Analitik: Cloudflare Web Analytics (otomatik enjeksiyon, 14.12.2026) · IndexNow
 - `arayuz.py`: ortak CSS, mobil "Araçlar" menüsü, ana sayfa (arama kutusu, hazır soru çipleri, öne çıkan 3 araç, gruplu kartlar), güven rozeti (`GUNCEL` tarihi oran güncellenince değiştirilmeli), BreadcrumbList JSON-LD, sayfaya özel paylaşım görselleri (`site/og/*.png`, cairocffi ile her derlemede üretilir).
 - `arayuz.js`: araç sayfalarına eklenir; mobilde yapışık sonuç çubuğu, sonuç bağlam satırı, sonuç değişince vurgu, 2–4 kısa seçenekli açılır listeleri düğmeye çevirme.
 - Ana sayfa çipleri ve öne çıkan araç örnek satırları `build.py` içinde (`CIPLER`, `ORNEK`); oranlar değişince bunlar da güncellenmeli.
+
+## Asgari ücret açıklandığı gün (yılbaşı geçişi)
+1. `donem.py`: `ASG_2027_BRUT = 41287.50` gibi brüt tutarı ve `ASG_2027_TARIH = "24 Aralık 2026"` yaz.
+2. `yilbasi.py`: `DURUM_TARIH`, gerekirse `arayuz.py`: `GUNCEL`.
+3. `./yayinla.sh "2027 asgari ücret açıklandı"` → derler, `kontrol.py` ile bağlantı/JS/tutar kontrolü yapar, gönderir.
+4. Search Console'da /2027-asgari-ucret/, /ocak-2027-zam-hesaplama/, /maas-hesaplama/ için dizine ekleme iste.
+- Vergi dilimleri Resmî Gazete'de çıkınca `VERGI_2027` ve `VERGI_2027_KAYNAK` doldurulur; maaş aracında 2027 seçeneği açılır (1 Ocak'tan sonra varsayılan 2027).
+- İşsizlik ve emekli maaşı araçları 1 Ocak 2027'den itibaren tarayıcıda kendiliğinden 2027 tutarını kullanır.
+- Net hesabında SGK (%14) ve işsizlik (%1) kesintileri ayrı ayrı kuruşa yuvarlanır (`donem.k`); 2026 için 28.075,50 TL'yi birebir verir.

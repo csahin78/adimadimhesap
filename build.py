@@ -65,7 +65,8 @@ def meta(slug, title, desc):
 <meta name="description" content="{desc}">
 {arayuz.breadcrumb(slug, title, {sl: m for _, sl, m, _, _ in ARACLAR})}"""
 
-import sayfalar, yilbasi, rehber, kredi_mevduat
+import sayfalar, yilbasi, rehber, kredi_mevduat, donem
+_A27 = donem.asg27()
 from yilbasi import GUNDEM_HTML as GUNDEM
 HAZIR = {
  "maas-hesaplama": """<section class="card"><h2>Hazır hesaplar</h2><p>Brütten nete: """ + " · ".join(f"<a href='/maas-hesaplama/{b}-tl-brut-maas-net-ne-kadar/'>{b:,} TL</a>".replace(",", ".") for b in [33030,40000,50000,60000,75000,100000,150000,200000]) + """ · <a href="/maas-hesaplama/brut-net-maas-tablosu/">tüm tablo</a></p></section>""",
@@ -81,6 +82,19 @@ REHBER_MAP = {"maas-hesaplama": ("brutten-nete-maas-nasil-hesaplanir", "Brütten
 for k, (rs, rt) in REHBER_MAP.items():
     HAZIR[k] = HAZIR.get(k, "") + f'<section class="card"><h2>Rehber</h2><p><a href="/rehber/{rs}/">{rt}</a> — kuralları ve örnek hesabı adım adım anlatan yazı.</p></section>'
 
+def duyuru(slug):
+    """Asgari ücret açıklanınca ilgili araçların başına kısa duyuru."""
+    if not _A27 or slug not in ("maas-hesaplama", "ocak-2027-zam-hesaplama", "issizlik-maasi-hesaplama", "emekli-maasi-hesaplama"):
+        return ""
+    ek = ""
+    if slug == "maas-hesaplama":
+        ek = " Yıl seçiminden 2027'yi seçebilirsiniz." if donem.VERGI_2027 else " 2027 vergi dilimleri Resmî Gazete'de yayımlanınca bu araç 2027'ye göre de hesaplayacak."
+    elif slug in ("issizlik-maasi-hesaplama", "emekli-maasi-hesaplama"):
+        ek = " Araç 1 Ocak 2027'den itibaren yeni tutarla hesaplar."
+    return (f'<div class="rule" style="border-left:4px solid var(--accent);margin-top:10px"><strong>2027 asgari ücret açıklandı:</strong> '
+            f'net {sayfalar.fmt(_A27["net"])} TL, brüt {sayfalar.fmt(_A27["brut"])} TL ({sayfalar.pct(_A27["zam"]*100)} artış).{ek} '
+            f'<a href="/2027-asgari-ucret/">Ayrıntılar</a></div>')
+
 def build_tool(src, slug):
     s = pathlib.Path(src).read_text(encoding="utf-8")
     title = re.search(r"<title>(.*?)</title>", s).group(1)
@@ -90,7 +104,8 @@ def build_tool(src, slug):
     s = s.replace(f'<meta name="description" content="{desc}">', meta(slug, title, desc), 1)
     s = re.sub(r"<header>.*?</header>", header(slug), s, count=1, flags=re.S)
     s = re.sub(r"<footer>.*?</footer>", footer(), s, count=1, flags=re.S)
-    s = re.sub(r'(<p class="sub">.*?</p>)', lambda m: m.group(1) + arayuz.guven(slug), s, count=1, flags=re.S)
+    s = re.sub(r'(<p class="sub">.*?</p>)', lambda m: m.group(1) + arayuz.guven(slug) + duyuru(slug), s, count=1, flags=re.S)
+    s = s.replace("</head>", donem.js() + "\n</head>", 1)
     ek = HAZIR.get(slug)
     if ek: s = s.replace("</main>", ek + "\n</main>", 1)
     s = re.sub(r"\n  footer\{[^\n]*\}", "", s)  # eski footer stili
@@ -156,9 +171,11 @@ CIPLER = [("50.000 TL brüt kaç net?", "/maas-hesaplama/50000-tl-brut-maas-net-
           ("Ocak 2027 emekli zammı", "/ocak-2027-emekli-zammi/"),
           ("100.000 TL kredi taksiti", "/kredi-hesaplama/100000-tl-ihtiyac-kredisi-taksiti/"),
           ("10 yıl çalışan kıdem tazminatı", "/kidem-tazminati-hesaplama/10-yil-calisan-ne-kadar-kidem-tazminati-alir/")]
+if _A27:
+    CIPLER = [(f"2027 asgari ücret: net {sayfalar.fmt(_A27['net'])} TL", "/2027-asgari-ucret/")] + CIPLER[:5]
 ARA = [[m, f"/{sl}/", "Araç", d + " " + sl.replace("-", " ")] for _, sl, m, d, _ in ARACLAR]
 ARA += [[t.split(":")[0].split("(")[0].strip(), f"/rehber/{sl}/", "Rehber", d] for sl, t, d, _ in rehber.REHBERLER]
-ARA += [["2027 asgari ücret ne kadar olacak?", "/2027-asgari-ucret/", "Gündem", "asgari ucret 2027 net brut zam"],
+ARA += [[f"2027 asgari ücret: net {sayfalar.fmt(_A27['net'])} TL" if _A27 else "2027 asgari ücret ne kadar olacak?", "/2027-asgari-ucret/", "Gündem", "asgari ucret 2027 net brut zam isveren maliyeti aciklandi"],
         ["Ocak 2027 memur zammı", "/ocak-2027-memur-zammi/", "Gündem", "memur maas zam enflasyon farki toplu sozlesme"],
         ["Ocak 2027 emekli zammı", "/ocak-2027-emekli-zammi/", "Gündem", "emekli maas zam ssk bagkur"],
         ["2027 kıdem tazminatı tavanı", "/2027-kidem-tazminati-tavani/", "Gündem", "kidem tavan tazminat 2027"]]

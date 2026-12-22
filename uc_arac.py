@@ -162,7 +162,7 @@ issizlik = iskelet(
   </section>
  """,
  """
-const ASGARI = 33030, TABAN = ASGARI*0.40, TAVAN = ASGARI*0.80, DAMGA = 0.00759;
+const ASGARI = (typeof DONEM !== 'undefined' && DONEM.asg27 && Date.now() >= DONEM.gecis ? DONEM.asg27 : 33030), TABAN = ASGARI*0.40, TAVAN = ASGARI*0.80, DAMGA = 0.00759;
 function setPrim(v){ document.getElementById('prim').value = v; calc(); }
 function calc(){
   const brut = parseTR(document.getElementById('brut').value), prim = parseTR(document.getElementById('prim').value);

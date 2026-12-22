@@ -1,10 +1,11 @@
 """Yılbaşı (Ocak 2027) gündem sayfaları: asgari ücret, memur zammı, emekli zammı, kıdem tavanı.
 Rakam açıklanınca ilgili sabitleri güncelle (bkz. README takvimi)."""
 from sayfalar import fmt, fmt0, pct
+import donem
 
 # --- parametreler (son güncelleme 14.12.2026) ---
 ASG_BRUT, ASG_NET = 33030.0, 28075.50
-ASG_2027 = None            # açıklanınca brüt tutarı yaz
+DURUM_TARIH = "22 Aralık 2026"   # asgari ücret tutarı donem.py içinde
 TUFE = [("Temmuz", 1.78), ("Ağustos", 1.84), ("Eylül", 1.84), ("Ekim", 2.58), ("Kasım", 1.11)]
 ARALIK = None              # 5 Ocak 2027'de yaz
 MEMUR_ONCEKI, MEMUR_OCAK = 0.07, 0.05
@@ -24,8 +25,8 @@ def memur(e6):
     fark = max(0.0, (1 + e6) / (1 + MEMUR_ONCEKI) - 1)
     return fark, (1 + fark) * (1 + MEMUR_OCAK) - 1
 
-def durum(metin):
-    return f'<div class="rule" style="border-left:4px solid var(--accent)"><strong>Durum ({"16 Aralık 2026"}):</strong> {metin}</div>'
+def durum(metin, tarih=None):
+    return f'<div class="rule" style="border-left:4px solid var(--accent)"><strong>Durum ({tarih or DURUM_TARIH}):</strong> {metin}</div>'
 
 def tbl(head, rows):
     return '<div class="scroll"><table><thead><tr>' + "".join(f"<th{' class=n' if i else ''}>{h}</th>" for i, h in enumerate(head)) + "</tr></thead><tbody>" + "".join("<tr>" + "".join(f"<td{' class=n' if i else ''}>{c}</td>" for i, c in enumerate(r)) + "</tr>" for r in rows) + "</tbody></table></div>"
@@ -37,7 +38,8 @@ def faq(items):
 
 def gundem(aktif):
     e5 = bes_aylik(); _, m5 = memur(e5)
-    L = [("2027-asgari-ucret", "2027 asgari ücret", "Komisyon toplanıyor; karar Aralık sonunda"),
+    a = donem.asg27()
+    L = [("2027-asgari-ucret", "2027 asgari ücret", f"Açıklandı: net {fmt(a['net'])} TL" if a else "Komisyon toplanıyor; karar Aralık sonunda"),
          ("ocak-2027-memur-zammi", "Ocak 2027 memur zammı", f"Şimdilik {pct(m5*100)}; 5 Ocak'ta kesinleşir"),
          ("ocak-2027-emekli-zammi", "Ocak 2027 emekli zammı", f"SSK-Bağ-Kur şimdilik {pct(e5*100)}"),
          ("2027-kidem-tazminati-tavani", "2027 kıdem tavanı", f"En az {fmt0(KIDEM_TAVAN*(1+m5))} TL"),
@@ -47,6 +49,62 @@ def gundem(aktif):
     return f'<section class="gundem"><div class="gundem-bas"><span class="rozet">Gündem</span><h2>Yılbaşı gündemi</h2></div><div class="gundem-grid">{kutu}</div></section>'
 
 GUNDEM_HTML = gundem(None)
+
+def asgari_aciklandi(a, slug):
+    """2027 asgari ücreti açıklandıktan sonraki sayfa (donem.ASG_2027_BRUT dolu)."""
+    b26, n26 = ASG_BRUT, ASG_NET
+    tarih = f"{a['tarih']} tarihinde " if a["tarih"] else ""
+    fark = lambda x, y: ("+" if y >= x else "−") + fmt(abs(y - x))
+    ana = [["Brüt aylık", fmt(b26), f"<strong>{fmt(a['brut'])}</strong>", fark(b26, a["brut"])],
+           ["Net aylık", fmt(n26), f"<strong>{fmt(a['net'])}</strong>", fark(n26, a["net"])],
+           ["Günlük brüt (÷ 30)", fmt(b26/30), fmt(a["gunluk"]), fark(b26/30, a["gunluk"])],
+           ["Saatlik brüt (÷ 225)", fmt(b26/225), fmt(a["saatlik"]), fark(b26/225, a["saatlik"])],
+           ["SGK işçi payı (%14)", fmt(b26*.14), fmt(a["sgk"]), fark(b26*.14, a["sgk"])],
+           ["İşsizlik sigortası işçi payı (%1)", fmt(b26*.01), fmt(a["iss"]), fark(b26*.01, a["iss"])]]
+    b = a["brut"]
+    isveren = [["Brüt ücret", fmt(b), fmt(b)],
+               ["SGK işveren payı", f"{fmt(b*.1675)} (%16,75)", f"{fmt(b*.1975)} (%19,75)"],
+               ["İşsizlik sigortası işveren payı (%2)", fmt(b*.02), fmt(b*.02)],
+               ["<strong>Toplam aylık maliyet</strong>", f"<strong>{fmt(a['imalat'])}</strong>", f"<strong>{fmt(a['diger'])}</strong>"],
+               ["Yıllık maliyet (12 ay)", fmt(a["imalat"]*12), fmt(a["diger"]*12)]]
+    bagli = [["SGK prime esas kazanç tabanı", fmt(b26), fmt(b), "brüt asgari ücret"],
+             ["SGK prime esas kazanç tavanı", fmt(b26*9), fmt(a["tavan"]), "brütün 9 katı"],
+             ["İşsizlik maaşı tabanı (brüt)", fmt(b26*.4), fmt(a["iss_taban"]), "brütün %40'ı"],
+             ["İşsizlik maaşı tavanı (brüt)", fmt(b26*.8), fmt(a["iss_tavan"]), "brütün %80'i"],
+             ["Genel sağlık sigortası primi", fmt(b26*.03), fmt(a["gss"]), "brütün %3'ü"],
+             ["Damga vergisi istisnası (aylık)", fmt(b26*.00759), fmt(a["damga_ist"]), "brüt × ‰7,59"],
+             ["Gelir vergisi istisnası (Ocak)", fmt(donem.k(n26*.15)), fmt(a["gv_ocak_ist"]), "net matrah × %15"]]
+    z = pct(a["zam"]*100)
+    body = f"""<h1>2027 asgari ücret açıklandı: net {fmt(a['net'])} TL</h1>
+<p class="sub">2027'de geçerli asgari ücret {tarih}brüt <strong>{fmt(b)} TL</strong>, net <strong>{fmt(a['net'])} TL</strong> olarak açıklandı; artış {z}. Yeni ücret 1 Ocak 2027'den itibaren geçerli. Aşağıda 2026 ile karşılaştırma, işveren maliyeti, asgari ücrete bağlı diğer rakamlar ve hesabın adımları var.</p>
+{durum(f"2027 asgari ücreti brüt {fmt(b)} TL, net {fmt(a['net'])} TL. 2027 gelir vergisi dilimleri Resmî Gazete'de yayımlanınca <a href='/maas-hesaplama/'>maaş aracı</a> 2027'ye göre de hesaplayacak; asgari ücretin üstündeki maaşların 2027 neti o gün kesinleşir.", a["tarih"] or None)}
+<section class="card"><h2>2026 ve 2027 asgari ücret karşılaştırması (TL)</h2>
+{tbl(["Kalem", "2026", "2027", "Fark"], ana)}
+<p><a {BTN} href="/ocak-2027-zam-hesaplama/?grup=asgari">Zam aracında aç</a></p></section>
+<section class="card"><h2>2027 asgari ücretin işverene maliyeti (TL)</h2>
+{tbl(["Kalem", "İmalat (5 puan teşvik)", "Diğer sektörler (2 puan teşvik)"], isveren)}
+<p class="small">2026'daki prim teşviki oranlarıyla hesaplanmıştır; teşvik uygulanmayan işyerlerinde SGK işveren payı %21,75'tir. İşverene ödenen asgari ücret desteği dahil değildir.</p></section>
+<section class="card"><h2>Net asgari ücret adım adım</h2><ol class="steps">
+<li>Brüt ücretten %14 SGK işçi payı düşülür: {fmt(b)} × 0,14 = {fmt(a['sgk'])} TL.</li>
+<li>%1 işsizlik sigortası işçi payı düşülür: {fmt(b)} × 0,01 = {fmt(a['iss'])} TL.</li>
+<li>Gelir vergisi ve damga vergisi kesilmez: asgari ücret tutarına kadar olan ücret istisnadır.</li>
+<li>Net: {fmt(b)} − {fmt(a['sgk'])} − {fmt(a['iss'])} = <strong>{fmt(a['net'])} TL</strong>.</li></ol></section>
+<section class="card"><h2>Asgari ücretle birlikte değişen rakamlar (TL)</h2>
+{tbl(["Kalem", "2026", "2027", "Nasıl bağlı"], bagli)}
+<p>Asgari ücretin üstünde maaş alanlar da etkilenir: asgari ücrete denk gelen kısmın vergisi herkesin vergisinden düşüldüğü için Ocak'ta her çalışanın gelir vergisi {fmt(a['gv_ocak_ist'] - donem.k(n26*.15))} TL daha az kesilir. Vergi dilimleri de değişeceğinden kesin net için <a href="/maas-hesaplama/">maaş aracını</a> kullanın.</p>
+<p>İlgili araçlar: <a href="/issizlik-maasi-hesaplama/">işsizlik maaşı</a> · <a href="/kidem-tazminati-hesaplama/">kıdem tazminatı</a> · <a href="/2027-kidem-tazminati-tavani/">2027 kıdem tavanı</a></p></section>
+{faq([
+ ("2027 asgari ücret ne kadar?", f"Brüt {fmt(b)} TL, net {fmt(a['net'])} TL. 2026'ya göre artış {z}; net ücret {fmt(a['net_fark'])} TL arttı."),
+ ("Yeni asgari ücret ne zaman geçerli, zamlı maaş ne zaman ödenir?", "1 Ocak 2027'den itibaren geçerlidir. Ocak ayında çalışılan sürenin ücreti, işyerinin ödeme gününe göre genellikle Ocak sonunda veya Şubat başında yeni tutarla ödenir."),
+ ("Asgari ücretli 2027'de vergi öder mi?", "Hayır. Asgari ücret tutarına kadar olan ücret gelir ve damga vergisinden istisnadır; asgari ücretliden yalnızca %14 SGK ve %1 işsizlik primi kesilir, bu yüzden net = brüt × 0,85."),
+ ("Asgari ücretin işverene maliyeti ne kadar?", f"5 puanlık teşvikle (imalat) aylık {fmt(a['imalat'])} TL, 2 puanlık teşvikle (diğer sektörler) {fmt(a['diger'])} TL. Teşvik yoksa {fmt(b*1.2375)} TL."),
+ ("2027'de ara zam olacak mı?", "Açıklanmış bir ara zam kararı yok. Ara zam ancak Asgari Ücret Tespit Komisyonunun yıl içinde yeniden toplanmasıyla mümkündür."),
+ ("Asgari ücret artınca SGK tavanı ve işsizlik maaşı ne olur?", f"SGK tavanı brütün 9 katına ({fmt(a['tavan'])} TL) çıkar. İşsizlik maaşının tavanı brüt asgari ücretin %80'i olduğu için {fmt(a['iss_tavan'])} TL'ye yükselir."),
+])}
+{gundem(slug)}"""
+    ttl = f"2027 Asgari Ücret Açıklandı: Net {fmt(a['net'])} TL, Brüt {fmt(b)} TL ({z} Zam)"
+    dsc = f"2027 asgari ücret {tarih}açıklandı: brüt {fmt(b)} TL, net {fmt(a['net'])} TL, artış {z}. İşveren maliyeti, SGK taban-tavan, işsizlik maaşı ve adım adım net hesabı."
+    return body, ttl, dsc
 
 def yilbasi_sayfalari(page, SITE):
     urls = []
@@ -63,7 +121,7 @@ def yilbasi_sayfalari(page, SITE):
     rows.append(["TÜRK-İŞ talebi (net 46.000)", fmt(b46), "<strong>46.000,00</strong>", fmt(b46 * 1.1875), fmt(b46 * 1.2175), fmt(b46 * 9)])
     body = f"""<h1>2027 asgari ücret ne kadar olacak?</h1>
 <p class="sub">2027 asgari ücreti henüz açıklanmadı. Bu sayfada komisyon takvimi, 2026 rakamları, zam senaryolarına göre brüt/net tutarlar ve asgari ücrete bağlı değişen diğer rakamlar var. <strong>Açıklandığı gün bu sayfa güncellenir.</strong></p>
-{durum("Komisyon 9 ve 15 Aralık'ta iki kez toplandı; iki toplantıda da rakam açıklanmadı. TÜRK-İŞ (net 46.000 TL talebiyle) toplantılara katılmıyor; üçüncü toplantı gelecek hafta, toplamda dört toplantı bekleniyor. Kararın 31 Aralık'a kadar açıklanması ve yeni ücretin 1 Ocak 2027'de yürürlüğe girmesi hedefleniyor.")}
+{durum("Komisyon 9 ve 15 Aralık'ta iki kez toplandı; iki toplantıda da rakam açıklanmadı. TÜRK-İŞ (net 46.000 TL talebiyle) toplantılara katılmıyor. Bakan Işıkhan üçüncü toplantının bu hafta yapılacağını söyledi; geçen yıl karar üçüncü toplantının ardından 23 Aralık'ta açıklanmıştı. Kararın 31 Aralık'a kadar açıklanması ve yeni ücretin 1 Ocak 2027'de yürürlüğe girmesi hedefleniyor.")}
 <section class="card"><h2>Zam oranına göre 2027 asgari ücret senaryoları</h2>
 <p>Asgari ücretten gelir ve damga vergisi kesilmediği için net ücret brütün %85'idir (%14 SGK + %1 işsizlik). İşveren maliyeti 5 puanlık SGK teşvikiyle (imalat) brütün %118,75'i, 2 puanlık teşvikle (diğer sektörler) %121,75'idir.</p>
 {tbl(["Zam", "Brüt", "Net", "İşveren maliyeti (imalat)", "İşveren maliyeti (diğer)", "SGK tavanı (9 × brüt)"], rows)}
@@ -84,15 +142,20 @@ def yilbasi_sayfalari(page, SITE):
 ])}
 <p>Asgari ücretin üstündeki maaşlar da dolaylı etkilenir: istisna tutarı yükseldiği için tüm çalışanların gelir vergisi bir miktar azalır. 2027'de ayrıca gelir vergisi dilimleri yeniden değerleme oranı (%27,83) ile yükselecek; ilk dilimin 190.000 TL'den yaklaşık 240.000 TL'ye çıkması bekleniyor.</p></section>
 {faq([
- ("2027 asgari ücret ne zaman açıklanacak?", "Komisyon 9 ve 15 Aralık'ta toplandı, rakam vermedi; üçüncü toplantı gelecek hafta. Geçmiş yıllarda karar Aralık'ın son haftasında açıklandı; 2027 ücretinin de 31 Aralık'tan önce duyurulması ve 1 Ocak'ta yürürlüğe girmesi bekleniyor."),
+ ("2027 asgari ücret ne zaman açıklanacak?", "Komisyon 9 ve 15 Aralık'ta toplandı, rakam vermedi; üçüncü toplantı bu hafta. Geçmiş yıllarda karar Aralık'ın son haftasında açıklandı; 2027 ücretinin de 31 Aralık'tan önce duyurulması ve 1 Ocak'ta yürürlüğe girmesi bekleniyor."),
  ("Asgari ücreti kim belirliyor?", "15 üyeli Asgari Ücret Tespit Komisyonu: 5 hükümet, 5 işveren (TİSK), 5 işçi (TÜRK-İŞ) temsilcisi. Karar oy çokluğuyla alınır; işçi tarafı katılmasa da karar alınabilir."),
  ("2027'de yılda iki kez zam olacak mı?", "2026'da tek zam yapıldı. İkinci bir artış ancak komisyonun yıl ortasında yeniden toplanmasıyla mümkündür; şu an böyle bir karar yok."),
  ("Asgari ücretli 2027'de vergi ödeyecek mi?", "Asgari ücret tutarına kadar olan ücretler gelir ve damga vergisinden istisnadır; bu uygulama devam ettiği sürece net = brüt × 0,85."),
  ("Zam oranı neye göre belirleniyor?", "Yasal bir formül yoktur. Komisyon enflasyon, geçim endeksleri (TÜRK-İŞ açlık sınırı), büyüme ve işveren maliyetlerini tartışır; sonuç siyasi bir uzlaşmadır."),
 ])}
 {gundem(slug)}"""
-    page(slug, "2027 Asgari Ücret Ne Kadar Olacak? Net, Brüt ve Zam Senaryoları",
-         "2027 asgari ücret henüz açıklanmadı: komisyon takvimi, %20–%40 zam senaryolarında brüt ve net tutar, işveren maliyeti, SGK tavanı. Açıklanınca güncellenir.", body, "maas-hesaplama")
+    a = donem.asg27()
+    if a:
+        body, ttl, dsc = asgari_aciklandi(a, slug)
+        page(slug, ttl, dsc, body, "maas-hesaplama")
+    else:
+        page(slug, "2027 Asgari Ücret Ne Kadar Olacak? Net, Brüt ve Zam Senaryoları",
+             "2027 asgari ücret henüz açıklanmadı: komisyon takvimi, %20–%40 zam senaryolarında brüt ve net tutar, işveren maliyeti, SGK tavanı. Açıklanınca güncellenir.", body, "maas-hesaplama")
     urls.append(f"{SITE}/{slug}/")
 
     # ---------- 2) Ocak 2027 memur zammı ----------

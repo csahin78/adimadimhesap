@@ -142,7 +142,7 @@
 
 <script>
 // ---------- Parametreler ----------
-const ASGARI = 33030, TAVAN = 297270, EN_DUSUK = 23552, EK_ODEME = 0.04;
+const ASGARI = (typeof DONEM !== 'undefined' && DONEM.asg27 && Date.now() >= DONEM.gecis ? DONEM.asg27 : 33030), TAVAN = ASGARI * 9, EN_DUSUK = 23552, EK_ODEME = 0.04;
 const fmt = n => n.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
 const fmt0 = n => n.toLocaleString('tr-TR', {maximumFractionDigits: 0});
 const pct = x => '%' + (x*100).toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
