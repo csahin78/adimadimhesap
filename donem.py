@@ -14,20 +14,21 @@ Bağlı yerler:
 import json
 
 ASG_2026_BRUT = 33030.00
-ASG_2027_BRUT = None      # örn. 41287.50  (aylık brüt, TL)
-ASG_2027_TARIH = None     # örn. "24 Aralık 2026"  (açıklandığı gün)
+ASG_2027_BRUT = 42966.00      # örn. 41287.50  (aylık brüt, TL)
+ASG_2027_TARIH = "22 Aralık 2026"     # örn. "24 Aralık 2026"  (açıklandığı gün)
+DESTEK_2026, DESTEK_2027 = 1270, 2270   # işverene aylık asgari ücret desteği (TL)
 VERGI_2027 = None         # örn. [(240000, .15), (510000, .20), (1900000, .27), (6700000, .35), (None, .40)]
 VERGI_2027_KAYNAK = None  # örn. "3xx Seri No.lu Gelir Vergisi Genel Tebliği (31.12.2026 RG)"
 GECIS = "2027-01-01T00:00:00+03:00"
 
 # 2026 teşvik oranlarıyla işveren maliyeti katsayıları (yilbasi senaryo tablosuyla aynı)
-IMALAT, DIGER = 1.1875, 1.2175
+IMALAT, DIGER, INDIRIMSIZ = 1.1875, 1.2175, 1.2375
 
 
 def k(x):
     """Kuruşa yarım yukarı yuvarlama (JS Math.round ile aynı sonuç)."""
     from decimal import Decimal, ROUND_HALF_UP
-    return float(Decimal(repr(x)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
+    return float(Decimal(repr(round(x, 6))).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
 
 
 def asg27():
@@ -40,7 +41,7 @@ def asg27():
     return {
         "brut": b, "net": m, "gunluk": round(b / 30, 2), "saatlik": round(b / 225, 2),
         "sgk": sgk, "iss": iss,
-        "imalat": round(b * IMALAT, 2), "diger": round(b * DIGER, 2),
+        "imalat": k(b * IMALAT), "diger": k(b * DIGER), "indirimsiz": k(b * INDIRIMSIZ),
         "tavan": round(b * 9, 2), "iss_taban": round(b * 0.40, 2), "iss_tavan": round(b * 0.80, 2),
         "gss": round(b * 0.03, 2), "damga_ist": k(b * 0.00759), "gv_ocak_ist": k(m * 0.15),
         "zam": b / ASG_2026_BRUT - 1, "net_fark": round(m - ASG_2026_BRUT * 0.85, 2),

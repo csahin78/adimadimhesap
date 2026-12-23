@@ -5,7 +5,7 @@ import donem
 
 # --- parametreler (son güncelleme 14.12.2026) ---
 ASG_BRUT, ASG_NET = 33030.0, 28075.50
-DURUM_TARIH = "22 Aralık 2026"   # asgari ücret tutarı donem.py içinde
+DURUM_TARIH = "23 Aralık 2026"   # asgari ücret tutarı donem.py içinde
 TUFE = [("Temmuz", 1.78), ("Ağustos", 1.84), ("Eylül", 1.84), ("Ekim", 2.58), ("Kasım", 1.11)]
 ARALIK = None              # 5 Ocak 2027'de yaz
 MEMUR_ONCEKI, MEMUR_OCAK = 0.07, 0.05
@@ -62,11 +62,13 @@ def asgari_aciklandi(a, slug):
            ["SGK işçi payı (%14)", fmt(b26*.14), fmt(a["sgk"]), fark(b26*.14, a["sgk"])],
            ["İşsizlik sigortası işçi payı (%1)", fmt(b26*.01), fmt(a["iss"]), fark(b26*.01, a["iss"])]]
     b = a["brut"]
-    isveren = [["Brüt ücret", fmt(b), fmt(b)],
-               ["SGK işveren payı", f"{fmt(b*.1675)} (%16,75)", f"{fmt(b*.1975)} (%19,75)"],
-               ["İşsizlik sigortası işveren payı (%2)", fmt(b*.02), fmt(b*.02)],
-               ["<strong>Toplam aylık maliyet</strong>", f"<strong>{fmt(a['imalat'])}</strong>", f"<strong>{fmt(a['diger'])}</strong>"],
-               ["Yıllık maliyet (12 ay)", fmt(a["imalat"]*12), fmt(a["diger"]*12)]]
+    K = donem.k; D26, D27 = donem.DESTEK_2026, donem.DESTEK_2027
+    M = [a["imalat"], a["diger"], a["indirimsiz"]]
+    isveren = [["Brüt ücret"] + [fmt(b)]*3,
+               ["SGK işveren payı", f"{fmt(K(b*.1675))} (%16,75)", f"{fmt(K(b*.1975))} (%19,75)", f"{fmt(K(b*.2175))} (%21,75)"],
+               ["İşsizlik sigortası işveren payı (%2)"] + [fmt(K(b*.02))]*3,
+               ["<strong>Toplam aylık maliyet</strong>"] + [f"<strong>{fmt(m)}</strong>" for m in M],
+               [f"Asgari ücret desteği ({fmt0(D27)} TL) düşülünce"] + [fmt(m - D27) for m in M]]
     bagli = [["SGK prime esas kazanç tabanı", fmt(b26), fmt(b), "brüt asgari ücret"],
              ["SGK prime esas kazanç tavanı", fmt(b26*9), fmt(a["tavan"]), "brütün 9 katı"],
              ["İşsizlik maaşı tabanı (brüt)", fmt(b26*.4), fmt(a["iss_taban"]), "brütün %40'ı"],
@@ -82,8 +84,8 @@ def asgari_aciklandi(a, slug):
 {tbl(["Kalem", "2026", "2027", "Fark"], ana)}
 <p><a {BTN} href="/ocak-2027-zam-hesaplama/?grup=asgari">Zam aracında aç</a></p></section>
 <section class="card"><h2>2027 asgari ücretin işverene maliyeti (TL)</h2>
-{tbl(["Kalem", "İmalat (5 puan teşvik)", "Diğer sektörler (2 puan teşvik)"], isveren)}
-<p class="small">2026'daki prim teşviki oranlarıyla hesaplanmıştır; teşvik uygulanmayan işyerlerinde SGK işveren payı %21,75'tir. İşverene ödenen asgari ücret desteği dahil değildir.</p></section>
+{tbl(["Kalem", "İmalat (5 puan indirim)", "Diğer sektörler (2 puan indirim)", "İndirimsiz"], isveren)}
+<p>İşverene verilen aylık asgari ücret desteği {fmt0(D26)} TL'den <strong>{fmt0(D27)} TL</strong>'ye çıktı. Destek koşulları sağlayan işyerlerine ve çalışılan gün sayısına göre verilir; son satır tam ay çalışan ve destekten yararlanan bir işçi içindir.</p></section>
 <section class="card"><h2>Net asgari ücret adım adım</h2><ol class="steps">
 <li>Brüt ücretten %14 SGK işçi payı düşülür: {fmt(b)} × 0,14 = {fmt(a['sgk'])} TL.</li>
 <li>%1 işsizlik sigortası işçi payı düşülür: {fmt(b)} × 0,01 = {fmt(a['iss'])} TL.</li>
@@ -97,7 +99,8 @@ def asgari_aciklandi(a, slug):
  ("2027 asgari ücret ne kadar?", f"Brüt {fmt(b)} TL, net {fmt(a['net'])} TL. 2026'ya göre artış {z}; net ücret {fmt(a['net_fark'])} TL arttı."),
  ("Yeni asgari ücret ne zaman geçerli, zamlı maaş ne zaman ödenir?", "1 Ocak 2027'den itibaren geçerlidir. Ocak ayında çalışılan sürenin ücreti, işyerinin ödeme gününe göre genellikle Ocak sonunda veya Şubat başında yeni tutarla ödenir."),
  ("Asgari ücretli 2027'de vergi öder mi?", "Hayır. Asgari ücret tutarına kadar olan ücret gelir ve damga vergisinden istisnadır; asgari ücretliden yalnızca %14 SGK ve %1 işsizlik primi kesilir, bu yüzden net = brüt × 0,85."),
- ("Asgari ücretin işverene maliyeti ne kadar?", f"5 puanlık teşvikle (imalat) aylık {fmt(a['imalat'])} TL, 2 puanlık teşvikle (diğer sektörler) {fmt(a['diger'])} TL. Teşvik yoksa {fmt(b*1.2375)} TL."),
+ ("Asgari ücretin işverene maliyeti ne kadar?", f"5 puanlık prim indirimiyle (imalat) aylık {fmt(a['imalat'])} TL, 2 puanlık indirimle (diğer sektörler) {fmt(a['diger'])} TL. İndirim yoksa {fmt(a['indirimsiz'])} TL."),
+ ("2027 asgari ücret desteği ne kadar?", f"İşverene aylık {fmt0(D27)} TL; 2026'da {fmt0(D26)} TL idi. Bu destek işverene verilir, çalışanın net maaşını değiştirmez."),
  ("2027'de ara zam olacak mı?", "Açıklanmış bir ara zam kararı yok. Ara zam ancak Asgari Ücret Tespit Komisyonunun yıl içinde yeniden toplanmasıyla mümkündür."),
  ("Asgari ücret artınca SGK tavanı ve işsizlik maaşı ne olur?", f"SGK tavanı brütün 9 katına ({fmt(a['tavan'])} TL) çıkar. İşsizlik maaşının tavanı brüt asgari ücretin %80'i olduğu için {fmt(a['iss_tavan'])} TL'ye yükselir."),
 ])}

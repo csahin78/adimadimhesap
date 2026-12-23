@@ -136,7 +136,7 @@
     <div class="rule"><strong>Enflasyon farkı = (1 + 6 aylık enflasyon) ÷ 1,07 − 1</strong><br><strong>Toplam zam = (1 + enflasyon farkı) × 1,05 − 1</strong></div>
 
     <h3>Asgari ücretliler</h3>
-    <p>Asgari ücret enflasyona bağlı değildir; Asgari Ücret Tespit Komisyonu her Aralık'ta belirler. Komisyon 2027 için 9 Aralık'ta toplanmaya başladı. Bu araçta beklediğiniz artış oranını girerek yeni net ücreti görebilirsiniz; net ücret brütün %85'idir (asgari ücretten gelir ve damga vergisi kesilmez).</p>
+    <p>Asgari ücret enflasyona bağlı değildir; Asgari Ücret Tespit Komisyonu her Aralık'ta belirler. 2027 asgari ücreti 22 Aralık 2026'da açıklandı: brüt 42.966,00 TL, net 36.521,10 TL (%30,08 artış). Net ücret brütün %85'idir, çünkü asgari ücretten gelir ve damga vergisi kesilmez. Ayrıntılar: <a href="/2027-asgari-ucret/">2027 asgari ücret</a>.</p>
 
     <h3>Özel sektör çalışanları</h3>
     <p>Özel sektörde yasal bir zam zorunluluğu yoktur; oran işverenle belirlenir. Çoğu işyeri yıllık enflasyonu, bazıları altı aylık enflasyonu esas alır. Ocak'ta gelir vergisi dilimi sıfırlandığı için Ocak net maaşı, aynı brütte bile Aralık'tan yüksek olur; bu araç zam oranını mevcut maaşınıza uygular.</p>
@@ -150,7 +150,7 @@
     <details><summary>Memur emeklisi ile SSK emeklisinin zammı neden farklı?</summary><p>SSK/Bağ-Kur zammı doğrudan enflasyona eşittir. Memur zammı toplu sözleşme oranı + enflasyon farkından oluşur; enflasyon toplu sözleşme oranının altında kalırsa fark doğmaz ama sözleşme zammı yine verilir.</p></details>
   </section>
 
-  <p class="small">Kaynaklar: TÜİK TÜFE verileri (Temmuz–Kasım 2026), 5510 sayılı Kanun 55. madde (emekli aylığı artışı), Kamu Görevlileri Hakem Kurulu 2026–2027 kararı, 7590 sayılı Kanun (en düşük emekli aylığı). Sonuçlar tahmini ve bilgilendirme amaçlıdır. Son güncelleme: 14.12.2026.</p>
+  <p class="small">Kaynaklar: TÜİK TÜFE verileri (Temmuz–Kasım 2026), 5510 sayılı Kanun 55. madde (emekli aylığı artışı), Kamu Görevlileri Hakem Kurulu 2026–2027 kararı, 7590 sayılı Kanun (en düşük emekli aylığı). Sonuçlar tahmini ve bilgilendirme amaçlıdır. Son güncelleme: 23.12.2026.</p>
 </main>
 <footer>© 2026 Hesap Araçları · <a href="#">Gizlilik</a> · <a href="#">İletişim</a></footer>
 
@@ -223,7 +223,7 @@ function calc(){
     steps.push(`Asgari ücretten yalnızca %14 SGK ve %1 işsizlik primi kesilir: net = brüt × 0,85 = <strong>${fmt(net)} TL</strong>.`);
     html = hero('2027 net asgari ücret', fmt(net)+' TL', `Brüt ${fmt(brut)} TL · net artış ${fmt(net-ASGARI_NET_2026)} TL (${pct(z)})`) + tiles([['2026 net', fmt(ASGARI_NET_2026)+' TL'], ['2027 net', fmt(net)+' TL'], ['2027 brüt', fmt(brut)+' TL'], ['Zam oranı', pct(z)]]);
     html += `<div class="note">1 Ocak 2027'den itibaren geçerli. Ayrıntılar: <a href="/2027-asgari-ucret/">2027 asgari ücret</a>.</div>`;
-    const sat = (k, a, b) => `<tr><td>${k}</td><td class="n">${fmt(a)}</td><td class="n">${fmt(b)}</td></tr>`;
+    const kr = x => Math.round(x*100 + 1e-4)/100, sat = (k, a, b) => `<tr><td>${k}</td><td class="n">${fmt(kr(a))}</td><td class="n">${fmt(kr(b))}</td></tr>`;
     senaryo = `<thead><tr><th>Kalem</th><th class="n">2026</th><th class="n">2027</th></tr></thead><tbody>` +
       sat('Brüt asgari ücret', ASGARI_BRUT_2026, brut) + sat('Net asgari ücret', ASGARI_NET_2026, net) +
       sat('İşveren maliyeti (imalat, 5 puan teşvik)', ASGARI_BRUT_2026*1.1875, brut*1.1875) + sat('İşveren maliyeti (diğer, 2 puan teşvik)', ASGARI_BRUT_2026*1.2175, brut*1.2175) +

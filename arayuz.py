@@ -37,11 +37,12 @@ KAYNAK = {
  "fazla-mesai-hesaplama": "4857 sayılı İş Kanunu", "issizlik-maasi-hesaplama": "İŞKUR, 4447 sayılı Kanun", "enflasyon-hesaplama": "TÜİK",
 }
 GUNCEL = "14.12.2026"
+GUNCEL_OZEL = {s: "23.12.2026" for s in ("maas-hesaplama", "ocak-2027-zam-hesaplama", "issizlik-maasi-hesaplama", "emekli-maasi-hesaplama")}  # 2027 asgari ücret
 
 def guven(slug):
     if slug not in KAYNAK: return ""
     return (f'<p class="guven"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" '
-            f'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Güncel oranlar: {GUNCEL} · Kaynak: {KAYNAK[slug]}</p>')
+            f'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Güncel oranlar: {GUNCEL_OZEL.get(slug, GUNCEL)} · Kaynak: {KAYNAK[slug]}</p>')
 
 # ---------- ortak CSS (araç sayfaları + diğer sayfalar) ----------
 CSS = """
