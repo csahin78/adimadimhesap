@@ -102,7 +102,9 @@ def emeklilik_sayfalari(page, SITE):
             sart = f"""<div class="scroll"><table><thead><tr><th></th><th>Kadın</th><th>Erkek</th></tr></thead><tbody>
 <tr><td>Yaş şartı</td><td>Yok (EYT)</td><td>Yok (EYT)</td></tr>
 <tr><td>Sigortalılık süresi</td><td>20 yıl → {y+20}'{sonek(y+20,'de')} dolar</td><td>25 yıl → {y+25}'{sonek(y+25,'de')} dolar</td></tr>
-<tr><td>Prim günü</td><td>{gKs} gün{' (giriş tarihine göre)' if len(gK)>1 else ''}</td><td>{gEs} gün{' (giriş tarihine göre)' if len(gE)>1 else ''}</td></tr></tbody></table></div>
+<tr><td>Prim günü</td><td>{gKs} gün{' (giriş tarihine göre)' if len(gK)>1 else ''}</td><td>{gEs} gün{' (giriş tarihine göre)' if len(gE)>1 else ''}</td></tr>
+<tr><td>Prim yetmiyorsa: yaştan emeklilik</td><td>15 yıl + 3.600 gün + 58 yaş</td><td>15 yıl + 3.600 gün + 60 yaş</td></tr></tbody></table></div>
+<p class="small">Yaştan emeklilikte 23 Mayıs 1961 ve öncesinde doğan kadınlarla 23 Mayıs 1959 ve öncesinde doğan erkeklerde yaş daha düşük olabilir (506 sayılı Kanun geçici 81/C).</p>
 <p>Sigortalılık süresi takvimle işler: {y} girişli bir kadının 20 yılı {y+20}'{sonek(y+20,'de')}, bir erkeğin 25 yılı {y+25}'{sonek(y+25,'de')} dolmuştur. Bu süre dolduğu ve prim günü tamamlandığı anda, yaşa bakılmaksızın emeklilik başvurusu yapılabilir. Prim günü eksikse çalışarak ya da askerlik/doğum borçlanmasıyla tamamlanır.</p>
 <div class="note">Giriş tarihi yılın hangi gününde olduğuna göre prim günü basamağı değişebilir; kesin basamak için aracı tam tarihle kullanın. 18 yaşından önce girişlerde sigortalılık süresi 18 yaştan başlatılır.</div>"""
             ornek = f"""<h3>Prim gününe göre durum</h3><div class="scroll"><table><thead><tr><th>Mevcut prim günü</th><th>Erkek ({gE[-1]:,} gün)</th><th>Kadın ({gK[-1]:,} gün)</th></tr></thead><tbody>""".replace(",",".") + "".join(

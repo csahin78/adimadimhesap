@@ -51,7 +51,10 @@ class RastgeleEmeklilik(T.Emeklilik):
         yil = lambda d, n: ay_ekle(d, 12 * n); pr = lambda gerek: BUGUN if prim >= gerek else ay_ekle(BUGUN, -(-(gerek - prim) // 30))
         bas = yil(dogum, 18) if giris > dt.date(1981, 4, 1) and giris < yil(dogum, 18) else giris
         if giris <= dt.date(1999, 9, 8):
-            gerek = 5000 + 75 * sum(giris.isoformat() > s for s in (self.E if c == "E" else self.Kd)); return max(yil(bas, 25 if c == "E" else 20), pr(gerek))
+            gerek = 5000 + 75 * sum(giris.isoformat() > s for s in (self.E if c == "E" else self.Kd)); kademe = (("2002-05-23", 50, 55), ("2005-05-23", 52, 56), ("2008-05-23", 54, 57), ("2011-05-23", 56, 58), ("2014-05-23", 58, 59), ("9999", 58, 60))
+            son = max(yil(bas, 15), yil(dogum, 55 if c == "E" else 50), pr(3600))     # 506 geçici 81/C; 3.600'ün dolduğu gün bilinmiyorsa en geç: bugün
+            yas = next((e if c == "E" else k) for s, k, e in kademe if son.isoformat() <= s)
+            return min(max(yil(bas, 25 if c == "E" else 20), pr(gerek)), max(son, yil(dogum, yas)))
         if giris <= dt.date(2008, 4, 30):
             yas = yil(dogum, 60 if c == "E" else 58); return min(max(yas, pr(7000)), max(yas, yil(bas, 25), pr(4500)))
         s = []
@@ -110,9 +113,6 @@ class AracMetni(T.Arac):
     def test_kredi_vade_ust_siniri(self):
         self.p.goto(T.ADRES + "kredi-hesaplama/?tutar=100000&vade=999999999&faiz=3"); self.assertEqual(self.js("() => sen[0].vade"), 360)
         self.p.fill("#sen0 .f:nth-of-type(4) input", "50000"); self.p.keyboard.press("Tab"); self.assertEqual(self.js("() => sen[0].vade"), 360); self.assertIn("TL", self.hero())
-    def test_3600_gun_notu(self):
-        self.p.goto(T.ADRES + "ne-zaman-emekli-olurum/"); m = lambda: self.js("() => document.getElementById('result').innerText")
-        self.gir(dogum="01.01.1968", giris="01.06.1995", prim="3800"); self.assertIn("3.600 günle yaştan emeklilik", m()); self.gir(prim="6000"); self.assertNotIn("3.600 günle", m()); self.gir(prim="2000"); self.assertNotIn("3.600 günle", m())
 
 class Baglantilar(T.Arac):
     slug = "maas-hesaplama"

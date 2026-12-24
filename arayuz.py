@@ -31,7 +31,7 @@ GRUPLAR = [
 ]
 
 KAYNAK = {
- "maas-hesaplama": "GİB, SGK", "ocak-2027-zam-hesaplama": "TÜİK, SGK, Hakem Kurulu", "ne-zaman-emekli-olurum": "5510 ve 7438 sayılı Kanunlar",
+ "maas-hesaplama": "GİB, SGK", "ocak-2027-zam-hesaplama": "TÜİK, SGK, Hakem Kurulu", "ne-zaman-emekli-olurum": "506, 5510 ve 7438 sayılı Kanunlar",
  "emekli-maasi-hesaplama": "SGK, 5510 sayılı Kanun", "kidem-tazminati-hesaplama": "İş Kanunu, Hazine ve Maliye Bakanlığı", "kredi-hesaplama": "KKDF ve BSMV mevzuatı",
  "mevduat-faizi-hesaplama": "GİB (stopaj)", "kira-artis-hesaplama": "TÜİK, Borçlar Kanunu 344", "yillik-izin-hesaplama": "4857 sayılı İş Kanunu",
  "fazla-mesai-hesaplama": "4857 sayılı İş Kanunu", "issizlik-maasi-hesaplama": "İŞKUR, 4447 sayılı Kanun", "enflasyon-hesaplama": "TÜİK",
@@ -39,6 +39,7 @@ KAYNAK = {
 GUNCEL = "14.12.2026"
 GUNCEL_OZEL = {s: "23.12.2026" for s in ("maas-hesaplama", "ocak-2027-zam-hesaplama", "issizlik-maasi-hesaplama", "emekli-maasi-hesaplama")}  # 2027 asgari ücret
 GUNCEL_OZEL["kredi-hesaplama"] = "24.12.2026"  # BDDK vade sınırı
+GUNCEL_OZEL["ne-zaman-emekli-olurum"] = "24.12.2026"  # 3.600 gün seçeneği
 
 def guven(slug):
     if slug not in KAYNAK: return ""

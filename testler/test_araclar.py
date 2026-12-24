@@ -180,6 +180,24 @@ class Emeklilik(Arac):
     def test_eyt_sartlari_dolmus(self): self.assertIn("Şartlarınız dolmuş", self.hesap("E", "01.01.1975", "01.06.1995", 6000))
     def test_eyt_18_yas_kurali(self):            # 16 yaşında giriş: 25 yıl 18 yaştan sayılır → 01.03.2028
         self.assertIn("01 Mart 2028", self.hesap("E", "01.03.1985", "01.06.1999", 7000).replace("1 Mart", "01 Mart").replace("001", "01"))
+    def test_3600_gun_genelge_ornekleri(self):   # 2002 SGK genelgesi örnekleri (burhaneray.com): kademe SON dolan şarta göre
+        for c, son, yas in [("K", "2005-06-15", 54), ("E", "2006-04-01", 57), ("E", "2002-11-23", 56)]:
+            with self.subTest(son_sart=son): self.assertEqual(self.js("([c, t]) => kismiYas(c, d(t))", [c, son]), yas)
+    def test_3600_gun_yas_tablosu(self):         # 506 geçici 81/C, sgk.gov.tr 4/a sayfası: kademe sınırlarının iki yanı
+        for t, k, e in [("2002-05-23", 50, 55), ("2002-05-24", 52, 56), ("2005-05-23", 52, 56), ("2005-05-24", 54, 57), ("2008-05-23", 54, 57),
+                        ("2008-05-24", 56, 58), ("2011-05-23", 56, 58), ("2011-05-24", 58, 59), ("2014-05-23", 58, 59), ("2014-05-24", 58, 60)]:
+            with self.subTest(tarih=t): self.assertEqual(self.js("t => [kismiYas('K', d(t)), kismiYas('E', d(t))]", t), [k, e])
+    def secenek(self): return self.js("() => document.querySelector('#result .hero .age').textContent")
+    def test_3600_gun_secenegi(self):
+        m = lambda: self.js("() => document.getElementById('result').innerText")
+        self.assertIn("2030", self.hesap("E", "01.03.1970", "01.06.1995", 3800, "0")); self.assertIn("60 yaşında", self.secenek())   # çalışmıyor: EYT günü dolmaz
+        self.assertIn("2028", self.hesap("K", "01.03.1970", "01.06.1995", 3800, "0")); self.assertIn("58 yaşında", self.secenek()); self.assertIn("3.600 gün", self.secenek())
+        self.assertIn("Şartlarınız dolmuş", self.hesap("E", "01.03.1966", "01.06.1995", 3700)); self.assertIn("Yaştan emeklilik", self.secenek())
+        self.assertIn("Şartlarınız dolmuş", self.hesap("K", "01.03.1955", "01.06.1985", 3700)); self.assertIn("52–58", m())      # 50 yaş 01.03.2005'te doldu
+        self.assertIn("Prim günü eksik", self.hesap("E", "01.03.1970", "01.06.1995", 3599, "0"))
+        self.hesap("E", "01.03.1960", "01.06.1995", 6000); self.assertIn("EYT emekliliği", self.secenek())                       # ikisi de dolmuşsa EYT
+        self.hesap("E", "01.03.1970", "08.09.1999", 3800); self.assertIn("Yaştan emeklilik (3.600", m())
+        self.hesap("E", "01.03.1970", "09.09.1999", 3800); self.assertNotIn("3.600", m())                                        # sonraki dönemde bu seçenek yok
     def test_1999_2008_yas(self):
         self.assertIn("2038", self.hesap("E", "15.06.1978", "10.01.2005", 7000)); self.assertIn("2036", self.hesap("K", "15.06.1978", "10.01.2005", 7000))
     def test_2008_sonrasi_kademe(self):          # 5510 m.28: 2035'e kadar 58/60, 2036-37'de 59/61 ... üst sınır 65
