@@ -235,6 +235,19 @@ class Metin(unittest.TestCase):
     def test_sayi_ekleri(self):
         for ad, m in self.metinler():
             with self.subTest(sayfa=ad): self.assertEqual(ek_yanlis(m), set())
+    def test_borclanma_oranlari(self):           # 5510 m.41, 7566 s.K.: doğum %32, askerlik ve diğerleri %45; günlük asgari ücretten
+        m = dict(self.metinler())["rehber/ne-zaman-emekli-olurum-eyt-sartlari"]
+        for t in ("352,32", "495,45", "458,30", "644,49"):
+            with self.subTest(tutar=t): self.assertIn(t, m)
+    def test_duzeltilen_yanlislar_geri_gelmesin(self):
+        yanlis = ["Deneme süresi, ücretsiz izin", "2024'ten itibaren SGDP", "SGK yazısıyla ayrılanlar ise ödenek alabilir", "askerlik, evlilik gibi hallerde hak doğabilir", "ayın ilk haftasında, Bağ-Kur", "%30 daha ucuz", "50–56"]
+        for ad, m in self.metinler():
+            with self.subTest(sayfa=ad): self.assertEqual([y for y in yanlis if y in m], [])
+    def test_guncelleme_tarihleri_tutarli(self):
+        for ad, m in self.metinler():
+            u, a = re.findall(r"Güncel oranlar: ([\d.]+\d)", m), re.findall(r"Son güncelleme: (\d\d\.\d\d\.\d{4})", m)
+            if u and a:
+                with self.subTest(sayfa=ad): self.assertEqual(set(u), set(a))
     def test_ondalik_nokta_yok(self):
         for ad, m in self.metinler():
             with self.subTest(sayfa=ad): self.assertEqual({x for x in re.findall(r"(?<![\w.,/:-])[01]\.\d{4}(?![\d.])", m)}, set())

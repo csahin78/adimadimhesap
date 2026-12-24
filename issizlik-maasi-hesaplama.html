@@ -78,7 +78,8 @@
       <option value="1">İşçi haklı nedenle ayrıldı</option>
       <option value="0">İstifa</option>
       <option value="0">Ahlak-iyi niyet nedeniyle çıkış</option>
-      <option value="1">Emeklilik için ayrılmadı, askerlik/evlilik dışı diğer</option></select></div>
+      <option value="0">Evlilik veya emeklilik için ayrıldı</option>
+      <option value="1">İşyeri kapandı / toplu çıkarma</option></select></div>
   </div></section>
   <section class="card" id="result"></section>
   <div class="ad">reklam alanı</div>
@@ -116,7 +117,7 @@ function calc(){
   const steps = []; let html = '';
   const sure = prim >= 1080 ? 300 : prim >= 900 ? 240 : prim >= 600 ? 180 : 0;
   if (!hak || !kesintisiz || !sure){
-    const neden = !hak ? 'İstifa veya işverenin haklı nedenle feshinde işsizlik ödeneği alınamaz.' : !kesintisiz ? 'Son 120 günde hizmet akdi kesintisiz olmalıdır (rapor ve ücretsiz izin gibi bazı süreler kesinti sayılmaz).' : `Son 3 yılda en az 600 gün prim gerekir; ${fmt0(prim)} gün yetersiz.`;
+    const neden = !hak ? 'İstifada, evlilik veya emeklilik için ayrılmada ve işverenin ahlak-iyi niyet nedeniyle feshinde işsizlik ödeneği alınamaz.' : !kesintisiz ? 'Son 120 günde hizmet akdi kesintisiz olmalıdır (rapor ve ücretsiz izin gibi bazı süreler kesinti sayılmaz).' : `Son 3 yılda en az 600 gün prim gerekir; ${fmt0(prim)} gün yetersiz.`;
     document.getElementById('result').innerHTML = `<div class="hero"><div class="k">Sonuç</div><div class="v">Bu şartlarla işsizlik ödeneği hakkı doğmuyor</div><div class="s">${neden}</div></div>` + waBtn();
     document.getElementById('steps').innerHTML = `<li>${neden}</li>`; return;
   }

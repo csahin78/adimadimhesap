@@ -1,5 +1,5 @@
 """Rehber yazıları: /rehber/<slug>/ ve /rehber/ ana sayfası. build.py çağırır."""
-import json, re, datetime
+import json, re, datetime, donem
 from sayfalar import fmt, fmt0, pct
 
 TARIH = "2026-12-14"
@@ -18,7 +18,7 @@ def faq_html(items):
     return '<section class="card"><h2>Sık sorulanlar</h2>' + "".join(f"<details><summary>{q}</summary><p>{a}</p></details>" for q, a in items) + "</section>" + f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>'
 
 def article_ld(SITE, slug, title, desc):
-    ld = {"@context": "https://schema.org", "@type": "Article", "headline": title, "description": desc, "datePublished": TARIH, "dateModified": TARIH, "inLanguage": "tr",
+    ld = {"@context": "https://schema.org", "@type": "Article", "headline": title, "description": desc, "datePublished": TARIH, "dateModified": "-".join(reversed(GUNCELLEME[slug].split("."))) if slug in GUNCELLEME else TARIH, "inLanguage": "tr",
           "author": {"@type": "Organization", "name": "Adım Adım Hesap", "url": SITE}, "publisher": {"@type": "Organization", "name": "Adım Adım Hesap", "logo": {"@type": "ImageObject", "url": SITE + "/logo-512.png"}},
           "mainEntityOfPage": f"{SITE}/rehber/{slug}/"}
     return f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>'
@@ -35,6 +35,13 @@ def net_maas_ocak(brut, asg=33030.0):
     gv_net = max(0, gv - gv_ist); d_net = max(0, damga - damga_ist)
     return dict(sgk=sgk, iss=iss, matrah=matrah, gv=gv, gv_ist=gv_ist, gv_net=gv_net, damga=damga, damga_ist=damga_ist, d_net=d_net, net=brut - sgk - iss - gv_net - d_net)
 
+def borclanma_satirlari():
+    """5510 m.41 (7566 s.K. ile): doğum %32, diğerleri %45; alt sınır günlük asgari ücret."""
+    g26 = donem.ASG_2026_BRUT / 30; g27 = donem.ASG_2027_BRUT / 30 if donem.ASG_2027_BRUT else None
+    return [[ad, f"%{o}", fmt(donem.k(g26 * o / 100)), fmt(donem.k(g27 * o / 100)) if g27 else "asgari ücretle belli olur"]
+            for ad, o in (("Doğum", 32), ("Askerlik, diğer", 45))]
+
+GUNCELLEME = {s: "24.12.2026" for s in ("kidem-tazminati-kimlere-verilir-nasil-hesaplanir", "ne-zaman-emekli-olurum-eyt-sartlari", "kredi-faizi-nasil-hesaplanir", "issizlik-maasi-sartlari-ne-kadar")}
 REHBERLER = []  # (slug, başlık, kısa açıklama, ikon)
 
 def rehber(slug, title, desc, ikon, h1, sub, govde, faq, ilgili):
@@ -44,7 +51,7 @@ def rehber(slug, title, desc, ikon, h1, sub, govde, faq, ilgili):
 {govde}
 {faq_html(faq)}
 <section class="card"><h2>İlgili araçlar</h2>{araclar(ilgili)}</section>
-<p class="small">Yayın: 14.12.2026 · Oranlar 2026 yılı için geçerlidir; yasal değişikliklerde güncellenir. Bilgilendirme amaçlıdır, hukuki veya mali danışmanlık yerine geçmez.</p>"""
+<p class="small">Yayın: 14.12.2026{" · Güncelleme: " + GUNCELLEME[slug] if slug in GUNCELLEME else ""} · Oranlar 2026 yılı için geçerlidir; yasal değişikliklerde güncellenir. Bilgilendirme amaçlıdır, hukuki veya mali danışmanlık yerine geçmez.</p>"""
 
 def yazilar():
     out = []
@@ -89,7 +96,7 @@ def yazilar():
         ["Belirli süreli sözleşmenin süresinin dolması", "Yok (Yargıtay: yenilenmeyen sözleşmelerde kural olarak yok)"],
         ["İstifa (haklı neden olmadan)", "Yok"],
         ["İşverenin ahlak ve iyi niyet kurallarına aykırılık nedeniyle haklı feshi (m.25/II)", "Yok"],
-    ]) + "<p>Deneme süresi, ücretsiz izin ve grev süreleri kıdeme sayılmaz; aynı işverenin farklı iş yerlerinde geçen süreler birleştirilir. Askerlik dönüşü aynı iş yerine girenlerde önceki süre de sayılır.</p>") + \
+    ]) + "<p>Deneme süresi kıdeme dahildir; ücretsiz izin ve grevde geçen süreler sayılmaz. Aynı işverenin farklı iş yerlerinde geçen süreler birleştirilir. Askerlik dönüşü aynı iş yerine girenlerde, tazminatı ödenmemiş önceki süre de sayılır.</p>") + \
     card("Nasıl hesaplanır?", "<p>Her tam yıl için <strong>30 günlük giydirilmiş brüt ücret</strong> ödenir; yıldan artan aylar ve günler oranlanır. Giydirilmiş ücret, son brüt ücrete düzenli olarak sağlanan yemek, yol, ikramiye, prim, yakacak gibi yan hakların aylık karşılığının eklenmesiyle bulunur.</p>" + steps([
         "Son aylık brüt ücreti bulun; düzenli yan hakları aylığa çevirip ekleyin (yıllık ikramiye ÷ 12, günlük yemek × çalışılan gün gibi).",
         f"Tutarı tavanla karşılaştırın: Temmuz–Aralık 2026 tavanı <strong>{fmt(TAVAN)} TL</strong>. Giydirilmiş ücret tavanı aşıyorsa tavan esas alınır.",
@@ -137,11 +144,11 @@ def yazilar():
         "Askerlik borçlanması (ör. 18 ay = 540 gün) hem prim gününü artırır hem de giriş tarihini geriye çekerek daha düşük bir basamağa taşıyabilir.",
     ])) + \
     card("2008 sonrası girişliler: yaş kademeli yükseliyor", "<p>1 Mayıs 2008 sonrası sigortalılarda 7.200 günü 2035 sonuna kadar dolduranlar kadın 58 / erkek 60 yaşında emekli olur. 7.200 gün daha geç dolarsa yaş, tamamlanma yılına göre ikişer yıllık dilimlerle artar ve 2048'den sonra kadın-erkek 65 olur. Yaştan emeklilikte (5.400 gün) yaş kadın 61 / erkek 63'ten başlar ve yine 65'e yükselir. Dolayısıyla genç çalışanlar için prim gününü erken tamamlamak, emeklilik yaşını doğrudan düşürür.</p>" + tbl(["7.200 günün tamamlandığı yıl", "Kadın", "Erkek"], [["2035 ve öncesi", "58", "60"], ["2036–2037", "59", "61"], ["2038–2039", "60", "62"], ["2040–2041", "61", "63"], ["2042–2043", "62", "64"], ["2044–2045", "63", "65"], ["2046–2047", "64", "65"], ["2048 ve sonrası", "65", "65"]])) + \
-    card("Prim gününü artırmanın yolları", "<p><strong>Askerlik borçlanması</strong> (erkek), <strong>doğum borçlanması</strong> (kadın, her çocuk için 2 yıl, en fazla 3 çocuk), yurt dışı borçlanması ve isteğe bağlı sigorta prim gününü artırır. Borçlanma bedeli, seçilen kazancın %32'sidir (2026'da asgari ücretten günlük yaklaşık 352 TL). İlk girişten önceki askerlik borçlanması giriş tarihini geri çeker; doğum borçlanması geri çekmez.</p>")
+    card("Prim gününü artırmanın yolları", "<p><strong>Askerlik borçlanması</strong> (erkek), <strong>doğum borçlanması</strong> (kadın, her çocuk için 2 yıl, en fazla 3 çocuk), yurt dışı borçlanması ve isteğe bağlı sigorta prim gününü artırır. Borçlanma bedeli, seçtiğiniz günlük kazancın doğumda <strong>%32</strong>'si, askerlik ve diğer borçlanmalarda <strong>%45</strong>'idir (7566 sayılı Kanun; askerlikte oran 2025 sonuna kadar %32 idi).</p>" + tbl(["En az TL/gün", "Oran", "2026", "2027"], borclanma_satirlari()) + "<p>Tutar başvuru tarihindeki asgari ücrete göre hesaplanır: 31 Aralık 2026'ya kadar başvuranlar 2026 tutarını öder. İlk girişten önceki askerlik borçlanması giriş tarihini geri çeker; doğum borçlanması geri çekmez.</p>")
     faq = [("Emeklilik için hem yaş hem gün hem süre gerekli mi?", "Döneme göre değişir: EYT'de yaş yok, süre ve gün var; 1999–2008 girişlilerde gün ve yaş (veya süre + 4.500 gün + yaş); 2008 sonrasında gün ve yaş var, süre şartı yok."),
            ("3.600 günle emekli olunur mu?", "8 Eylül 1999 öncesi girişliler için 15 yıl sigortalılık + 3.600 gün + yaş (kadın 50–58, erkek 55–60 kademeli) ile yaştan emeklilik vardır. Yaş, üç şarttan (15 yıl, 3.600 gün, kadın 50 / erkek 55 yaş) en son dolanın tarihine göre belirlenir; 23.05.1961'den sonra doğan kadınlarda 58, 23.05.1959'dan sonra doğan erkeklerde 60'tır."),
            ("Kısmi emeklilik nedir?", "Normal prim gününü dolduramayanlar için daha az günle (4.500 veya 5.400) ancak daha ileri yaşta emeklilik seçeneğidir; aylık daha düşük bağlanır."),
-           ("Emekli olduktan sonra çalışabilir miyim?", "Evet; SSK emeklisi sosyal güvenlik destek primi (SGDP) ile çalışabilir, aylığı kesilmez. Bağ-Kur emeklileri için de 2024'ten itibaren SGDP uygulaması kaldırılmıştır."),
+           ("Emekli olduktan sonra çalışabilir miyim?", "Evet; SSK emeklisi sosyal güvenlik destek primi (SGDP) ile çalışabilir, aylığı kesilmez. Emekli olup kendi işini kuranların (4/b) aylığından yapılan SGDP kesintisi 2016'da kaldırıldı."),
            ("Ne zaman emekli olacağımı kesin nasıl öğrenirim?", "e-Devlet'teki \"Ne Zaman Emekli Olurum\" hizmeti SGK kayıtlarıyla hesaplar; borçlanma planlıyorsanız SGK il müdürlüğünden yazılı bilgi alın.")]
     out.append(rehber("ne-zaman-emekli-olurum-eyt-sartlari", "Ne Zaman Emekli Olurum? EYT, 1999–2008 ve 2008 Sonrası Emeklilik Şartları", "SSK emeklilik şartları giriş tarihine göre: EYT prim günü basamakları (5.000–5.975), 7.000 gün ve 58/60 yaş, 2008 sonrası 7.200 gün ve kademeli yaş; borçlanma ve örnek hesap.", "⌛",
         "Ne zaman emekli olurum? Giriş tarihine göre emeklilik şartları", "EYT'den 2008 sonrası girişlilere kadar üç dönemin şartları, prim günü basamak tablosu, kademeli yaş ve borçlanma yolları.", govde, faq,
@@ -156,7 +163,7 @@ def yazilar():
     oran_rows = []
     for o in [0.029, 0.034, 0.039]:
         tt = taksit(P, o*1.30, 24); oran_rows.append([pct(o*100), pct(o*130), fmt(tt), fmt(tt*24 - P)])
-    govde = card("Bankanın ilan ettiği faiz, ödediğiniz faiz değildir", "<p>İhtiyaç ve taşıt kredilerinde her taksitin faiz kısmı üzerinden <strong>%15 KKDF</strong> (Kaynak Kullanımını Destekleme Fonu) ve <strong>%15 BSMV</strong> (Banka ve Sigorta Muameleleri Vergisi) alınır. Bu yüzden aylık %3,40 ilan edilen faiz, vergilerle %4,42'ye çıkar. Konut kredisi her iki vergiden de muaftır; bu, konut kredisinin aynı orana göre %30 daha ucuz olması demektir.</p>" + rule("Vergili aylık oran = ilan edilen aylık faiz × 1,30 (ihtiyaç, taşıt) · Konut kredisinde × 1,00")) + \
+    govde = card("Bankanın ilan ettiği faiz, ödediğiniz faiz değildir", "<p>İhtiyaç ve taşıt kredilerinde her taksitin faiz kısmı üzerinden <strong>%15 KKDF</strong> (Kaynak Kullanımını Destekleme Fonu) ve <strong>%15 BSMV</strong> (Banka ve Sigorta Muameleleri Vergisi) alınır. Bu yüzden aylık %3,40 ilan edilen faiz, vergilerle %4,42'ye çıkar. Konut kredisi her iki vergiden de muaftır; yani ilan edilen oran aynıysa ihtiyaç kredisinin faiz yükü konut kredisininkinden %30 fazladır.</p>" + rule("Vergili aylık oran = ilan edilen aylık faiz × 1,30 (ihtiyaç, taşıt) · Konut kredisinde × 1,00")) + \
     card("Taksit nasıl hesaplanır?", "<p>Eşit taksitli (anüite) kredide her ay aynı tutar ödenir; taksitin faiz kısmı kalan anapara üzerinden hesaplandığı için başta faiz payı yüksek, sonra anapara payı yüksektir.</p>" + rule("Taksit = Anapara × r × (1 + r)ⁿ ÷ ((1 + r)ⁿ − 1) &nbsp; r: vergili aylık oran, n: ay sayısı") + steps([
         f"400.000 TL ihtiyaç kredisi, aylık %3,40 faiz, 24 ay. Vergili oran: 3,40 × 1,30 = <strong>%4,42</strong> (r = 0,0442).",
         f"(1 + 0,0442)<sup>24</sup> = {kk}",
@@ -167,7 +174,7 @@ def yazilar():
     card("Vade uzayınca ne olur? (400.000 TL, aylık %3,40)", tbl(["Vade", "Taksit", "Toplam geri ödeme", "Faiz + vergi"], vade_rows) + "<p>Vade iki katına çıkınca taksit yarıya inmez; toplam maliyet ise neredeyse iki katına çıkar. Taksit gelirinize sığıyorsa en kısa vade her zaman en ucuzudur.</p>") + \
     card("Faiz oranındaki küçük fark ne kadar eder? (400.000 TL, 24 ay)", tbl(["İlan edilen faiz", "Vergili oran", "Taksit", "Faiz + vergi"], oran_rows) + "<p>Aylık yarım puanlık fark 24 ayda on binlerce lira yapar. Bankaları karşılaştırırken yalnızca faizi değil tahsis ücreti (yasal üst sınır kredinin binde 5'i), hayat sigortası ve varsa ekspertiz masrafını da toplayın; bankanın sözleşmede göstermek zorunda olduğu <strong>yıllık maliyet oranı</strong> bu toplamı yansıtır.</p>") + \
     card("Erken kapatma ve ara ödeme", "<p>Krediyi erken kapatırken kalan anapara, o güne kadar işlemiş faiz ve vergisi ödenir; henüz gelmemiş ayların faizi ödenmez. İhtiyaç ve taşıt kredisinde erken kapatma ücreti yoktur. Konut kredisinde kalan vade 36 ayı aşmıyorsa kapatılan anaparanın %1'i, aşıyorsa %2'si kadar erken ödeme ücreti alınabilir (6502 sayılı Kanun m.37). Ara ödeme yaptığınızda ödeme planı yeniden yapılır; taksiti sabit tutup vadeyi kısaltmak toplam maliyeti daha çok düşürür.</p>")
-    faq = [("Konut kredisinde neden vergi yok?", "KKDF ve BSMV'den muaf tutulması konut edinmeyi desteklemek için yapılmış yasal bir tercihtir. Aynı aylık oranla konut kredisi ihtiyaç kredisinden %30 daha ucuzdur."),
+    faq = [("Konut kredisinde neden vergi yok?", "KKDF ve BSMV'den muaf tutulması konut edinmeyi desteklemek için yapılmış yasal bir tercihtir. İlan edilen oran aynıysa ihtiyaç kredisinin aylık faiz yükü vergiler yüzünden %30 fazladır."),
            ("Yıllık faiz aylık faizin 12 katı mı?", "Basit çarpımla 12 katıdır ama bileşik etkiyle gerçek yıllık maliyet daha yüksektir: aylık %3,40 vergili %4,42 → yıllık bileşik yaklaşık %68. Bankaların gösterdiği yıllık maliyet oranı masrafları da içerir."),
            ("Kredi notu taksiti etkiler mi?", "Faiz oranını etkiler; bankalar düşük riskli müşteriye daha düşük oran verir. Aynı tutar ve vadede birkaç bankadan teklif almak en etkili yoldur."),
            ("Hesapladığım taksit bankanınkinden neden birkaç lira farklı?", "Bankalar ilk taksit tarihini, ay uzunluklarını ve kuruş yuvarlamasını farklı uygular. Fark birkaç lirayı geçiyorsa sigorta veya masraf plana eklenmiştir."),
@@ -217,11 +224,11 @@ def yazilar():
         "Son üç yılda 950 gün primi var → 240 gün (8 ay) ödenek; toplam yaklaşık 158.786 TL.",
     ])) + \
     card("Ödeme ve diğer haklar", "<p>Ödenek her ayın 5'inde, bildirilen banka hesabına veya PTT'ye yatırılır; ilk ödeme başvuruyu izleyen ayın sonunu bulabilir. Ödenek süresince genel sağlık sigortası primleri İŞKUR tarafından ödenir, aile bireyleri de sağlık hizmetinden yararlanır. Yeni işe girince ödenek kesilir; ödenek bitmeden işe girip tekrar işsiz kalanlar kalan süreyi sonradan alabilir. İŞKUR'un çağırdığı işi veya kursu haklı neden olmadan reddetmek ödeneği kestirir. Kıdem tazminatı ve işsizlik ödeneği birbirini engellemez.</p>")
-    faq = [("İstifa edersem işsizlik maaşı alabilir miyim?", "Kural olarak hayır. Ancak ücretin ödenmemesi, mobbing gibi haklı nedenle fesih (SGK çıkış kodu buna uygun olmalı) ve askerlik, evlilik gibi hallerde hak doğabilir; kod yanlış girildiyse düzeltilmesini isteyin."),
+    faq = [("İstifa edersem işsizlik maaşı alabilir miyim?", "Kural olarak hayır. Ancak ücretin ödenmemesi, mobbing gibi haklı bir nedenle feshederseniz (SGK çıkış kodu buna uygun olmalı) hak doğar; kod yanlış girildiyse düzeltilmesini isteyin. Evlilik nedeniyle ayrılmak (kod 13) kıdem tazminatı hakkı verir ama işsizlik maaşı hakkı vermez. Askerlik için ayrılanlar, terhisten sonraki 30 gün içinde durumlarını İŞKUR'a sormalıdır."),
            ("Fesih kodu ne demek?", "İşverenin SGK işten ayrılış bildirgesine yazdığı iki haneli neden kodudur. 04, 05, 15, 17 gibi kodlar ödenek hakkı verir; 03 (istifa) ve 42–50 (işçinin kusuru) vermez. Kodunuzu e-Devlet'ten görebilirsiniz."),
            ("Son 120 günde rapor veya ücretsiz izin varsa?", "2019'dan beri son 120 günün \"kesintisiz\" olması aranmıyor; hizmet akdinin devam etmesi yeterlidir."),
            ("Ödenek alırken part-time çalışabilir miyim?", "Sigortalı çalışma başlarsa ödenek kesilir. Çalışma bitince kalan günler için yeniden başvurulabilir."),
-           ("Emekli olup işten ayrılan işsizlik maaşı alır mı?", "Hayır; yaşlılık aylığı alanlar ödenek kapsamı dışındadır. Yaş dışındaki şartları tamamlayıp SGK yazısıyla ayrılanlar ise ödenek alabilir.")]
+           ("Emekli olup işten ayrılan işsizlik maaşı alır mı?", "Hayır; yaşlılık aylığı alanlar ödenek kapsamı dışındadır. Yaş dışındaki şartları tamamlayıp SGK yazısıyla ayrılanlar (kod 14) da kıdem tazminatı alır ama işsizlik maaşı alamaz; çünkü bu ayrılış kendi isteğiyle sayılır.")]
     out.append(rehber("issizlik-maasi-sartlari-ne-kadar", "İşsizlik Maaşı Şartları, Süresi ve Tutarı (2026)", "İşsizlik ödeneği kimlere verilir: fesih kodları, son 120 gün ve 600 gün şartı, 180/240/300 gün süreler, %40 hesabı ve 26.424 TL tavan; 50.000 TL için adım adım örnek.", "🧾",
         "İşsizlik maaşı şartları, süresi ve tutarı", "Hangi fesihlerde hak doğar, kaç ay ve ne kadar ödenir, başvuru süresi ve örnek hesap.", govde, faq,
         [("/issizlik-maasi-hesaplama/", "İşsizlik maaşı hesaplama"), ("/kidem-tazminati-hesaplama/", "Kıdem tazminatı"), ("/yillik-izin-hesaplama/", "Yıllık izin")]))

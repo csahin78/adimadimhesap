@@ -111,6 +111,7 @@ def build_tool(src, slug):
     if ek: s = s.replace("</main>", ek + "\n</main>", 1)
     s = re.sub(r"\n  footer\{[^\n]*\}", "", s)  # eski footer stili
     s = s.replace("</style>", NAV_CSS + "</style>", 1)
+    s = re.sub(r"Son güncelleme: \d\d\.\d\d\.\d{4}", "Son güncelleme: " + arayuz.GUNCEL_OZEL.get(slug, arayuz.GUNCEL), s)  # üstteki tarihle aynı
     s = s.replace("</body>", "<script>" + pathlib.Path("gorsel.js").read_text(encoding="utf-8") + "</script>\n<script>" + pathlib.Path("zincir.js").read_text(encoding="utf-8") + "</script>\n<script>" + pathlib.Path("arayuz.js").read_text(encoding="utf-8") + "</script>\n</body>", 1)
     d = OUT / slug; d.mkdir(parents=True, exist_ok=True)
     (d / "index.html").write_text(s, encoding="utf-8")

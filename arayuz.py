@@ -39,6 +39,7 @@ KAYNAK = {
 GUNCEL = "14.12.2026"
 GUNCEL_OZEL = {s: "23.12.2026" for s in ("maas-hesaplama", "ocak-2027-zam-hesaplama", "issizlik-maasi-hesaplama", "emekli-maasi-hesaplama")}  # 2027 asgari ücret
 GUNCEL_OZEL["kredi-hesaplama"] = "24.12.2026"  # BDDK vade sınırı
+GUNCEL_OZEL["issizlik-maasi-hesaplama"] = "24.12.2026"  # ayrılış nedenleri
 GUNCEL_OZEL["ne-zaman-emekli-olurum"] = "24.12.2026"  # 3.600 gün seçeneği
 
 def guven(slug):

@@ -85,6 +85,7 @@ def asgari_aciklandi(a, slug):
 <p><a {BTN} href="/ocak-2027-zam-hesaplama/?grup=asgari">Zam aracında aç</a></p></section>
 <section class="card"><h2>2027 asgari ücretin işverene maliyeti (TL)</h2>
 {tbl(["Kalem", "İmalat (5 puan indirim)", "Diğer sektörler (2 puan indirim)", "İndirimsiz"], isveren)}
+<p>İmalat sektöründeki 5 puanlık indirim 31 Aralık 2027'ye kadar uzatıldı (12145 sayılı Cumhurbaşkanı Kararı, Resmî Gazete 24.12.2026).</p>
 <p>İşverene verilen aylık asgari ücret desteği {fmt0(D26)} TL'den <strong>{fmt0(D27)} TL</strong>'ye çıktı. Destek koşulları sağlayan işyerlerine ve çalışılan gün sayısına göre verilir; son satır tam ay çalışan ve destekten yararlanan bir işçi içindir.</p></section>
 <section class="card"><h2>Net asgari ücret adım adım</h2><ol class="steps">
 <li>Brüt ücretten %14 SGK işçi payı düşülür: {fmt(b)} × 0,14 = {fmt(a['sgk'])} TL.</li>
@@ -190,7 +191,7 @@ def yilbasi_sayfalari(page, SITE):
  ("Memur zammı ne zaman kesinleşir, maaşa ne zaman yansır?", "TÜİK Aralık enflasyonunu 4 Ocak 2027'de açıklar; zam oranı o gün kesinleşir. Memur maaşları 15 Ocak'ta zamlı ödenir; emekli aylıkları ayın ilk haftasından itibaren."),
  ("Enflasyon farkı neden %5'in üstüne değil %7'nin üstüne hesaplanıyor?", "Fark, geçmiş dönemin enflasyonunu o dönem için verilmiş zamla karşılaştırır. Temmuz–Aralık 2026 için verilen zam %7'ydi; Ocak 2027'deki %5 ise gelecek dönemin zammıdır ve farkın üzerine eklenir."),
  ("Memur emeklisi de aynı zammı alır mı?", "Evet; memur emeklileri çalışan memurla aynı oranda (toplu sözleşme + enflasyon farkı) artış alır. SSK ve Bağ-Kur emeklileri ise yalnızca 6 aylık enflasyon oranında zam alır."),
- ("Refah payı olacak mı?", "Toplu sözleşmede yok; hükümet isterse ek artış yapabilir. Geçmişte Ocak 2024'te ek artış verilmişti; 2027 için açıklanmış bir karar yok."),
+ ("Refah payı olacak mı?", "Toplu sözleşmede yok; hükümet isterse ek artış yapabilir. Geçmişte Ocak 2023'te ek artış verilmişti; 2027 için açıklanmış bir karar yok."),
  ("En düşük memur maaşı ne olacak?", "En düşük memur maaşı da aynı oranda artar; kesin tutar katsayılar açıklanınca belli olur."),
 ])}
 {gundem(slug)}"""
@@ -219,7 +220,7 @@ def yilbasi_sayfalari(page, SITE):
 <li>Zamlı aylık = mevcut aylık × (1 + zam). 30.000 TL için 30.000 × {f'{1+e15:.4f}'.replace('.', ',')} = <strong>{fmt(30000*(1+e15))} TL</strong>.</li>
 <li>Bayram ikramiyesi ve ek ödeme (%4) ayrıca hesaplanır; ek ödeme zamlı aylık üzerinden verilir.</li></ol></section>
 {faq([
- ("Emekli zammı ne zaman belli olur, ne zaman ödenir?", "4 Ocak 2027'de Aralık TÜFE ile kesinleşir. SSK emeklilerine Ocak ayı ödemeleri tahsis numarasına göre ayın ilk haftasında, Bağ-Kur emeklilerine 25–28 Ocak'ta zamlı yapılır."),
+ ("Emekli zammı ne zaman belli olur, ne zaman ödenir?", "4 Ocak 2027'de Aralık TÜFE ile kesinleşir. Zamlı aylıklar tahsis numarasının son rakamına göre SSK emeklilerine 17–26 Ocak'ta, Bağ-Kur emeklilerine 25–28 Ocak'ta yatar."),
  ("Refah payı veya seyyanen zam olacak mı?", "Yasal zam yalnızca enflasyon kadardır; refah payı ayrı bir yasal düzenleme gerektirir. Basına yansıyan taslaklarda herkese eşit bir taban tutar artı prim günü ve yaşa göre kademeli ek ödeme (60-30-10 formülü) ile en düşük aylığın 29 bin TL civarına çıkarılması tartışılıyor; kesinleşmiş bir karar yok. En düşük aylığı ve diğer emeklilere ek artışı içerdiği bildirilen kanun teklifi 23 Aralık'ta milletvekillerinin imzasına açıldı; tutar ve oranlar teklif Meclis Başkanlığına sunulunca belli olacak. Bu sayfa karar açıklanınca güncellenir."),
  ("En düşük emekli aylığı 2027'de artacak mı?", "23.552 TL taban tutar kanunla belirlenir ve genellikle Ocak'ta Meclis'te güncellenir. Yeni tutarı belirleyecek teklif imza aşamasında, rakam henüz açıklanmadı; enflasyon zammı kök aylığa uygulanır, tabana otomatik yansımaz."),
  ("Memur emeklisinin zammı neden farklı?", "Memur emeklisi toplu sözleşme zammı (%5) + enflasyon farkı alır; SSK/Bağ-Kur emeklisi doğrudan 6 aylık enflasyonu alır. Enflasyon yüksek olduğunda SSK zammı daha yüksek çıkar."),
