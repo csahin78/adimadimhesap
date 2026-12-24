@@ -150,7 +150,7 @@ def emeklilik_sayfalari(page, SITE):
 # ---------------- Kira: ay bazlı sayfalar ----------------
 # [yenileme ayı, slug, TÜFE 12 ay ort., yıllık TÜFE, Yİ-ÜFE 12 ay ort., veri ayı]
 KIRA = [
- ("Ocak 2027","ocak-2027",None,None,None,"Aralık 2026 (5 Ocak 2027'de açıklanacak)"),
+ ("Ocak 2027","ocak-2027",None,None,None,"Aralık 2026 (4 Ocak 2027'de açıklanacak)"),
  ("Aralık 2026","aralik-2026",31.13,30.08,27.89,"Kasım 2026"),("Kasım 2026","kasim-2026",31.23,29.77,27.83,"Ekim 2026"),
  ("Ekim 2026","ekim-2026",31.49,29.73,27.81,"Eylül 2026"),("Eylül 2026","eylul-2026",31.79,31.51,27.76,"Ağustos 2026"),
  ("Ağustos 2026","agustos-2026",31.90,31.75,27.54,"Temmuz 2026"),("Temmuz 2026","temmuz-2026",32.03,32.11,27.26,"Haziran 2026"),
@@ -169,10 +169,10 @@ def kira_sayfalari(page, SITE):
         if t12 is None:
             body = f"""<h1>{ay} kira artış oranı ne kadar?</h1>
 <p class="sub">{ay}'de yenilenecek sözleşmelerin yasal artış tavanı, TÜİK'in <strong>{veri}</strong> verisindeki TÜFE 12 aylık ortalamasıdır. Henüz açıklanmadı.</p>
-<section class="card"><h2>Ne bekleniyor?</h2><p>Son açıklanan oran Aralık 2026 yenilemeleri için {pct(31.13)}. Aralık ayı enflasyonu Kasım'daki gibi %1–2 aralığında gelirse 12 aylık ortalama %30,5–31 bandına inecek; kesin oran 5 Ocak 2027'de belli olur ve bu sayfa o gün güncellenir.</p>
+<section class="card"><h2>Ne bekleniyor?</h2><p>Son açıklanan oran Aralık 2026 yenilemeleri için {pct(31.13)}. Aralık ayı enflasyonu %0,8–2 aralığında gelirse 12 aylık ortalama %30,5–31 bandına inecek; kesin oran 4 Ocak 2027'de belli olur ve bu sayfa o gün güncellenir.</p>
 <div class="scroll"><table><thead><tr><th>Mevcut kira</th><th class=n>%30,5 olursa</th><th class=n>%31 olursa</th><th class=n>%31,13 (Aralık oranı)</th></tr></thead><tbody>{''.join(f"<tr><td>{fmt0(k)} TL</td><td class=n>{fmt(k*1.305)}</td><td class=n>{fmt(k*1.31)}</td><td class=n>{fmt(k*1.3113)}</td></tr>" for k in kiralar)}</tbody></table></div>
 <p><a style="display:inline-block;margin-top:6px;border:1px solid var(--accent);border-radius:999px;padding:8px 14px;color:var(--accent);text-decoration:none" href="/kira-artis-hesaplama/">Kira artış hesaplama aracı</a></p></section>"""
-            desc = f"{ay} kira artış oranı 5 Ocak 2027'de açıklanacak; beklenen bant ve kira tutarına göre tahmini yeni kira tablosu."
+            desc = f"{ay} kira artış oranı 4 Ocak 2027'de açıklanacak; beklenen bant ve kira tutarına göre tahmini yeni kira tablosu."
         else:
             ort = round((t12 + u12) / 2, 2)
             body = f"""<h1>{ay} kira artış oranı: {pct(t12)}</h1>

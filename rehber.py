@@ -150,7 +150,7 @@ def yazilar():
     P, oran, n = 400000, 0.034, 24
     r = oran * 1.30; t = taksit(P, r, n); kk = f"{(1+r)**n:.4f}".replace('.', ',')
     vade_rows = []
-    for nn in [12, 24, 36]:
+    for nn in [12, 18, 24]:
         tt = taksit(P, r, nn); vade_rows.append([f"{nn} ay", fmt(tt), fmt(tt*nn), fmt(tt*nn - P)])
     oran_rows = []
     for o in [0.029, 0.034, 0.039]:
@@ -177,7 +177,7 @@ def yazilar():
 
     # ===== 5) Kira =====
     govde = card("Yasal tavan: TÜFE on iki aylık ortalaması", "<p>Türk Borçlar Kanunu m.344'e göre konut ve çatılı iş yeri kiralarında yenileme dönemindeki artış, bir önceki kira yılında TÜİK'in açıkladığı <strong>tüketici fiyat endeksindeki on iki aylık ortalamalara göre değişim oranını</strong> geçemez. Sözleşmede daha düşük bir oran yazıyorsa o uygulanır; daha yüksek bir oran yazıyorsa tavanı aşan kısım geçersizdir. Sözleşmede hiç artış maddesi yoksa ev sahibi yine tavanı aşmamak üzere artış isteyebilir; anlaşmazlıkta hâkim belirler.</p>" + rule("Yeni kira = Eski kira × (1 + TÜFE 12 aylık ortalama değişim) · daha düşük sözleşme oranı varsa o")) + \
-    card("Hangi ayın oranı kullanılır?", "<p>Yenileme ayından <strong>bir önceki ayın</strong> TÜİK bülteninde yer alan \"on iki aylık ortalamalara göre değişim\" oranı kullanılır. Örneğin 1 Aralık 2026'da yenilenen sözleşmede 3 Aralık'ta açıklanan Kasım 2026 bülteni esastır: <strong>%31,13</strong>. Ocak 2027 yenilemeleri için Aralık verisi 5 Ocak 2027'de açıklanacaktır.</p>" + steps([
+    card("Hangi ayın oranı kullanılır?", "<p>Yenileme ayından <strong>bir önceki ayın</strong> TÜİK bülteninde yer alan \"on iki aylık ortalamalara göre değişim\" oranı kullanılır. Örneğin 1 Aralık 2026'da yenilenen sözleşmede 3 Aralık'ta açıklanan Kasım 2026 bülteni esastır: <strong>%31,13</strong>. Ocak 2027 yenilemeleri için Aralık verisi 4 Ocak 2027'de açıklanacaktır.</p>" + steps([
         "Sözleşmenin başlangıç ayını bulun; yenileme her yıl aynı ayda olur.",
         "Yenileme ayından önceki ayın TÜİK TÜFE bülteninde \"on iki aylık ortalamalara göre\" satırına bakın (yıllık enflasyon satırı değil).",
         "Sözleşmedeki oranla karşılaştırın; düşük olanı uygulayın.",

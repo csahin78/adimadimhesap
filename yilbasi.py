@@ -5,9 +5,9 @@ import donem
 
 # --- parametreler (son güncelleme 14.12.2026) ---
 ASG_BRUT, ASG_NET = 33030.0, 28075.50
-DURUM_TARIH = "23 Aralık 2026"   # asgari ücret tutarı donem.py içinde
+DURUM_TARIH = "24 Aralık 2026"   # asgari ücret tutarı donem.py içinde
 TUFE = [("Temmuz", 1.78), ("Ağustos", 1.84), ("Eylül", 1.84), ("Ekim", 2.58), ("Kasım", 1.11)]
-ARALIK = None              # 5 Ocak 2027'de yaz
+ARALIK = None              # 4 Ocak 2027'de yaz
 MEMUR_ONCEKI, MEMUR_OCAK = 0.07, 0.05
 KIDEM_TAVAN = 73729.87
 EN_DUSUK_EMEKLI = 23552.0
@@ -40,10 +40,10 @@ def gundem(aktif):
     e5 = bes_aylik(); _, m5 = memur(e5)
     a = donem.asg27()
     L = [("2027-asgari-ucret", "2027 asgari ücret", f"Açıklandı: net {fmt(a['net'])} TL" if a else "Komisyon toplanıyor; karar Aralık sonunda"),
-         ("ocak-2027-memur-zammi", "Ocak 2027 memur zammı", f"Şimdilik {pct(m5*100)}; 5 Ocak'ta kesinleşir"),
+         ("ocak-2027-memur-zammi", "Ocak 2027 memur zammı", f"Şimdilik {pct(m5*100)}; 4 Ocak'ta kesinleşir"),
          ("ocak-2027-emekli-zammi", "Ocak 2027 emekli zammı", f"SSK-Bağ-Kur şimdilik {pct(e5*100)}"),
          ("2027-kidem-tazminati-tavani", "2027 kıdem tavanı", f"En az {fmt0(KIDEM_TAVAN*(1+m5))} TL"),
-         ("kira-artis-hesaplama/ocak-2027-kira-artis-orani", "Ocak 2027 kira artışı", "Oran 5 Ocak'ta açıklanır")]
+         ("kira-artis-hesaplama/ocak-2027-kira-artis-orani", "Ocak 2027 kira artışı", "Oran 4 Ocak'ta açıklanır")]
     kutu = "".join((f'<div class="g-kutu on"><strong>{a}</strong><span>{n}</span></div>' if s == aktif else
                     f'<a class="g-kutu" href="/{s}/"><strong>{a}</strong><span>{n}</span></a>') for s, a, n in L)
     return f'<section class="gundem"><div class="gundem-bas"><span class="rozet">Gündem</span><h2>Yılbaşı gündemi</h2></div><div class="gundem-grid">{kutu}</div></section>'
@@ -172,11 +172,11 @@ def yilbasi_sayfalari(page, SITE):
     mrows = [[f"{fmt0(x)} TL", fmt(x*(1+m5)), fmt(x*(1+m15)), fmt(x*(1+m25))] for x in maaslar]
     aylist = ", ".join(f"{a} %{o:.2f}".replace(".", ",") for a, o in TUFE)
     body = f"""<h1>Ocak 2027 memur zammı ne kadar olacak?</h1>
-<p class="sub">Memur ve memur emeklileri Ocak 2027'de <strong>%5 toplu sözleşme zammı + enflasyon farkı</strong> alacak. Beş aylık veriyle zam şimdilik <strong>{pct(m5*100)}</strong>; kesin oran Aralık enflasyonuyla 5 Ocak 2027'de belli olacak ve bu sayfa o gün güncellenecek.</p>
+<p class="sub">Memur ve memur emeklileri Ocak 2027'de <strong>%5 toplu sözleşme zammı + enflasyon farkı</strong> alacak. Beş aylık veriyle zam şimdilik <strong>{pct(m5*100)}</strong>; kesin oran Aralık enflasyonuyla 4 Ocak 2027'de belli olacak ve bu sayfa o gün güncellenecek.</p>
 {durum(f"Temmuz–Kasım 2026 TÜFE birikimli {pct(e5*100)} ({aylist}). Enflasyon farkı {pct(f5*100)}, toplam zam {pct(m5*100)} olarak kesinleşti; Aralık verisi bunun üzerine eklenecek.")}
 <section class="card"><h2>Aralık enflasyonuna göre senaryolar</h2>
 {tbl(["Aralık TÜFE", "6 aylık enflasyon", "Enflasyon farkı", "Toplam zam", "60.000 TL maaş"], sen)}
-<p class="small">Ekonomistlerin Aralık beklentisi %1–2 aralığında. Hükümetin ek "refah payı" vermesi halinde oran bunun üzerine çıkar.</p>
+<p class="small">Merkez Bankası Aralık anketinde aylık enflasyon beklentisi %0,79. Hükümetin ek "refah payı" vermesi halinde oran bunun üzerine çıkar.</p>
 <p><a {BTN} href="/ocak-2027-zam-hesaplama/?grup=memur">Kendi maaşımla hesapla</a></p></section>
 <section class="card"><h2>Maaşa göre zamlı tutar</h2>
 {tbl(["Mevcut maaş / aylık", f"Kesinleşen ({pct(m5*100)})", f"Aralık %1,5 ise ({pct(m15*100)})", f"Aralık %2,5 ise ({pct(m25*100)})"], mrows)}</section>
@@ -187,7 +187,7 @@ def yilbasi_sayfalari(page, SITE):
 <li>Aralık TÜFE açıklanınca 6 aylık enflasyon ve fark yeniden hesaplanır; örneğin Aralık %1,5 gelirse toplam zam {pct(m15*100)} olur.</li></ol>
 <div class="rule"><strong>Enflasyon farkı = (1 + 6 aylık TÜFE) ÷ 1,07 − 1 &nbsp;·&nbsp; Toplam zam = (1 + fark) × 1,05 − 1</strong></div></section>
 {faq([
- ("Memur zammı ne zaman kesinleşir, maaşa ne zaman yansır?", "TÜİK Aralık enflasyonunu 5 Ocak 2027'de açıklar; zam oranı o gün kesinleşir. Memur maaşları 15 Ocak'ta zamlı ödenir; emekli aylıkları ayın ilk haftasından itibaren."),
+ ("Memur zammı ne zaman kesinleşir, maaşa ne zaman yansır?", "TÜİK Aralık enflasyonunu 4 Ocak 2027'de açıklar; zam oranı o gün kesinleşir. Memur maaşları 15 Ocak'ta zamlı ödenir; emekli aylıkları ayın ilk haftasından itibaren."),
  ("Enflasyon farkı neden %5'in üstüne değil %7'nin üstüne hesaplanıyor?", "Fark, geçmiş dönemin enflasyonunu o dönem için verilmiş zamla karşılaştırır. Temmuz–Aralık 2026 için verilen zam %7'ydi; Ocak 2027'deki %5 ise gelecek dönemin zammıdır ve farkın üzerine eklenir."),
  ("Memur emeklisi de aynı zammı alır mı?", "Evet; memur emeklileri çalışan memurla aynı oranda (toplu sözleşme + enflasyon farkı) artış alır. SSK ve Bağ-Kur emeklileri ise yalnızca 6 aylık enflasyon oranında zam alır."),
  ("Refah payı olacak mı?", "Toplu sözleşmede yok; hükümet isterse ek artış yapabilir. Geçmişte Ocak 2024'te ek artış verilmişti; 2027 için açıklanmış bir karar yok."),
@@ -205,7 +205,7 @@ def yilbasi_sayfalari(page, SITE):
     e15, e25 = alti_aylik(1.5), alti_aylik(2.5)
     erows = [[f"{fmt0(x)} TL" + (" (taban)" if x == 23552 else ""), fmt(x*(1+e5)), fmt(x*(1+e15)), fmt(x*(1+e25))] for x in ayl]
     body = f"""<h1>Ocak 2027 emekli zammı ne kadar olacak?</h1>
-<p class="sub">SSK (4/a) ve Bağ-Kur (4/b) emeklilerinin Ocak zammı, Temmuz–Aralık 2026 altı aylık TÜFE'ye eşittir. Beş aylık veriyle zam şimdilik <strong>{pct(e5*100)}</strong>; Aralık enflasyonu 5 Ocak 2027'de açıklanınca kesinleşecek ve bu sayfa güncellenecek.</p>
+<p class="sub">SSK (4/a) ve Bağ-Kur (4/b) emeklilerinin Ocak zammı, Temmuz–Aralık 2026 altı aylık TÜFE'ye eşittir. Beş aylık veriyle zam şimdilik <strong>{pct(e5*100)}</strong>; Aralık enflasyonu 4 Ocak 2027'de açıklanınca kesinleşecek ve bu sayfa güncellenecek.</p>
 {durum(f"Temmuz %1,78, Ağustos %1,84, Eylül %1,84, Ekim %2,58, Kasım %1,11 → birikimli {pct(e5*100)}. Aralık %1 gelirse zam {pct(alti_aylik(1)*100)}, %2 gelirse {pct(alti_aylik(2)*100)}. Memur emeklisinin hesabı farklıdır: <a href='/ocak-2027-memur-zammi/'>Ocak 2027 memur zammı</a>.")}
 <section class="card"><h2>Aralık enflasyonuna göre senaryolar</h2>
 {tbl(["Aralık TÜFE", "Zam oranı (6 aylık TÜFE)", "30.000 TL aylık", "En düşük aylık (23.552)"], sen)}
@@ -219,15 +219,15 @@ def yilbasi_sayfalari(page, SITE):
 <li>Zamlı aylık = mevcut aylık × (1 + zam). 30.000 TL için 30.000 × {1+e15:.4f} = <strong>{fmt(30000*(1+e15))} TL</strong>.</li>
 <li>Bayram ikramiyesi ve ek ödeme (%4) ayrıca hesaplanır; ek ödeme zamlı aylık üzerinden verilir.</li></ol></section>
 {faq([
- ("Emekli zammı ne zaman belli olur, ne zaman ödenir?", "5 Ocak 2027'de Aralık TÜFE ile kesinleşir. SSK emeklilerine Ocak ayı ödemeleri tahsis numarasına göre ayın ilk haftasında, Bağ-Kur emeklilerine 25–28 Ocak'ta zamlı yapılır."),
- ("Refah payı veya seyyanen zam olacak mı?", "Yasal zam yalnızca enflasyon kadardır; refah payı ayrı bir yasal düzenleme gerektirir. Basına yansıyan taslaklarda herkese eşit bir taban tutar artı prim günü ve yaşa göre kademeli ek ödeme (60-30-10 formülü) ile en düşük aylığın 29 bin TL civarına çıkarılması tartışılıyor; kesinleşmiş bir karar yok, düzenlemenin Ocak'ın ilk haftasında Meclis'e sunulması bekleniyor. Bu sayfa karar açıklanınca güncellenir."),
- ("En düşük emekli aylığı 2027'de artacak mı?", "23.552 TL taban tutar kanunla belirlenir ve genellikle Ocak'ta Meclis'te güncellenir. Henüz teklif yok; enflasyon zammı kök aylığa uygulanır, tabana otomatik yansımaz."),
+ ("Emekli zammı ne zaman belli olur, ne zaman ödenir?", "4 Ocak 2027'de Aralık TÜFE ile kesinleşir. SSK emeklilerine Ocak ayı ödemeleri tahsis numarasına göre ayın ilk haftasında, Bağ-Kur emeklilerine 25–28 Ocak'ta zamlı yapılır."),
+ ("Refah payı veya seyyanen zam olacak mı?", "Yasal zam yalnızca enflasyon kadardır; refah payı ayrı bir yasal düzenleme gerektirir. Basına yansıyan taslaklarda herkese eşit bir taban tutar artı prim günü ve yaşa göre kademeli ek ödeme (60-30-10 formülü) ile en düşük aylığın 29 bin TL civarına çıkarılması tartışılıyor; kesinleşmiş bir karar yok. En düşük aylığı ve diğer emeklilere ek artışı içerdiği bildirilen kanun teklifi 23 Aralık'ta milletvekillerinin imzasına açıldı; tutar ve oranlar teklif Meclis Başkanlığına sunulunca belli olacak. Bu sayfa karar açıklanınca güncellenir."),
+ ("En düşük emekli aylığı 2027'de artacak mı?", "23.552 TL taban tutar kanunla belirlenir ve genellikle Ocak'ta Meclis'te güncellenir. Yeni tutarı belirleyecek teklif imza aşamasında, rakam henüz açıklanmadı; enflasyon zammı kök aylığa uygulanır, tabana otomatik yansımaz."),
  ("Memur emeklisinin zammı neden farklı?", "Memur emeklisi toplu sözleşme zammı (%5) + enflasyon farkı alır; SSK/Bağ-Kur emeklisi doğrudan 6 aylık enflasyonu alır. Enflasyon yüksek olduğunda SSK zammı daha yüksek çıkar."),
  ("Temmuz 2027 zammı ne olacak?", "Ocak–Haziran 2027 altı aylık TÜFE kadar; ilk veri Ocak enflasyonuyla 3 Şubat 2027'de gelir."),
 ])}
 {gundem(slug)}"""
     page(slug, f"Ocak 2027 Emekli Zammı Ne Kadar? SSK ve Bağ-Kur İçin Kesinleşen {pct(e5*100)}",
-         f"Ocak 2027 SSK ve Bağ-Kur emekli zammı 5 aylık veriyle {pct(e5*100)}; Aralık TÜFE senaryoları, aylığa göre zamlı tutar tablosu ve en düşük emekli aylığı. 5 Ocak'ta güncellenir.", body, "ocak-2027-zam-hesaplama")
+         f"Ocak 2027 SSK ve Bağ-Kur emekli zammı 5 aylık veriyle {pct(e5*100)}; Aralık TÜFE senaryoları, aylığa göre zamlı tutar tablosu ve en düşük emekli aylığı. 4 Ocak'ta güncellenir.", body, "ocak-2027-zam-hesaplama")
     urls.append(f"{SITE}/{slug}/")
 
     # ---------- 4) 2027 kıdem tazminatı tavanı ----------
@@ -237,7 +237,7 @@ def yilbasi_sayfalari(page, SITE):
     t15 = KIDEM_TAVAN*(1+m15)
     body = f"""<h1>2027 kıdem tazminatı tavanı ne kadar olacak?</h1>
 <p class="sub">Kıdem tazminatı tavanı, en yüksek devlet memuruna ödenen bir yıllık emekli ikramiyesine eşittir ve memur maaş katsayısıyla birlikte her Ocak ve Temmuz'da artar. Ocak 2027 tavanı, memur zammı oranında yükselecek: beş aylık veriyle en az <strong>{fmt(KIDEM_TAVAN*(1+m5))} TL</strong>.</p>
-{durum(f"Temmuz–Aralık 2026 tavanı {fmt(KIDEM_TAVAN)} TL. Memur zammı şimdilik {pct(m5*100)} ({pct(e5*100)} beş aylık TÜFE üzerinden); kesin oran 5 Ocak 2027'de, tavan tutarı ise Hazine ve Maliye Bakanlığı genelgesiyle Ocak başında açıklanır. Bu sayfa o gün güncellenir.")}
+{durum(f"Temmuz–Aralık 2026 tavanı {fmt(KIDEM_TAVAN)} TL. Memur zammı şimdilik {pct(m5*100)} ({pct(e5*100)} beş aylık TÜFE üzerinden); kesin oran 4 Ocak 2027'de, tavan tutarı ise Hazine ve Maliye Bakanlığı genelgesiyle Ocak başında açıklanır. Bu sayfa o gün güncellenir.")}
 <section class="card"><h2>Aralık enflasyonuna göre tavan senaryoları</h2>
 {tbl(["Aralık TÜFE", "Memur zammı", "Ocak–Haziran 2027 tavanı"], sen)}
 <p class="small">Hesap: {fmt(KIDEM_TAVAN)} × (1 + memur zammı). Refah payı verilirse tavan da o oranda artar.</p>
@@ -251,7 +251,7 @@ def yilbasi_sayfalari(page, SITE):
 <section class="card"><h2>Kıdem tazminatı tavanı yıllara göre</h2>{tbl(["Dönem", "Tavan (TL)"], tarih)}</section>
 {faq([
  ("Kıdem tazminatı tavanı nasıl belirleniyor?", "1475 sayılı İş Kanunu m.14: tavan, Emekli Sandığı'na tabi en yüksek devlet memuruna (Cumhurbaşkanlığı İdari İşler Başkanı) bir hizmet yılı için ödenen emekli ikramiyesini geçemez. Bu tutar memur maaş katsayısına bağlıdır; katsayı Ocak ve Temmuz'da değişince tavan da değişir."),
- ("Tavan ne zaman açıklanır?", "Memur zammı 5 Ocak'ta kesinleşir; Hazine ve Maliye Bakanlığı katsayıları ve tavanı Ocak'ın ilk günlerinde genelgeyle duyurur."),
+ ("Tavan ne zaman açıklanır?", "Memur zammı 4 Ocak'ta kesinleşir; Hazine ve Maliye Bakanlığı katsayıları ve tavanı Ocak'ın ilk günlerinde genelgeyle duyurur."),
  ("Tavan brüt mü net mi?", "Brüt giydirilmiş ücretle karşılaştırılır. Kıdem tazminatından yalnızca binde 7,59 damga vergisi kesilir; gelir vergisi ve SGK kesintisi yoktur."),
  ("Ücretim tavanın üstünde, Aralık'ta mı Ocak'ta mı ayrılmalıyım?", "Tavan Ocak'ta artacağı için çıkış tarihi 1 Ocak 2027 ve sonrasıysa her hizmet yılı için yaklaşık %7–9 daha yüksek tazminat alırsınız. Çıkış tarihi işverenle anlaşmaya bağlıdır."),
 ])}

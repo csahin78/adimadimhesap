@@ -38,6 +38,7 @@ KAYNAK = {
 }
 GUNCEL = "14.12.2026"
 GUNCEL_OZEL = {s: "23.12.2026" for s in ("maas-hesaplama", "ocak-2027-zam-hesaplama", "issizlik-maasi-hesaplama", "emekli-maasi-hesaplama")}  # 2027 asgari ücret
+GUNCEL_OZEL["kredi-hesaplama"] = "24.12.2026"  # BDDK vade sınırı
 
 def guven(slug):
     if slug not in KAYNAK: return ""

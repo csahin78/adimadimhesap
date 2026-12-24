@@ -23,7 +23,11 @@ KREDI = {  # tür: (ad, slug parçası, vergi çarpanı, tutarlar, vadeler, faiz
 def kredi_sayfalari(page, SITE):
     urls = []
     for tur, (ad, sp, k, tutarlar, vadeler, faizler, of, ov) in KREDI.items():
+        tum_vadeler = vadeler
         for P in tutarlar:
+            # BDDK 11620 (17.12.2026): genel vade sınırı 250.000 TL'ye kadar 36 ay, üzeri 24 ay
+            sinir = (36 if P <= 250000 else 24) if tur == "ihtiyac" else None
+            vadeler = [v for v in tum_vadeler if not sinir or v <= sinir]
             slug = f"kredi-hesaplama/{P}-tl-{sp}-taksiti"
             rows = []
             for n in vadeler:
@@ -49,6 +53,7 @@ def kredi_sayfalari(page, SITE):
  (f"{fmt0(P)} TL {ltr(ad)} kredisi için gelir şartı var mı?", "Yasal bir gelir şartı yoktur; bankalar genellikle taksitin net gelirin %50'sini aşmamasını ister. " + f"{ov} ay vadede {pct(of)} faizle taksit {fmt(t0)} TL olduğundan yaklaşık {fmt0(t0*2)} TL net gelir beklenir."),
  ("Taksit tutarı neden bankanın hesabından farklı?", "Bankalar ilk taksit tarihini ve ay uzunluklarını farklı uygular, tahsis ücreti ve sigortayı plana ekleyebilir; fark genellikle küçüktür. Kesin tutar için bankanın ödeme planını isteyin."),
  ("Vade uzatınca toplam maliyet ne kadar artar?", f"Aynı faizle vade iki katına çıktığında taksit yarıya inmez, toplam faiz neredeyse iki katına çıkar. Yukarıdaki tabloda aynı sütunda satırları karşılaştırın."),
+ *([(f"{fmt0(P)} TL ihtiyaç kredisi en fazla kaç ay vadeli olur?", f"En fazla {sinir} ay. BDDK'nın 17 Aralık 2026 tarihli kararıyla 250.000 TL ve altında 36 ay, 250.000 TL'nin üzerinde 24 ay sınırı uygulanıyor.")] if sinir else []),
  ("Erken kapatabilir miyim?", "Evet; kalan anapara ve işlemiş faiz ödenir. " + ("Konut kredisinde kalan vade 36 ayı aşmıyorsa %1, aşıyorsa %2 erken kapatma ücreti alınabilir." if tur == "konut" else "İhtiyaç ve taşıt kredilerinde erken kapatma ücreti yoktur.")),
 ])}
 <section class="card"><h2>Diğer tutarlar</h2><p>{' · '.join(f"<a href='/kredi-hesaplama/{x}-tl-{sp}-taksiti/'>{fmt0(x)} TL</a>" for x in tutarlar if x != P)}</p><p><a href="/kredi-hesaplama/">Kredi hesaplama aracı</a> · <a href="/rehber/kredi-faizi-nasil-hesaplanir/">Kredi faizi nasıl hesaplanır?</a></p></section>"""

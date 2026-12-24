@@ -6,7 +6,7 @@ govde = """
     <div><label>Tutar (TL)</label><input type="text" id="tutar" inputmode="decimal" value="1.000" oninput="calc()"></div>
     <div><label>Hangi yılın parası?</label><select id="bas" onchange="calc()"></select><div class="chips" id="chips"></div></div>
     <div><label>Hangi yıla taşınsın?</label><select id="bit" onchange="calc()"></select></div>
-  </div><p class="small">Yıl sonu (Aralık) TÜFE oranları zincirlenir; 2026 için Ocak–Kasım birikimli oranı kullanılır. Aralık 2026 verisi 5 Ocak 2027'de eklenecek.</p></section>
+  </div><p class="small">Yıl sonu (Aralık) TÜFE oranları zincirlenir; 2026 için Ocak–Kasım birikimli oranı kullanılır. Aralık 2026 verisi 4 Ocak 2027'de eklenecek.</p></section>
   <section class="card" id="result"></section>
   <div class="ad">reklam alanı</div>
   <section class="card"><h2>Paranın değeri yıl yıl</h2><p class="small" id="grafikAcik"></p><div id="grafik"></div></section>
@@ -22,7 +22,7 @@ govde = """
 """
 
 script = """
-// Yıl sonu TÜFE (%). 2026: Ocak–Kasım birikimli (Aralık verisi 5 Ocak 2027'de eklenecek)
+// Yıl sonu TÜFE (%). 2026: Ocak–Kasım birikimli (Aralık verisi 4 Ocak 2027'de eklenecek)
 const ENF = {2000:39.0,2001:68.5,2002:29.7,2003:18.4,2004:9.3,2005:7.72,2006:9.65,2007:8.39,2008:10.06,2009:6.53,2010:6.4,2011:10.45,2012:6.16,2013:7.4,2014:8.17,2015:8.81,2016:8.53,2017:11.92,2018:20.3,2019:11.84,2020:14.6,2021:36.08,2022:64.27,2023:64.77,2024:44.38,2025:30.89,2026:28.94};
 const SON = 2026, SON_ETIKET = 'Kasım 2026';
 const yillar = Object.keys(ENF).map(Number);
