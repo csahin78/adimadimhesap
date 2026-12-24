@@ -12,6 +12,7 @@ Bağlı yerler:
   - işsizlik maaşı ve emekli maaşı araçları 1 Ocak 2027'den itibaren 2027 asgari ücretini kullanır
 """
 import json
+import ekler
 
 ASG_2026_BRUT = 33030.00
 ASG_2027_BRUT = 42966.00      # örn. 41287.50  (aylık brüt, TL)
@@ -54,4 +55,4 @@ def js():
     d = {"asg27": ASG_2027_BRUT, "tarih": ASG_2027_TARIH,
          "vergi27": [[u, o] for u, o in VERGI_2027] if VERGI_2027 else None,
          "gecis": GECIS}
-    return f"<script>var DONEM = {json.dumps(d, ensure_ascii=False)}; DONEM.gecis = Date.parse(DONEM.gecis);</script>"
+    return f"<script>var DONEM = {json.dumps(d, ensure_ascii=False)}; DONEM.gecis = Date.parse(DONEM.gecis); {ekler.JS}</script>"

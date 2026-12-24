@@ -101,7 +101,7 @@ function paylasMetni(){ const h = document.querySelector('#result .hero'); retur
 function paylas(){ const metin = paylasMetni() + '\n\nHesapla: ' + location.href.split('#')[0]; window.open('https://wa.me/?text=' + encodeURIComponent(metin), '_blank', 'noopener'); }
 const fmt = n => n.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
 const fmt0 = n => n.toLocaleString('tr-TR', {maximumFractionDigits: 0});
-const parseTR = s => { s = String(s).trim(); return /^\d+\.\d{1,2}$/.test(s) ? +s : parseFloat(s.replace(/\./g,'').replace(',','.')) || 0; };
+const parseTR = s => { s = String(s).trim(); return /^\d+\.\d{1,2}$/.test(s) ? +s : Math.max(0, parseFloat(s.replace(/\./g,'').replace(',','.')) || 0); };
 
 
 function mask(el){ const raw = el.value.replace(/\D/g,'').slice(0,8); el.value = raw.length>4 ? raw.slice(0,2)+'.'+raw.slice(2,4)+'.'+raw.slice(4) : raw.length>2 ? raw.slice(0,2)+'.'+raw.slice(2) : raw; }

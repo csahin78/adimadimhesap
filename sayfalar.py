@@ -1,4 +1,5 @@
 """Yıl ve tutar bazlı otomatik sayfalar. build.py tarafından çağrılır; page() ve ARACLAR oradan gelir."""
+from ekler import sonek
 import json, subprocess, datetime, pathlib
 
 def fmt(n): return f"{n:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
@@ -100,9 +101,9 @@ def emeklilik_sayfalari(page, SITE):
             ozet = f"Yaş şartı yok. Erkek: 25 yıl sigortalılık + {gEs} gün; kadın: 20 yıl sigortalılık + {gKs} gün."
             sart = f"""<div class="scroll"><table><thead><tr><th></th><th>Kadın</th><th>Erkek</th></tr></thead><tbody>
 <tr><td>Yaş şartı</td><td>Yok (EYT)</td><td>Yok (EYT)</td></tr>
-<tr><td>Sigortalılık süresi</td><td>20 yıl → {y+20}'de dolar</td><td>25 yıl → {y+25}'te dolar</td></tr>
+<tr><td>Sigortalılık süresi</td><td>20 yıl → {y+20}'{sonek(y+20,'de')} dolar</td><td>25 yıl → {y+25}'{sonek(y+25,'de')} dolar</td></tr>
 <tr><td>Prim günü</td><td>{gKs} gün{' (giriş tarihine göre)' if len(gK)>1 else ''}</td><td>{gEs} gün{' (giriş tarihine göre)' if len(gE)>1 else ''}</td></tr></tbody></table></div>
-<p>Sigortalılık süresi takvimle işler: {y} girişli bir kadının 20 yılı {y+20}'de, bir erkeğin 25 yılı {y+25}'te dolmuştur. Bu süre dolduğu ve prim günü tamamlandığı anda, yaşa bakılmaksızın emeklilik başvurusu yapılabilir. Prim günü eksikse çalışarak ya da askerlik/doğum borçlanmasıyla tamamlanır.</p>
+<p>Sigortalılık süresi takvimle işler: {y} girişli bir kadının 20 yılı {y+20}'{sonek(y+20,'de')}, bir erkeğin 25 yılı {y+25}'{sonek(y+25,'de')} dolmuştur. Bu süre dolduğu ve prim günü tamamlandığı anda, yaşa bakılmaksızın emeklilik başvurusu yapılabilir. Prim günü eksikse çalışarak ya da askerlik/doğum borçlanmasıyla tamamlanır.</p>
 <div class="note">Giriş tarihi yılın hangi gününde olduğuna göre prim günü basamağı değişebilir; kesin basamak için aracı tam tarihle kullanın. 18 yaşından önce girişlerde sigortalılık süresi 18 yaştan başlatılır.</div>"""
             ornek = f"""<h3>Prim gününe göre durum</h3><div class="scroll"><table><thead><tr><th>Mevcut prim günü</th><th>Erkek ({gE[-1]:,} gün)</th><th>Kadın ({gK[-1]:,} gün)</th></tr></thead><tbody>""".replace(",",".") + "".join(
                 f"<tr><td>{g:,} gün</td><td>{'Tamam' if g>=gE[-1] else f'{gE[-1]-g:,} gün eksik (≈{(gE[-1]-g)/30:.0f} ay)'}</td><td>{'Tamam' if g>=gK[-1] else f'{gK[-1]-g:,} gün eksik (≈{(gK[-1]-g)/30:.0f} ay)'}</td></tr>".replace(",",".") for g in [4500,5000,5500,6000]) + "</tbody></table></div>"
@@ -121,13 +122,13 @@ def emeklilik_sayfalari(page, SITE):
             # 7200 günü kesintisiz çalışarak tamamlama yılı
             tam = y + 20
             yasK = next(a for u, a in Y2008["K"] if tam <= u); yasE = next(a for u, a in Y2008["E"] if tam <= u)
-            ozet = f"7.200 gün + kademeli yaş. Kesintisiz çalışmayla 7.200 gün {tam}'de dolar; o yıl için yaş şartı kadın {yasK}, erkek {yasE}."
+            ozet = f"7.200 gün + kademeli yaş. Kesintisiz çalışmayla 7.200 gün {tam}'{sonek(tam,'de')} dolar; o yıl için yaş şartı kadın {yasK}, erkek {yasE}."
             sart = f"""<div class="scroll"><table><thead><tr><th>Seçenek</th><th>Prim günü</th><th>Yaş (7.200 günün tamamlandığı yıla göre)</th></tr></thead><tbody>
 <tr><td>Normal emeklilik</td><td>7.200 gün</td><td>Aşağıdaki basamak tablosuna göre K 58–65 / E 60–65</td></tr>
 <tr><td>Yaştan (kısmi) emeklilik</td><td>5.400 gün</td><td>2035'e kadar K 61 / E 63; sonra iki yılda bir +1, en çok 65</td></tr></tbody></table></div>
 <h3>7.200 günün tamamlandığı yıla göre yaş</h3><div class="scroll"><table><thead><tr><th>Tamamlama yılı</th><th class=n>Kadın</th><th class=n>Erkek</th></tr></thead><tbody>
 <tr><td>2035'e kadar</td><td class=n>58</td><td class=n>60</td></tr><tr><td>2036–2037</td><td class=n>59</td><td class=n>61</td></tr><tr><td>2038–2039</td><td class=n>60</td><td class=n>62</td></tr><tr><td>2040–2041</td><td class=n>61</td><td class=n>63</td></tr><tr><td>2042–2043</td><td class=n>62</td><td class=n>64</td></tr><tr><td>2044–2045</td><td class=n>63</td><td class=n>65</td></tr><tr><td>2046–2047</td><td class=n>64</td><td class=n>65</td></tr><tr><td>2048 ve sonrası</td><td class=n>65</td><td class=n>65</td></tr></tbody></table></div>
-<p>{y} yılında sigortalı olup hiç boşluk vermeden çalışan biri 7.200 günü <strong>{tam}</strong> yılında tamamlar; o yıl için yaş şartı kadınlarda <strong>{yasK}</strong>, erkeklerde <strong>{yasE}</strong>'dir. Çalışmada boşluk varsa tamamlama yılı ileri kayar ve yaş şartı bir basamak yükselebilir.</p>"""
+<p>{y} yılında sigortalı olup hiç boşluk vermeden çalışan biri 7.200 günü <strong>{tam}</strong> yılında tamamlar; o yıl için yaş şartı kadınlarda <strong>{yasK}</strong>, erkeklerde <strong>{yasE}</strong>'{sonek(yasE,'dir')}. Çalışmada boşluk varsa tamamlama yılı ileri kayar ve yaş şartı bir basamak yükselebilir.</p>"""
             ornek = f"<h3>Doğum yılına göre en erken emeklilik (kesintisiz çalışma varsayımıyla)</h3><div class=\"scroll\"><table><thead><tr><th>Doğum yılı</th><th>Kadın</th><th>Erkek</th></tr></thead><tbody>" + "".join(
                 f"<tr><td>{d}</td><td>{max(tam, d+yasK)} ({max(yasK, tam-d)} yaş)</td><td>{max(tam, d+yasE)} ({max(yasE, tam-d)} yaş)</td></tr>" for d in range(max(1970, y-40), min(y-14, 2012)+1, 5)) + "</tbody></table></div>"
             hub_rows.append((y, "2008 sonrası", f"7.200 gün ({tam}) · K {yasK} / E {yasE} yaş"))
@@ -168,7 +169,7 @@ def kira_sayfalari(page, SITE):
         link = f"/kira-artis-hesaplama/?ay={ay.replace(' ', '%20')}"
         if t12 is None:
             body = f"""<h1>{ay} kira artış oranı ne kadar?</h1>
-<p class="sub">{ay}'de yenilenecek sözleşmelerin yasal artış tavanı, TÜİK'in <strong>{veri}</strong> verisindeki TÜFE 12 aylık ortalamasıdır. Henüz açıklanmadı.</p>
+<p class="sub">{ay}'{sonek(ay[-4:],'de')} yenilenecek sözleşmelerin yasal artış tavanı, TÜİK'in <strong>{veri}</strong> verisindeki TÜFE 12 aylık ortalamasıdır. Henüz açıklanmadı.</p>
 <section class="card"><h2>Ne bekleniyor?</h2><p>Son açıklanan oran Aralık 2026 yenilemeleri için {pct(31.13)}. Aralık ayı enflasyonu %0,8–2 aralığında gelirse 12 aylık ortalama %30,5–31 bandına inecek; kesin oran 4 Ocak 2027'de belli olur ve bu sayfa o gün güncellenir.</p>
 <div class="scroll"><table><thead><tr><th>Mevcut kira</th><th class=n>%30,5 olursa</th><th class=n>%31 olursa</th><th class=n>%31,13 (Aralık oranı)</th></tr></thead><tbody>{''.join(f"<tr><td>{fmt0(k)} TL</td><td class=n>{fmt(k*1.305)}</td><td class=n>{fmt(k*1.31)}</td><td class=n>{fmt(k*1.3113)}</td></tr>" for k in kiralar)}</tbody></table></div>
 <p><a style="display:inline-block;margin-top:6px;border:1px solid var(--accent);border-radius:999px;padding:8px 14px;color:var(--accent);text-decoration:none" href="/kira-artis-hesaplama/">Kira artış hesaplama aracı</a></p></section>"""
@@ -176,7 +177,7 @@ def kira_sayfalari(page, SITE):
         else:
             ort = round((t12 + u12) / 2, 2)
             body = f"""<h1>{ay} kira artış oranı: {pct(t12)}</h1>
-<p class="sub">{ay}'de yenilenen konut ve çatılı iş yeri kira sözleşmelerinde yasal artış tavanı <strong>{pct(t12)}</strong>. Bu, TÜİK'in {veri} bültenindeki TÜFE 12 aylık ortalamasıdır (TBK m. 344).</p>
+<p class="sub">{ay}'{sonek(ay[-4:],'de')} yenilenen konut ve çatılı iş yeri kira sözleşmelerinde yasal artış tavanı <strong>{pct(t12)}</strong>. Bu, TÜİK'in {veri} bültenindeki TÜFE 12 aylık ortalamasıdır (TBK m. 344).</p>
 <section class="card"><h2>Kira tutarına göre yeni kira</h2><div class="scroll"><table><thead><tr><th>Mevcut kira</th><th class=n>Artış ({pct(t12)})</th><th class=n>Yeni kira</th><th class=n>Yıllık fark</th></tr></thead><tbody>{''.join(f"<tr><td>{fmt0(k)} TL</td><td class=n>{fmt(k*t12/100)}</td><td class=n><strong>{fmt(k*(1+t12/100))}</strong></td><td class=n>{fmt(k*t12/100*12)}</td></tr>" for k in kiralar)}</tbody></table></div>
 <p><a style="display:inline-block;margin-top:6px;border:1px solid var(--accent);border-radius:999px;padding:8px 14px;color:var(--accent);text-decoration:none" href="{link}">Kendi kiramla hesapla</a></p></section>
 <section class="card"><h2>{ay} için diğer oranlar</h2><div class="scroll"><table><tbody>
@@ -184,7 +185,7 @@ def kira_sayfalari(page, SITE):
 <tr><td>Yıllık TÜFE ({veri})</td><td class=n>{pct(ty) if ty is not None else '—'}</td></tr>
 <tr><td>Yİ-ÜFE 12 aylık ortalaması</td><td class=n>{pct(u12)}</td></tr>
 <tr><td>TÜFE–ÜFE ortalaması (eski "TEFE-TÜFE")</td><td class=n>{pct(ort)}</td></tr></tbody></table></div>
-<p>Sözleşmede daha düşük bir oran yazıyorsa o uygulanır; {pct(t12)}'i aşan her artış geçersizdir. Sözleşmede ÜFE veya "TEFE-TÜFE ortalaması" yazsa bile sonuç yasal tavanı aşamaz.</p></section>"""
+<p>Sözleşmede daha düşük bir oran yazıyorsa o uygulanır; {pct(t12)}'{sonek(pct(t12),'i')} aşan her artış geçersizdir. Sözleşmede ÜFE veya "TEFE-TÜFE ortalaması" yazsa bile sonuç yasal tavanı aşamaz.</p></section>"""
             desc = f"{ay} kira artış oranı {pct(t12)} (TÜFE 12 aylık ortalaması, {veri} verisi). 10.000–75.000 TL kira için yeni kira tablosu; yıllık TÜFE ve ÜFE karşılaştırması."
         if t12 is None:
             from yilbasi import gundem; body += gundem("kira-artis-hesaplama/ocak-2027-kira-artis-orani")

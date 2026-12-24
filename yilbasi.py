@@ -216,7 +216,7 @@ def yilbasi_sayfalari(page, SITE):
 <section class="card"><h2>Hesap adım adım</h2><ol class="steps">
 <li>Aylık TÜFE oranları toplanmaz, zincirlenir: 1,0178 × 1,0184 × 1,0184 × 1,0258 × 1,0111 − 1 = <strong>{pct(e5*100)}</strong> (beş ay).</li>
 <li>Aralık oranı eklenir: (1 + {pct(e5*100)}) × (1 + Aralık) − 1. Aralık %1,5 ise <strong>{pct(e15*100)}</strong>.</li>
-<li>Zamlı aylık = mevcut aylık × (1 + zam). 30.000 TL için 30.000 × {1+e15:.4f} = <strong>{fmt(30000*(1+e15))} TL</strong>.</li>
+<li>Zamlı aylık = mevcut aylık × (1 + zam). 30.000 TL için 30.000 × {f'{1+e15:.4f}'.replace('.', ',')} = <strong>{fmt(30000*(1+e15))} TL</strong>.</li>
 <li>Bayram ikramiyesi ve ek ödeme (%4) ayrıca hesaplanır; ek ödeme zamlı aylık üzerinden verilir.</li></ol></section>
 {faq([
  ("Emekli zammı ne zaman belli olur, ne zaman ödenir?", "4 Ocak 2027'de Aralık TÜFE ile kesinleşir. SSK emeklilerine Ocak ayı ödemeleri tahsis numarasına göre ayın ilk haftasında, Bağ-Kur emeklilerine 25–28 Ocak'ta zamlı yapılır."),
@@ -246,7 +246,7 @@ def yilbasi_sayfalari(page, SITE):
 <p>Aylık giydirilmiş brüt ücreti tavanın üstünde olanların kıdem tazminatı, ücret yerine tavan üzerinden hesaplanır. Örneğin 100.000 TL brüt ücretle 10 yıl çalışan birinin kıdemi 1.000.000 TL değil, 10 × tavan olur: bugün {fmt(10*KIDEM_TAVAN)} TL; Aralık %1,5 gelirse Ocak'ta {fmt(10*t15)} TL. Tavanın üstünde ücret alıyorsanız çıkış tarihini Ocak'a ertelemek tazminatı artırır.</p>
 <ol class="steps"><li>Mevcut tavan: {fmt(KIDEM_TAVAN)} TL (Temmuz–Aralık 2026).</li>
 <li>Ocak 2027 memur zammı: kesinleşen {pct(m5*100)}, Aralık %1,5 ile {pct(m15*100)}.</li>
-<li>Yeni tavan: {fmt(KIDEM_TAVAN)} × {1+m15:.4f} = <strong>{fmt(t15)} TL</strong> (Aralık %1,5 senaryosu).</li>
+<li>Yeni tavan: {fmt(KIDEM_TAVAN)} × {f'{1+m15:.4f}'.replace('.', ',')} = <strong>{fmt(t15)} TL</strong> (Aralık %1,5 senaryosu).</li>
 <li>Tavan, işten çıkış tarihindeki tutardır; 1 Ocak 2027 ve sonrası çıkışlarda yeni tavan uygulanır.</li></ol></section>
 <section class="card"><h2>Kıdem tazminatı tavanı yıllara göre</h2>{tbl(["Dönem", "Tavan (TL)"], tarih)}</section>
 {faq([

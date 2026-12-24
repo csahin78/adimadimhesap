@@ -104,7 +104,7 @@ function paylasMetni(){ const h = document.querySelector('#result .hero'); retur
 function paylas(){ const metin = paylasMetni() + '\n\nHesapla: ' + location.href.split('#')[0]; window.open('https://wa.me/?text=' + encodeURIComponent(metin), '_blank', 'noopener'); }
 const fmt = n => n.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
 const fmt0 = n => n.toLocaleString('tr-TR', {maximumFractionDigits: 0});
-const parseTR = s => { s = String(s).trim(); return /^\d+\.\d{1,2}$/.test(s) ? +s : parseFloat(s.replace(/\./g,'').replace(',','.')) || 0; };
+const parseTR = s => { s = String(s).trim(); return /^\d+\.\d{1,2}$/.test(s) ? +s : Math.max(0, parseFloat(s.replace(/\./g,'').replace(',','.')) || 0); };
 
 
 const ASGARI = (typeof DONEM !== 'undefined' && DONEM.asg27 && Date.now() >= DONEM.gecis ? DONEM.asg27 : 33030), TABAN = ASGARI*0.40, TAVAN = ASGARI*0.80, DAMGA = 0.00759;

@@ -68,3 +68,5 @@ Analitik: Cloudflare Web Analytics (otomatik enjeksiyon, 14.12.2026) · IndexNow
 - Beklenen değerler araç kodundan değil mevzuat formülünden (Decimal) veya yayımlanmış resmî rakamlardan gelir. Tarih 24.12.2026'ya sabittir; 2027 geçişi ayrı sınıflarda denenir.
 - Oran değişince (TÜFE, kıdem tavanı, asgari ücret, vergi dilimi, stopaj) hem araçtaki parametre hem testteki beklenen değer güncellenir.
 - Araçların asıl kaynağı kökteki `*.html` dosyalarıdır; `uc_arac.py` ilk üretim betiğidir, çalıştırılırsa sonraki düzeltmeleri siler.
+- `testler/test_derin.py`: rastgele karşılaştırma, bozuk giriş, dolu gelen bağlantılar, hazır sayfaların tabloları, sayılara gelen ekler.
+- Metinde sayıya ek gelecekse elle yazma: Python'da `ekler.sonek(sayi, "de")`, araç sayfalarında `sonek(sayi, 'de')`.

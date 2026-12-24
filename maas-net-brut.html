@@ -265,7 +265,7 @@ function yilHesap(tutar, P, tesvik, bes){
 }
 
 const fmt = n => n.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
-const parseTR = s => { s = String(s).trim(); return /^\d+\.\d{1,2}$/.test(s) ? +s : parseFloat(s.replace(/\./g,'').replace(',','.')) || 0; };
+const parseTR = s => { s = String(s).trim(); return /^\d+\.\d{1,2}$/.test(s) ? +s : Math.max(0, parseFloat(s.replace(/\./g,'').replace(',','.')) || 0); };
 
 function setDir(d){
   dir = d;
@@ -295,7 +295,7 @@ function calc(){
   const tesvik = +document.getElementById('tesvik').value;
   const bes = document.getElementById('bes').checked;
   const tutar = parseTR(document.getElementById('amount').value);
-  if (!tutar) return;
+  if (!(tutar > 0)) return;
   const rows = yilHesap(tutar, P, tesvik, bes);
   const o = rows[0];
   const tiles = [

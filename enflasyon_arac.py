@@ -47,7 +47,7 @@ function calc(){
   if (y1 > y0){
     steps.push(`${etiket(y0)} ile ${etiket(y1)} arasındaki yıllık enflasyonlar: ${zincir.join(', ')}.`);
     steps.push(`Zincirleme çarpan: ${zincir.map(z=>'(1 + '+z.split(': ')[1]+')').join(' × ')} = <strong>${k.toLocaleString('tr-TR',{maximumFractionDigits:4})}</strong> → toplam artış <strong>${pct(toplam*100)}</strong>.`);
-    steps.push(`${fmt(tutar)} TL × ${k.toLocaleString('tr-TR',{maximumFractionDigits:4})} = <strong>${fmt(sonuc)} TL</strong>. Yani ${y0} yılında ${fmt(tutar)} TL ile alınan sepet için ${etiket(y1)}'de ${fmt(sonuc)} TL gerekir.`);
+    steps.push(`${fmt(tutar)} TL × ${k.toLocaleString('tr-TR',{maximumFractionDigits:4})} = <strong>${fmt(sonuc)} TL</strong>. Yani ${y0} yılında ${fmt(tutar)} TL ile alınan sepet için ${etiket(y1)}'${sonek(etiket(y1),'de')} ${fmt(sonuc)} TL gerekir.`);
     steps.push(`Yıllık ortalama (bileşik) enflasyon: ${k.toLocaleString('tr-TR',{maximumFractionDigits:4})}<sup>1/${yil}</sup> − 1 = <strong>${pct(ort*100)}</strong>. Elde tutulan ${fmt(tutar)} TL'nin alım gücü bu dönemde ${pct((1-1/k)*100)} eridi; bugün ${fmt(tutar/k)} TL'lik ${y0} parasına denk.`);
   } else if (y1 < y0){
     steps.push(`${etiket(y1)} ile ${etiket(y0)} arasındaki yıllık enflasyonlar: ${zincir.join(', ')}; çarpan ${(1/k).toLocaleString('tr-TR',{maximumFractionDigits:4})}.`);

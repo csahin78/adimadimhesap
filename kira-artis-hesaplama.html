@@ -157,7 +157,7 @@ const VERI_AYI = {"Ocak 2027":"Aralık 2026 (4 Ocak 2027'de açıklanacak)"};
 const TUR_AD = {tufe12:"TÜFE 12 aylık ortalaması", tufeY:"yıllık TÜFE", ufe12:"Yİ-ÜFE 12 aylık ortalaması", ort:"TÜFE–ÜFE ortalaması", ozel:"kendi oranınız"};
 const fmt = n => n.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
 const pct = x => '%' + x.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
-const parseTR = s => { s = String(s).trim(); return /^\d+\.\d{1,2}$/.test(s) ? +s : parseFloat(s.replace(/\./g,'').replace(',','.')) || 0; };
+const parseTR = s => { s = String(s).trim(); return /^\d+\.\d{1,2}$/.test(s) ? +s : Math.max(0, parseFloat(s.replace(/\./g,'').replace(',','.')) || 0); };
 
 document.getElementById('ay').innerHTML = ORANLAR.map((r,i)=>`<option value="${i}"${i===1?' selected':''}>${r[0]}</option>`).join('');
 
@@ -197,16 +197,16 @@ function calc(){
     tablo(row); return;
   }
 
-  steps.push(`Sözleşme <strong>${row[0]}</strong>'de yenileniyor; esas alınan veri bir önceki ayın TÜİK bülteni. Yasal tavan (TÜFE 12 aylık ortalaması): <strong>${pct(tavan)}</strong>.`);
+  steps.push(`Sözleşme <strong>${row[0]}</strong>'${sonek(row[0],'de')} yenileniyor; esas alınan veri bir önceki ayın TÜİK bülteni. Yasal tavan (TÜFE 12 aylık ortalaması): <strong>${pct(tavan)}</strong>.`);
   let uygulanan = secilen, aciklama = '';
   if (tur !== 'tufe12') steps.push(`Seçtiğiniz oran türü: ${TUR_AD[tur]} = <strong>${pct(secilen)}</strong>${tur==='ort'?` ((${pct(row[1])} + ${pct(row[3])}) ÷ 2)`:''}.`);
   if (sozlesme > 0){
     steps.push(`Sözleşmede yazan oran %${sozlesme.toLocaleString('tr-TR')}.`);
     if (sozlesme < uygulanan){ uygulanan = sozlesme; aciklama = 'Sözleşme oranı seçilen orandan düşük olduğu için sözleşme oranı uygulanır.'; }
-    else if (sozlesme > tavan) aciklama = `Sözleşmedeki %${sozlesme.toLocaleString('tr-TR')} yasal tavan olan ${pct(tavan)}'i aşıyor; aşan kısım geçersizdir, ev sahibi en fazla tavan kadar artış isteyebilir.`;
+    else if (sozlesme > tavan) aciklama = `Sözleşmedeki %${sozlesme.toLocaleString('tr-TR')} yasal tavan olan ${pct(tavan)}'${sonek(pct(tavan),'i')} aşıyor; aşan kısım geçersizdir, ev sahibi en fazla tavan kadar artış isteyebilir.`;
   }
   if (uygulanan > tavan){
-    aciklama = `${pct(uygulanan)} yasal tavan olan ${pct(tavan)}'i aşıyor; ${cins==='konut'?'konut':'çatılı iş yeri'} kiralarında aşan kısım geçersizdir. Hesap tavan üzerinden yapıldı.`;
+    aciklama = `${pct(uygulanan)} yasal tavan olan ${pct(tavan)}'${sonek(pct(tavan),'i')} aşıyor; ${cins==='konut'?'konut':'çatılı iş yeri'} kiralarında aşan kısım geçersizdir. Hesap tavan üzerinden yapıldı.`;
     uygulanan = tavan;
   }
   if (aciklama) steps.push(aciklama);

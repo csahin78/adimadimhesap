@@ -165,7 +165,7 @@ const EN_DUSUK_EMEKLI = 23552;
 
 const fmt = n => n.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
 const pct = x => '%' + (x*100).toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
-const parseTR = s => { s = String(s).trim(); return /^\d+\.\d{1,2}$/.test(s) ? +s : parseFloat(s.replace(/\./g,'').replace(',','.')) || 0; };
+const parseTR = s => { s = String(s).trim(); return /^\d+\.\d{1,2}$/.test(s) ? +s : Math.max(0, parseFloat(s.replace(/\./g,'').replace(',','.')) || 0); };
 let grup = 'ssk';
 
 const AYLAR_DEF = { ssk: {maas:'Mevcut emekli aylığı (TL)', val:'30.000'}, memur:{maas:'Mevcut maaş / emekli aylığı (TL)', val:'60.000'}, asgari:{}, ozel:{maas:'Mevcut net maaş (TL)', val:'50.000'} };
@@ -187,8 +187,8 @@ function besAylik(){ let k = 1; for (const [,o] of TUFE) k *= 1 + o/100; return 
 function memurZam(enf6){ const fark = Math.max(0, (1+enf6)/(1+MEMUR_ONCEKI) - 1); return {fark, toplam: (1+fark)*(1+MEMUR_OCAK) - 1}; }
 
 function calc(){
-  const maas = parseTR(document.getElementById('maas').value);
-  const aralik = parseTR(document.getElementById('aralik').value);
+  const maas = Math.max(0, parseTR(document.getElementById('maas').value));
+  const ar = document.getElementById('aralik').value.trim(), aralik = ar[0] === '-' ? -parseTR(ar.slice(1)) : parseTR(ar); // aylık TÜFE eksi olabilir
   const ek = parseTR(document.getElementById('ek').value)/100;
   const enf5 = besAylik(), enf6 = altiAylik(aralik);
   const steps = []; let html = '', senaryo = '';

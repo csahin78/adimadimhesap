@@ -147,6 +147,8 @@ class Zam(Arac):
                 self.ac("?grup=memur"); self.gir(maas="60.000", aralik=a)
                 z = max(D(1), bilesik(*TUFE, a.replace(",", ".")) / D("1.07")) * D("1.05")
                 self.tl(self.hero(), (z - 1) * 100); self.tl(self.kutular()["Yeni maaş"], 60000 * z)
+    def test_eksi_aylik_enflasyon(self):
+        self.gir(maas="30.000", aralik="-0,5"); self.tl(self.hero(), (bilesik(*TUFE, "-0.5") - 1) * 100)
     def test_asgari_ucret_2027_resmi(self):
         self.ac("?grup=asgari"); self.tl(self.hero(), "36521.10")
         metin = self.js("() => document.getElementById('senaryo').innerText")

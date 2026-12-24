@@ -152,7 +152,7 @@ const TUR_AD = {tl:'TL mevduat', doviz:'Döviz mevduatı', altin:'Altın mevduat
 const fmt = n => n.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
 const fmt0 = n => n.toLocaleString('tr-TR', {maximumFractionDigits: 0});
 const pct = x => '%' + (x*100).toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
-const parseTR = s => { s = String(s).trim(); return /^\d+\.\d{1,2}$/.test(s) ? +s : parseFloat(s.replace(/\./g,'').replace(',','.')) || 0; };
+const parseTR = s => { s = String(s).trim(); return /^\d+\.\d{1,2}$/.test(s) ? +s : Math.max(0, parseFloat(s.replace(/\./g,'').replace(',','.')) || 0); };
 
 let sen = [ {tutar:100000, faiz:40, gun:32, tur:'tl'} ];
 
@@ -177,7 +177,8 @@ function render(){
     </div>`).join('');
   calc();
 }
-function set(i,k,v){ if (k!=='tur' && !(v>0)) return; sen[i][k]=v; calc(); }
+const UST = {gun: 3650, faiz: 1000, tutar: 1e12};
+function set(i,k,v){ if (k!=='tur' && !(v>0)) return; if (UST[k] && v > UST[k]){ sen[i][k] = UST[k]; render(); return; } sen[i][k]=v; calc(); }
 function ekle(){ if (sen.length>=4) return; sen.push({...sen[sen.length-1]}); render(); }
 function sil(i){ sen.splice(i,1); render(); }
 function setGun(g){ document.getElementById('toplamGun').value = g; calc(); }
@@ -226,7 +227,7 @@ function calc(){
   document.getElementById('steps').innerHTML = steps.map(x=>`<li>${x}</li>`).join('');
 
   // yenileme simülasyonu (ilk teklif)
-  const toplam = Math.max(s.gun, Math.round(parseTR(document.getElementById('toplamGun').value)) || 365);
+  const toplam = Math.max(s.gun, Math.min(UST.gun, Math.round(parseTR(document.getElementById('toplamGun').value)) || 365)); // en çok 10 yıl: daha büyüğü sayfayı kilitliyordu
   const n = Math.floor(toplam / s.gun);
   let ana = s.tutar, rows = '', topNet = 0;
   for (let i = 1; i <= n; i++){
