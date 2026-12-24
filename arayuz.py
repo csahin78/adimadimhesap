@@ -48,6 +48,7 @@ def guven(slug):
 # ---------- ortak CSS (araç sayfaları + diğer sayfalar) ----------
 CSS = """
   header .wrap{position:relative}
+  input[type=checkbox]{width:auto;flex:none}
   .mnav{display:none;border:0!important;padding:0!important;margin:0!important;background:none}
   .mnav summary{list-style:none;display:flex;align-items:center;gap:6px;cursor:pointer;color:var(--text);font-size:.92rem;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
   .mnav summary::-webkit-details-marker{display:none}

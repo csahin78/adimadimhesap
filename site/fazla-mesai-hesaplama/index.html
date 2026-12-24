@@ -83,6 +83,7 @@
   footer .copy{max-width:1040px;margin:18px auto 0;font-size:.8rem}
 
   header .wrap{position:relative}
+  input[type=checkbox]{width:auto;flex:none}
   .mnav{display:none;border:0!important;padding:0!important;margin:0!important;background:none}
   .mnav summary{list-style:none;display:flex;align-items:center;gap:6px;cursor:pointer;color:var(--text);font-size:.92rem;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
   .mnav summary::-webkit-details-marker{display:none}
@@ -175,7 +176,7 @@ function paylasMetni(){ const h = document.querySelector('#result .hero'); retur
 function paylas(){ const metin = paylasMetni() + '\n\nHesapla: ' + location.href.split('#')[0]; window.open('https://wa.me/?text=' + encodeURIComponent(metin), '_blank', 'noopener'); }
 const fmt = n => n.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
 const fmt0 = n => n.toLocaleString('tr-TR', {maximumFractionDigits: 0});
-const parseTR = s => parseFloat(String(s).replace(/\./g,'').replace(',','.')) || 0;
+const parseTR = s => { s = String(s).trim(); return /^\d+\.\d{1,2}$/.test(s) ? +s : parseFloat(s.replace(/\./g,'').replace(',','.')) || 0; };
 
 
 function calc(){
@@ -192,6 +193,10 @@ function calc(){
   if (ht) steps.push(`Hafta tatili çalışması (${ht} gün): tatil ücreti zaten ödendiğinden ek olarak ${fmt(gunluk)} × 1,5 × ${ht} = <strong>${fmt(uH)} TL</strong>; o gün için toplam 2,5 günlük ücret.`);
   if (gt) steps.push(`Genel tatil çalışması (${gt} gün): ek bir günlük ücret ${fmt(gunluk)} × ${gt} = <strong>${fmt(uG)} TL</strong>; o gün için toplam 2 günlük ücret.`);
   steps.push(`Toplam ek brüt ücret: <strong>${fmt(toplam)} TL</strong>. Bordroda normal ücrete eklenir; gelir vergisi, damga ve SGK kesilir (net için Maaş Hesaplama aracına brüt ${fmt(brut+toplam)} yazın).`);
+  if (hs > 0 && hs < 45 && toplam){
+    const s2 = brut/(hs*5), t2 = s2*1.5*fazla + s2*1.25*fazlaSure + uH + uG;
+    steps.push(`Haftalık süreniz ${hs} saat: uygulamada yaygın bölen 225'tir ve sonuç buna göredir. Bazı hesaplarda bölen haftalık süreye göre alınır (${hs} × 5 = ${hs*5}); bu yöntemle saatlik ücret ${fmt(s2)} TL, toplam <strong>${fmt(t2)} TL</strong> olur.`);
+  }
   if (fazla*12 > 270) steps.push(`Uyarı: aylık ${fazla} saat yıllık ${fazla*12} saat eder; yasal sınır 270 saattir.`);
   document.getElementById('result').innerHTML = `<div class="hero"><div class="k">Bu ayki fazla mesai ücreti (brüt)</div><div class="v">${fmt(toplam)} TL</div><div class="s">Saatlik ücret ${fmt(saatlik)} TL · zamlı saat ücreti ${fmt(saatlik*1.5)} TL · brüt maaş + mesai ${fmt(brut+toplam)} TL</div></div>` +
     `<div class="result"><div class="tile"><div class="k">Fazla çalışma (%50)</div><div class="v">${fmt(uF)} TL</div></div><div class="tile"><div class="k">Fazla süreli (%25)</div><div class="v">${fmt(uS)} TL</div></div><div class="tile"><div class="k">Hafta tatili</div><div class="v">${fmt(uH)} TL</div></div><div class="tile"><div class="k">Genel tatil</div><div class="v">${fmt(uG)} TL</div></div></div>` + waBtn();

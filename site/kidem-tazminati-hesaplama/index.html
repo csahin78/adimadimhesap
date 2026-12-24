@@ -83,6 +83,7 @@
   footer .copy{max-width:1040px;margin:18px auto 0;font-size:.8rem}
 
   header .wrap{position:relative}
+  input[type=checkbox]{width:auto;flex:none}
   .mnav{display:none;border:0!important;padding:0!important;margin:0!important;background:none}
   .mnav summary{list-style:none;display:flex;align-items:center;gap:6px;cursor:pointer;color:var(--text);font-size:.92rem;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
   .mnav summary::-webkit-details-marker{display:none}
@@ -245,15 +246,16 @@ const TAVAN = [ // [dönem başlangıcı, tavan]
   ["2024-07-01", 41828.42], ["2024-01-01", 35058.58], ["2023-07-01", 23489.83], ["2023-01-01", 19982.83]
 ];
 const DAMGA = 0.00759;
-const IHBAR = [[0.5,14],[1.5,28],[3,42],[Infinity,56]]; // [kıdem yıl üst sınırı, gün]
+// 4857 m.17: 6 aydan az 2 hafta; 6 ay–1,5 yıl 4; 1,5–3 yıl 6; 3 yıldan fazla 8 hafta
+const ihbarGunu = yil => yil < 0.5 ? 14 : yil <= 1.5 ? 28 : yil <= 3 ? 42 : 56;
 
 // ---------- Tarih alanları (GG.AA.YYYY, kesintisiz rakam girişi) ----------
 const d = s => new Date(s + 'T00:00:00');
 const today = new Date(); today.setHours(0,0,0,0);
 const fmtD = x => x.toLocaleDateString('tr-TR', {day:'2-digit', month:'long', year:'numeric'});
 const fmt = n => n.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
-const parseTR = s => parseFloat(String(s).replace(/\./g,'').replace(',','.')) || 0;
-const r2 = x => Math.round(x*100)/100;
+const parseTR = s => { s = String(s).trim(); return /^\d+\.\d{1,2}$/.test(s) ? +s : parseFloat(s.replace(/\./g,'').replace(',','.')) || 0; };
+const r2 = x => Math.round(x*100 + 1e-4)/100;
 
 function maskTarih(el){
   const raw = el.value.replace(/\D/g,'').slice(0,8);
@@ -302,11 +304,12 @@ document.querySelectorAll('.tarih').forEach(el => {
 // ---------- Süre hesabı: çıkış günü dahil ----------
 function sure(giris, cikis){
   const bitis = new Date(cikis); bitis.setDate(bitis.getDate()+1); // fesih günü dahil
-  let y = bitis.getFullYear()-giris.getFullYear(), m = bitis.getMonth()-giris.getMonth(), g = bitis.getDate()-giris.getDate();
-  if (g < 0){ m--; g += new Date(bitis.getFullYear(), bitis.getMonth(), 0).getDate(); }
-  if (m < 0){ y--; m += 12; }
-  const toplamGun = Math.round((bitis - giris)/86400000);
-  return {y, m, g, toplamGun, yilOndalik: y + m/12 + g/365};
+  // giriş gününden n ay sonrası; ayın o günü yoksa (31 Şubat gibi) ayın son günü
+  const ekle = n => { const t = new Date(giris.getFullYear(), giris.getMonth()+n, 1); t.setDate(Math.min(giris.getDate(), new Date(t.getFullYear(), t.getMonth()+1, 0).getDate())); return t; };
+  let ay = (bitis.getFullYear()-giris.getFullYear())*12 + bitis.getMonth()-giris.getMonth();
+  if (ekle(ay) > bitis) ay--;
+  const y = Math.floor(ay/12), m = ay % 12, g = Math.round((bitis - ekle(ay))/86400000);
+  return {y, m, g, toplamGun: Math.round((bitis - giris)/86400000), yilOndalik: y + m/12 + g/365};
 }
 
 function calc(){
@@ -349,7 +352,7 @@ function calc(){
   // İhbar
   let ihbarGun = 0, ihbarBrut = 0, ihbarGV = 0, ihbarDamga = 0, ihbarNet = 0;
   if (ihbarHak){
-    ihbarGun = IHBAR.find(r => s.yilOndalik < r[0])[1];
+    ihbarGun = ihbarGunu(s.yilOndalik);
     steps.push(`Kıdem ${s.y} yıl ${s.m} ay olduğu için ihbar süresi <strong>${ihbarGun/7} hafta = ${ihbarGun} gün</strong>.`);
     ihbarBrut = r2(giydirilmis / 30 * ihbarGun);
     ihbarGV = r2(ihbarBrut * dilim); ihbarDamga = r2(ihbarBrut * DAMGA); ihbarNet = r2(ihbarBrut - ihbarGV - ihbarDamga);

@@ -93,6 +93,7 @@
   footer .copy{max-width:1040px;margin:18px auto 0;font-size:.8rem}
 
   header .wrap{position:relative}
+  input[type=checkbox]{width:auto;flex:none}
   .mnav{display:none;border:0!important;padding:0!important;margin:0!important;background:none}
   .mnav summary{list-style:none;display:flex;align-items:center;gap:6px;cursor:pointer;color:var(--text);font-size:.92rem;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
   .mnav summary::-webkit-details-marker{display:none}
@@ -162,7 +163,7 @@
       </div>
       <div><label>Doğum tarihi <span class="small">(gün ay yıl)</span></label><input type="text" id="dogum" class="tarih" inputmode="numeric" placeholder="GG.AA.YYYY" value="15.06.1985" maxlength="10" autocomplete="off"><div class="err" id="dogum-err"></div></div>
       <div><label>İlk sigorta giriş tarihi <span class="small">(gün ay yıl)</span></label><input type="text" id="giris" class="tarih" inputmode="numeric" placeholder="GG.AA.YYYY" value="01.03.2006" maxlength="10" autocomplete="off"><div class="err" id="giris-err"></div></div>
-      <div><label>Bugüne kadar ödenen prim günü</label><input type="number" id="prim" value="5400" min="0" step="1" oninput="calc()"></div>
+      <div><label>Bugüne kadar ödenen prim günü</label><input type="text" inputmode="numeric" id="prim" value="5400" oninput="calc()"></div>
       <div>
         <label>Çalışma durumu</label>
         <select id="calisma" onchange="calc()">
@@ -313,7 +314,7 @@ document.querySelectorAll('.tarih').forEach(el => {
 const today = new Date(); today.setHours(0,0,0,0);
 const fmtD = x => x.toLocaleDateString('tr-TR', {day:'2-digit', month:'long', year:'numeric'});
 const addYears = (x,n) => { const r = new Date(x); r.setFullYear(r.getFullYear()+n); return r; };
-const addMonths = (x,m) => { const r = new Date(x); r.setMonth(r.getMonth()+m); return r; };
+const addMonths = (x,m) => { const r = new Date(x.getFullYear(), x.getMonth()+m, 1); r.setDate(Math.min(x.getDate(), new Date(r.getFullYear(), r.getMonth()+1, 0).getDate())); return r; };
 const maxD = (...a) => new Date(Math.max(...a.map(x=>x.getTime())));
 const yearsBetween = (a,b) => { let y = b.getFullYear()-a.getFullYear(); const m = new Date(a); m.setFullYear(a.getFullYear()+y); if (m > b) y--; return y; };
 const ageAt = (dogum, t) => yearsBetween(dogum, t);
@@ -330,7 +331,7 @@ function setSex(s){ sex = s; document.getElementById('bK').classList.toggle('on'
 // ---------- Hesap ----------
 function calc(){
   const dogum = okuTarih('dogum'), giris = okuTarih('giris');
-  const prim = +document.getElementById('prim').value || 0;
+  const prim = +document.getElementById('prim').value.replace(/\D/g,'') || 0;
   const calisiyor = document.getElementById('calisma').value === '1';
   if (!(dogum instanceof Date) || !(giris instanceof Date)) return;
   if (!kontrolHepsi()) return;

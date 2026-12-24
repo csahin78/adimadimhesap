@@ -87,6 +87,7 @@
   footer .copy{max-width:1040px;margin:18px auto 0;font-size:.8rem}
 
   header .wrap{position:relative}
+  input[type=checkbox]{width:auto;flex:none}
   .mnav{display:none;border:0!important;padding:0!important;margin:0!important;background:none}
   .mnav summary{list-style:none;display:flex;align-items:center;gap:6px;cursor:pointer;color:var(--text);font-size:.92rem;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
   .mnav summary::-webkit-details-marker{display:none}
@@ -135,7 +136,7 @@
     body.cubuk-var{padding-bottom:72px}
   }
 </style>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "7.200 günle emekli olursam maaşım ne kadar olur?", "acceptedAnswer": {"@type": "Answer", "text": "Günlerin tamamı 2008 sonrasındaysa aylık bağlama oranı %40'tır: ortalama kazancınızın %40'ı. Asgari ücretle çalışmış biri için bu 13.212 TL eder; en düşük aylık 23.552 TL olduğu için fark Hazine'den tamamlanır ve 23.552 TL + %4 ek ödeme alınır."}}, {"@type": "Question", "name": "Fazla prim günü maaşı ne kadar artırır?", "acceptedAnswer": {"@type": "Answer", "text": "2008 sonrası sistemde her 360 gün aylık bağlama oranını 2 puan artırır. 9.000 gün %50, 10.800 gün %60 demektir. Aynı günleri yüksek kazançla doldurmak orandan daha etkilidir: oran günle, tutar kazançla büyür."}}, {"@type": "Question", "name": "Son yıllarda yüksek maaş alırsam emekli maaşım yükselir mi?", "acceptedAnswer": {"@type": "Answer", "text": "2000 öncesi sistemde son yıllar belirleyiciydi; 2000 sonrası sistemde tüm çalışma hayatının güncellenmiş ortalaması alınır. Son birkaç yıldaki yüksek kazanç ortalamayı ancak kendi gün payı kadar yükseltir."}}, {"@type": "Question", "name": "Emekli olduktan sonra çalışırsam maaşım kesilir mi?", "acceptedAnswer": {"@type": "Answer", "text": "SSK emeklisi işçi olarak çalışabilir; aylığı kesilmez, işveren sosyal güvenlik destek primi öder. Bağ-Kur kapsamında çalışırsa da aylık kesilmez (2016'dan beri SGDP kaldırıldı)."}}, {"@type": "Question", "name": "Kesin tutarı nereden öğrenirim?", "acceptedAnswer": {"@type": "Answer", "text": "e-Devlet'te \"SGK Tescil ve Hizmet Dökümü\" ve \"Ne Zaman Emekli Olurum\" hizmetlerine bakın; emeklilik başvurusu öncesinde SGK il müdürlüğünden \"aylık hesabı\" talep edilebilir."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "7.200 günle emekli olursam maaşım ne kadar olur?", "acceptedAnswer": {"@type": "Answer", "text": "Günlerin tamamı 2008 sonrasındaysa aylık bağlama oranı %40'tır: ortalama kazancınızın %40'ı. Asgari ücretle çalışmış biri için bu 13.212 TL eder; %4 ek ödemeyle 13.740 TL olur. En düşük ödeme 23.552 TL olduğu için fark Hazine'den tamamlanır ve ele 23.552 TL geçer."}}, {"@type": "Question", "name": "Fazla prim günü maaşı ne kadar artırır?", "acceptedAnswer": {"@type": "Answer", "text": "2008 sonrası sistemde her 360 gün aylık bağlama oranını 2 puan artırır. 9.000 gün %50, 10.800 gün %60 demektir. Aynı günleri yüksek kazançla doldurmak orandan daha etkilidir: oran günle, tutar kazançla büyür."}}, {"@type": "Question", "name": "Son yıllarda yüksek maaş alırsam emekli maaşım yükselir mi?", "acceptedAnswer": {"@type": "Answer", "text": "2000 öncesi sistemde son yıllar belirleyiciydi; 2000 sonrası sistemde tüm çalışma hayatının güncellenmiş ortalaması alınır. Son birkaç yıldaki yüksek kazanç ortalamayı ancak kendi gün payı kadar yükseltir."}}, {"@type": "Question", "name": "Emekli olduktan sonra çalışırsam maaşım kesilir mi?", "acceptedAnswer": {"@type": "Answer", "text": "SSK emeklisi işçi olarak çalışabilir; aylığı kesilmez, işveren sosyal güvenlik destek primi öder. Bağ-Kur kapsamında çalışırsa da aylık kesilmez (2016'dan beri SGDP kaldırıldı)."}}, {"@type": "Question", "name": "Kesin tutarı nereden öğrenirim?", "acceptedAnswer": {"@type": "Answer", "text": "e-Devlet'te \"SGK Tescil ve Hizmet Dökümü\" ve \"Ne Zaman Emekli Olurum\" hizmetlerine bakın; emeklilik başvurusu öncesinde SGK il müdürlüğünden \"aylık hesabı\" talep edilebilir."}}]}</script>
 <script>var DONEM = {"asg27": 42966.0, "tarih": "22 Aralık 2026", "vergi27": null, "gecis": "2027-01-01T00:00:00+03:00"}; DONEM.gecis = Date.parse(DONEM.gecis);</script>
 </head>
 <body>
@@ -151,7 +152,8 @@
       <div><label>Prim günü: 2000 öncesi</label><input type="text" id="g1" inputmode="numeric" value="0" oninput="calc()"></div>
       <div><label>Prim günü: Ocak 2000 – Eylül 2008</label><input type="text" id="g2" inputmode="numeric" value="2000" oninput="calc()"></div>
       <div><label>Prim günü: Ekim 2008 ve sonrası</label><input type="text" id="g3" inputmode="numeric" value="5500" oninput="calc()"></div>
-      <div><label>Emeklilik tarihindeki yaşınız</label><input type="text" id="yas" inputmode="numeric" value="60" oninput="calc()"><div class="small">2000 öncesi hesapta 50 yaş üstü her yıl +1 puan</div></div>
+      <div><label>Emeklilik tarihindeki yaşınız</label><input type="text" id="yas" inputmode="numeric" value="60" oninput="calc()"><div class="small">2000 öncesi hesapta kadında 50, erkekte 55 yaş üstü her yıl +1 puan</div></div>
+      <div><label>Cinsiyet</label><select id="cins" onchange="calc()"><option value="E">Erkek</option><option value="K">Kadın</option></select></div>
       <div><label class="check"><input type="checkbox" id="bakmakla" checked onchange="calc()"> Bakmakla yükümlü eş veya çocuğum var</label></div>
     </div>
     <p class="small">Dönem günlerinizi e-Devlet'te "SGK Tescil ve Hizmet Dökümü" sayfasından yıl yıl toplayarak bulabilirsiniz. Toplam gününüzü bilip dönemlere bölmek isterseniz: <button class="chips" style="display:inline;padding:2px 8px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--accent);cursor:pointer;font-size:.8rem" onclick="bol()">giriş tarihine göre otomatik böl</button></p>
@@ -186,21 +188,21 @@
     <div class="scroll"><table>
       <thead><tr><th>Dönem</th><th>ABO kuralı</th><th class="n">Üst sınır</th></tr></thead>
       <tbody>
-        <tr><td>31 Aralık 1999'a kadar</td><td>5.000 gün için %60; fazla her 240 gün +1 puan, eksik her 240 gün −1 puan; 50 yaşından sonraki her tam yaş +1 puan</td><td class="n">%85</td></tr>
+        <tr><td>31 Aralık 1999'a kadar</td><td>5.000 gün için %60; fazla her 240 gün +1 puan, eksik her 240 gün −1 puan; kadında 50, erkekte 55 yaşından sonraki her tam yaş +1 puan</td><td class="n">%85</td></tr>
         <tr><td>Ocak 2000 – Eylül 2008</td><td>İlk 3.600 gün için %35 (yılda %3,5); sonraki 5.400 gün yılda %2; 9.000 günün üstü yılda %1,5</td><td class="n">—</td></tr>
-        <tr><td>Ekim 2008 ve sonrası</td><td>Her 360 gün için %2; eksik günler orantılı. Alt sınır: kazancın %35'i (bakmakla yükümlü varsa %40'ı)</td><td class="n">%90</td></tr>
+        <tr><td>Ekim 2008 ve sonrası</td><td>Her 360 gün için %2; eksik günler orantılı. Alt sınır: asgari ücret üzerinden hesaplanan kazancın %35'i (bakmakla yükümlü varsa %40'ı)</td><td class="n">%90</td></tr>
       </tbody></table></div>
     <h3>Ortalama kazanç nasıl güncellenir?</h3>
     <p>Her yılın prime esas kazancı, o yıldan emeklilik tarihine kadar her yıl için <strong>güncelleme katsayısı</strong> (1 + TÜFE + gelişme hızının %30'u; 2008 öncesi kazançlarda gelişme hızının tamamı) ile çarpılır. Bu araç geçmiş kazançları güncellemez; sizden doğrudan <em>bugünkü değerle</em> ortalama kazancınızı ister. Pratik bir ölçü: çalışma hayatınız boyunca ortalama kaç asgari ücret kazandıysanız, bugünkü asgari ücretin o katı.</p>
     <h3>En düşük aylık ve ek ödeme</h3>
-    <p>Hesaplanan aylık, kanunla belirlenen en düşük emekli aylığının (Temmuz 2026'dan beri 23.552 TL) altında kalırsa fark Hazine'den tamamlanır. Ayrıca her emekli aylığına %4 "ek ödeme" eklenir; bu tutar aylığın üzerine ödenir ama kök aylığa dahil değildir.</p>
+    <p>Kök aylığa %4 "ek ödeme" eklenir. İkisinin toplamı, kanunla belirlenen en düşük ödemenin (Temmuz 2026'dan beri 23.552 TL) altında kalırsa fark Hazine'den tamamlanır. 23.552 TL'ye ek ödeme dahildir; üzerine ayrıca %4 eklenmez (5510 sayılı Kanun ek madde 19).</p>
     <h3>Neden "tahmin"?</h3>
     <p>Kesin hesap, SGK'daki yıl yıl kazanç kayıtlarınızı ve her yılın güncelleme katsayısını gerektirir; 2000 öncesi dönemde ayrıca gösterge tablosu kullanılır. Bu araç o dönem için de ortalama kazanç × ABO yaklaşımını uygular. Sapma genellikle ±%10 içindedir; 2000 öncesi hizmeti uzun olanlarda daha büyük olabilir.</p>
   </section>
 
   <section class="card">
     <h2>Sık sorulan sorular</h2>
-    <details><summary>7.200 günle emekli olursam maaşım ne kadar olur?</summary><p>Günlerin tamamı 2008 sonrasındaysa aylık bağlama oranı %40'tır: ortalama kazancınızın %40'ı. Asgari ücretle çalışmış biri için bu 13.212 TL eder; en düşük aylık 23.552 TL olduğu için fark Hazine'den tamamlanır ve 23.552 TL + %4 ek ödeme alınır.</p></details>
+    <details><summary>7.200 günle emekli olursam maaşım ne kadar olur?</summary><p>Günlerin tamamı 2008 sonrasındaysa aylık bağlama oranı %40'tır: ortalama kazancınızın %40'ı. Asgari ücretle çalışmış biri için bu 13.212 TL eder; %4 ek ödemeyle 13.740 TL olur. En düşük ödeme 23.552 TL olduğu için fark Hazine'den tamamlanır ve ele 23.552 TL geçer.</p></details>
     <details><summary>Fazla prim günü maaşı ne kadar artırır?</summary><p>2008 sonrası sistemde her 360 gün aylık bağlama oranını 2 puan artırır. 9.000 gün %50, 10.800 gün %60 demektir. Aynı günleri yüksek kazançla doldurmak orandan daha etkilidir: oran günle, tutar kazançla büyür.</p></details>
     <details><summary>Son yıllarda yüksek maaş alırsam emekli maaşım yükselir mi?</summary><p>2000 öncesi sistemde son yıllar belirleyiciydi; 2000 sonrası sistemde tüm çalışma hayatının güncellenmiş ortalaması alınır. Son birkaç yıldaki yüksek kazanç ortalamayı ancak kendi gün payı kadar yükseltir.</p></details>
     <details><summary>Emekli olduktan sonra çalışırsam maaşım kesilir mi?</summary><p>SSK emeklisi işçi olarak çalışabilir; aylığı kesilmez, işveren sosyal güvenlik destek primi öder. Bağ-Kur kapsamında çalışırsa da aylık kesilmez (2016'dan beri SGDP kaldırıldı).</p></details>
@@ -221,13 +223,14 @@ const ASGARI = (typeof DONEM !== 'undefined' && DONEM.asg27 && Date.now() >= DON
 const fmt = n => n.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
 const fmt0 = n => n.toLocaleString('tr-TR', {maximumFractionDigits: 0});
 const pct = x => '%' + (x*100).toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
-const parseTR = s => parseFloat(String(s).replace(/\./g,'').replace(',','.')) || 0;
+const parseTR = s => { s = String(s).trim(); return /^\d+\.\d{1,2}$/.test(s) ? +s : parseFloat(s.replace(/\./g,'').replace(',','.')) || 0; };
 
 // ---------- Dönem ABO'ları ----------
-function abo2000(toplamGun, yas){ // 506 s.K. m.61: 5000 gün için %60; ±1 puan/240 gün; 50 yaş üstü her yıl +1; en çok %85
+const YAS_SINIR = {K: 50, E: 55};
+function abo2000(toplamGun, yas, cins){ // 506 s.K. m.61: 5000 gün için %60; ±1 puan/240 gün; kadın 50, erkek 55 yaş üstü her yıl +1; en çok %85
   let o = 60 + Math.floor((toplamGun - 5000) / 240) * 1;
   if (toplamGun < 5000) o = 60 - Math.ceil((5000 - toplamGun) / 240);
-  o += Math.max(0, Math.floor(yas) - 50);
+  o += Math.max(0, Math.floor(yas) - YAS_SINIR[cins]);
   return Math.min(85, Math.max(0, o)) / 100;
 }
 function abo2008oncesi(toplamGun){ // 4447: ilk 3600 gün %3,5/yıl, sonraki 5400 gün %2/yıl, 9000 üstü %1,5/yıl
@@ -236,18 +239,20 @@ function abo2008oncesi(toplamGun){ // 4447: ilk 3600 gün %3,5/yıl, sonraki 540
 }
 function abo2008(toplamGun){ return Math.min(0.90, toplamGun/360*0.02); } // 5510 m.29
 
-function hesapla(kazanc, g1, g2, g3, yas, bakmakla){
+function hesapla(kazanc, g1, g2, g3, yas, bakmakla, cins){
   const toplam = g1 + g2 + g3;
   const K = Math.min(Math.max(kazanc, ASGARI), TAVAN);
-  const a1 = abo2000(toplam, yas), a2 = abo2008oncesi(toplam), a3raw = abo2008(toplam);
+  const a1 = abo2000(toplam, yas, cins), a2 = abo2008oncesi(toplam), a3raw = abo2008(toplam);
   const taban3 = bakmakla ? 0.40 : 0.35;
-  const a3 = Math.max(a3raw, taban3);
+  // 5510 m.55: alt sınır, kişinin kazancının değil prime esas kazanç alt sınırının (asgari ücret) %35/%40'ıdır
+  const a3 = Math.max(a3raw, ASGARI * taban3 / K);
   // kısmi aylıklar: her dönem toplam gün üzerinden hesaplanır, dönemin gün payı alınır
   const k1 = K * a1 * g1 / toplam, k2 = K * a2 * g2 / toplam, k3 = K * a3 * g3 / toplam;
   const kok = k1 + k2 + k3;
-  const odenen = Math.max(kok, EN_DUSUK);
-  const ek = odenen * EK_ODEME;
-  return {K, toplam, a1, a2, a3raw, a3, taban3, k1, k2, k3, kok, odenen, ek, toplamOdeme: odenen + ek, karma: (k1+k2+k3)/K};
+  const ek = kok * EK_ODEME;
+  const toplamOdeme = Math.max(kok + ek, EN_DUSUK); // ek madde 19: en düşük ödeme, ek ödeme dahildir
+  const tamamlama = toplamOdeme - kok - ek;
+  return {K, toplam, a1, a2, a3raw, a3, taban3, k1, k2, k3, kok, ek, tamamlama, toplamOdeme, karma: (k1+k2+k3)/K};
 }
 
 function calc(){
@@ -257,28 +262,30 @@ function calc(){
   const g3 = Math.max(0, Math.round(parseTR(document.getElementById('g3').value)));
   const yas = parseTR(document.getElementById('yas').value) || 60;
   const bakmakla = document.getElementById('bakmakla').checked;
+  const cins = document.getElementById('cins').value, sinir = YAS_SINIR[cins];
   if (!kazanc || g1+g2+g3 === 0) return;
-  const r = hesapla(kazanc, g1, g2, g3, yas, bakmakla);
+  const r = hesapla(kazanc, g1, g2, g3, yas, bakmakla, cins);
 
   const steps = [];
   steps.push(`Ortalama aylık kazanç: <strong>${fmt(r.K)} TL</strong>${r.K !== kazanc ? ' (SGK taban/tavanına çekildi)' : ''}. Toplam prim günü: <strong>${fmt0(r.toplam)}</strong> (${fmt0(g1)} + ${fmt0(g2)} + ${fmt0(g3)}).`);
-  if (g1) steps.push(`2000 öncesi dönem ABO'su: 5.000 gün için %60, ${r.toplam >= 5000 ? `fazla ${fmt0(r.toplam-5000)} gün için +${Math.floor((r.toplam-5000)/240)} puan` : `eksik ${fmt0(5000-r.toplam)} gün için −${Math.ceil((5000-r.toplam)/240)} puan`}${yas > 50 ? `, 50 yaş üstü ${Math.floor(yas)-50} yıl için +${Math.floor(yas)-50} puan` : ''} = <strong>${pct(r.a1)}</strong>. Kısmi aylık: ${fmt(r.K)} × ${pct(r.a1)} × ${fmt0(g1)}/${fmt0(r.toplam)} = <strong>${fmt(r.k1)} TL</strong>.`);
+  if (g1) steps.push(`2000 öncesi dönem ABO'su: 5.000 gün için %60, ${r.toplam >= 5000 ? `fazla ${fmt0(r.toplam-5000)} gün için +${Math.floor((r.toplam-5000)/240)} puan` : `eksik ${fmt0(5000-r.toplam)} gün için −${Math.ceil((5000-r.toplam)/240)} puan`}${yas >= sinir + 1 ? `, ${sinir} yaş üstü ${Math.floor(yas)-sinir} yıl için +${Math.floor(yas)-sinir} puan` : ''} = <strong>${pct(r.a1)}</strong>. Kısmi aylık: ${fmt(r.K)} × ${pct(r.a1)} × ${fmt0(g1)}/${fmt0(r.toplam)} = <strong>${fmt(r.k1)} TL</strong>.`);
   if (g2) steps.push(`2000–2008 dönemi ABO'su: ilk 3.600 gün %3,5/yıl, sonraki %2/yıl, 9.000 üstü %1,5/yıl → toplam ${fmt0(r.toplam)} gün için <strong>${pct(r.a2)}</strong>. Kısmi aylık: ${fmt(r.K)} × ${pct(r.a2)} × ${fmt0(g2)}/${fmt0(r.toplam)} = <strong>${fmt(r.k2)} TL</strong>.`);
-  if (g3) steps.push(`2008 sonrası dönem ABO'su: ${fmt0(r.toplam)} ÷ 360 × %2 = ${pct(r.a3raw)}${r.a3 > r.a3raw ? `; alt sınır ${pct(r.taban3)} uygulandı` : ''} → <strong>${pct(r.a3)}</strong>. Kısmi aylık: ${fmt(r.K)} × ${pct(r.a3)} × ${fmt0(g3)}/${fmt0(r.toplam)} = <strong>${fmt(r.k3)} TL</strong>.`);
+  if (g3) steps.push(`2008 sonrası dönem ABO'su: ${fmt0(r.toplam)} ÷ 360 × %2 = ${pct(r.a3raw)}${r.a3 > r.a3raw ? `; alt sınır (${fmt(ASGARI)} × ${pct(r.taban3)} = ${fmt(ASGARI*r.taban3)} TL) uygulandı` : ''} → <strong>${pct(r.a3)}</strong>. Kısmi aylık: ${fmt(r.K)} × ${pct(r.a3)} × ${fmt0(g3)}/${fmt0(r.toplam)} = <strong>${fmt(r.k3)} TL</strong>.`);
   steps.push(`Kök aylık (kısmi aylıkların toplamı): ${[g1&&fmt(r.k1), g2&&fmt(r.k2), g3&&fmt(r.k3)].filter(Boolean).join(' + ')} = <strong>${fmt(r.kok)} TL</strong>. Karma ABO: ${pct(r.karma)}.`);
-  if (r.odenen > r.kok) steps.push(`Kök aylık en düşük aylığın (${fmt(EN_DUSUK)} TL) altında; fark Hazine'den tamamlanır → <strong>${fmt(r.odenen)} TL</strong>.`);
-  steps.push(`%4 ek ödeme: ${fmt(r.odenen)} × 0,04 = ${fmt(r.ek)} TL. Ele geçecek tahmini tutar: <strong>${fmt(r.toplamOdeme)} TL</strong>.`);
+  steps.push(`%4 ek ödeme: ${fmt(r.kok)} × 0,04 = ${fmt(r.ek)} TL; kök aylıkla birlikte <strong>${fmt(r.kok + r.ek)} TL</strong>.`);
+  if (r.tamamlama > 0) steps.push(`Bu toplam, ek ödeme dahil en düşük ödeme olan ${fmt(EN_DUSUK)} TL'nin altında; ${fmt(r.tamamlama)} TL fark Hazine'den tamamlanır.`);
+  steps.push(`Ele geçecek tahmini tutar: <strong>${fmt(r.toplamOdeme)} TL</strong>.`);
 
-  document.getElementById('result').innerHTML = `<div class="hero"><div class="k">Tahmini emekli aylığı (ek ödeme dahil)</div><div class="v">${fmt(r.toplamOdeme)} TL</div><div class="s">Kök aylık ${fmt(r.kok)} TL · karma bağlama oranı ${pct(r.karma)}${r.odenen > r.kok ? ' · en düşük aylığa tamamlandı' : ''}</div></div>` +
+  document.getElementById('result').innerHTML = `<div class="hero"><div class="k">Tahmini emekli aylığı (ek ödeme dahil)</div><div class="v">${fmt(r.toplamOdeme)} TL</div><div class="s">Kök aylık ${fmt(r.kok)} TL · karma bağlama oranı ${pct(r.karma)}${r.tamamlama > 0 ? ' · en düşük ödemeye tamamlandı' : ''}</div></div>` +
     `<div class="result"><div class="tile"><div class="k">Ortalama kazanç</div><div class="v">${fmt(r.K)} TL</div></div><div class="tile"><div class="k">Toplam prim günü</div><div class="v">${fmt0(r.toplam)}</div></div><div class="tile"><div class="k">Kök aylık</div><div class="v">${fmt(r.kok)} TL</div></div><div class="tile"><div class="k">Ek ödeme (%4)</div><div class="v">${fmt(r.ek)} TL</div></div></div>` +
-    (r.odenen > r.kok ? `<div class="note">Hesaplanan kök aylık (${fmt(r.kok)} TL) en düşük emekli aylığı olan ${fmt(EN_DUSUK)} TL'nin altında; bu durumda en düşük aylık ödenir. Zamlar kök aylığa uygulanır, taban tutar ayrıca güncellenir.</div>` : '') +
+    (r.tamamlama > 0 ? `<div class="note">Kök aylık ve ek ödeme toplamı (${fmt(r.kok + r.ek)} TL) en düşük ödeme olan ${fmt(EN_DUSUK)} TL'nin altında; bu durumda ek ödeme dahil ${fmt(EN_DUSUK)} TL ödenir. Zamlar kök aylığa uygulanır, taban tutar ayrıca güncellenir.</div>` : '') +
     `<div class="note">Bu bir tahmindir. SGK, geçmiş kazançlarınızı yıl yıl güncelleyerek ve 2000 öncesi için gösterge tablosuyla hesaplar; sapma olabilir.</div>` + waBtn();
   document.getElementById('steps').innerHTML = steps.map(s=>`<li>${s}</li>`).join('');
 
   // senaryo tablosu
   const katlar = [1, 1.5, 2, 3, 4, 6, 9];
-  document.getElementById('senaryo').innerHTML = `<thead><tr><th>Ortalama kazanç</th><th class="n">Asgari ücretin katı</th><th class="n">Kök aylık</th><th class="n">Ödenen (taban dahil)</th><th class="n">Ek ödeme dahil</th></tr></thead><tbody>` +
-    katlar.map(k => { const x = hesapla(ASGARI*k, g1, g2, g3, yas, bakmakla); return `<tr${Math.abs(ASGARI*k - r.K) < 1 ? ' class="hl"' : ''}><td>${fmt0(ASGARI*k)} TL</td><td class="n">${k.toLocaleString('tr-TR')}×</td><td class="n">${fmt(x.kok)}</td><td class="n">${fmt(x.odenen)}</td><td class="n"><strong>${fmt(x.toplamOdeme)}</strong></td></tr>`; }).join('') + '</tbody>';
+  document.getElementById('senaryo').innerHTML = `<thead><tr><th>Ortalama kazanç</th><th class="n">Asgari ücretin katı</th><th class="n">Kök aylık</th><th class="n">Ek ödeme dahil</th><th class="n">Ele geçen (en düşük ödeme dahil)</th></tr></thead><tbody>` +
+    katlar.map(k => { const x = hesapla(ASGARI*k, g1, g2, g3, yas, bakmakla, cins); return `<tr${Math.abs(ASGARI*k - r.K) < 1 ? ' class="hl"' : ''}><td>${fmt0(ASGARI*k)} TL</td><td class="n">${k.toLocaleString('tr-TR')}×</td><td class="n">${fmt(x.kok)}</td><td class="n">${fmt(x.kok + x.ek)}</td><td class="n"><strong>${fmt(x.toplamOdeme)}</strong></td></tr>`; }).join('') + '</tbody>';
 }
 
 // giriş yılı + toplam günü dönemlere takvim oranıyla dağıt

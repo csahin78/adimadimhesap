@@ -96,7 +96,7 @@ function paylasMetni(){ const h = document.querySelector('#result .hero'); retur
 function paylas(){ const metin = paylasMetni() + '\n\nHesapla: ' + location.href.split('#')[0]; window.open('https://wa.me/?text=' + encodeURIComponent(metin), '_blank', 'noopener'); }
 const fmt = n => n.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
 const fmt0 = n => n.toLocaleString('tr-TR', {maximumFractionDigits: 0});
-const parseTR = s => parseFloat(String(s).replace(/\./g,'').replace(',','.')) || 0;
+const parseTR = s => { s = String(s).trim(); return /^\d+\.\d{1,2}$/.test(s) ? +s : parseFloat(s.replace(/\./g,'').replace(',','.')) || 0; };
 
 
 // Yıl sonu TÜFE (%). 2026: Ocak–Kasım birikimli (Aralık verisi 4 Ocak 2027'de eklenecek)

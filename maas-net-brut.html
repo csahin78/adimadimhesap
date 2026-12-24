@@ -220,7 +220,7 @@ function vergi(matrah, dilimler){ // kümülatif matraha karşılık gelen topla
   }
   return t;
 }
-function r2(x){ return Math.round(x*100)/100; }
+function r2(x){ return Math.round(x*100 + 1e-4)/100; } // 1e-4: ikilik kayan nokta hatası yarım kuruşu aşağı yuvarlamasın
 
 // Bir ayın hesabı. cum: önceki ayların kümülatif GV matrahı, cumAsg: asgari ücretlinin kümülatif matrahı
 function ayHesap(brut, cum, cumAsg, P, tesvik, bes){
@@ -265,7 +265,7 @@ function yilHesap(tutar, P, tesvik, bes){
 }
 
 const fmt = n => n.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
-function parseTR(s){ return parseFloat(String(s).replace(/\./g,'').replace(',','.')) || 0; }
+const parseTR = s => { s = String(s).trim(); return /^\d+\.\d{1,2}$/.test(s) ? +s : parseFloat(s.replace(/\./g,'').replace(',','.')) || 0; };
 
 function setDir(d){
   dir = d;

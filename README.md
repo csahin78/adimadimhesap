@@ -62,3 +62,9 @@ Analitik: Cloudflare Web Analytics (otomatik enjeksiyon, 14.12.2026) · IndexNow
 - Vergi dilimleri Resmî Gazete'de çıkınca `VERGI_2027` ve `VERGI_2027_KAYNAK` doldurulur; maaş aracında 2027 seçeneği açılır (1 Ocak'tan sonra varsayılan 2027).
 - İşsizlik ve emekli maaşı araçları 1 Ocak 2027'den itibaren tarayıcıda kendiliğinden 2027 tutarını kullanır.
 - Net hesabında SGK (%14) ve işsizlik (%1) kesintileri ayrı ayrı kuruşa yuvarlanır (`donem.k`); 2026 için 28.075,50 TL'yi birebir verir.
+
+## Birim testleri (testler/test_araclar.py)
+- `python3 build.py && python3 -m unittest testler.test_araclar -v`. `yayinla.sh` her yayında çalıştırır; test kalırsa yayın durur.
+- Beklenen değerler araç kodundan değil mevzuat formülünden (Decimal) veya yayımlanmış resmî rakamlardan gelir. Tarih 24.12.2026'ya sabittir; 2027 geçişi ayrı sınıflarda denenir.
+- Oran değişince (TÜFE, kıdem tavanı, asgari ücret, vergi dilimi, stopaj) hem araçtaki parametre hem testteki beklenen değer güncellenir.
+- Araçların asıl kaynağı kökteki `*.html` dosyalarıdır; `uc_arac.py` ilk üretim betiğidir, çalıştırılırsa sonraki düzeltmeleri siler.

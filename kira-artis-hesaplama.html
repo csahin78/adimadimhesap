@@ -151,13 +151,13 @@ const ORANLAR = [
   ["Nisan 2026",  32.82, 30.87, 25.98],
   ["Mart 2026",   33.39, 31.53, 25.60],
   ["Şubat 2026",  33.98, 30.65, 25.39],
-  ["Ocak 2026",   34.88, null,  25.36],
+  ["Ocak 2026",   34.88, 30.89, 25.36],
 ];
 const VERI_AYI = {"Ocak 2027":"Aralık 2026 (4 Ocak 2027'de açıklanacak)"};
 const TUR_AD = {tufe12:"TÜFE 12 aylık ortalaması", tufeY:"yıllık TÜFE", ufe12:"Yİ-ÜFE 12 aylık ortalaması", ort:"TÜFE–ÜFE ortalaması", ozel:"kendi oranınız"};
 const fmt = n => n.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
 const pct = x => '%' + x.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
-const parseTR = s => parseFloat(String(s).replace(/\./g,'').replace(',','.')) || 0;
+const parseTR = s => { s = String(s).trim(); return /^\d+\.\d{1,2}$/.test(s) ? +s : parseFloat(s.replace(/\./g,'').replace(',','.')) || 0; };
 
 document.getElementById('ay').innerHTML = ORANLAR.map((r,i)=>`<option value="${i}"${i===1?' selected':''}>${r[0]}</option>`).join('');
 

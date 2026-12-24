@@ -1,0 +1,393 @@
+"""12 hesaplama aracının birim testleri.
+
+Beklenen değerler araçların kodundan DEĞİL, mevzuattaki formülden (Decimal ile, burada ayrıca yazılmış)
+veya resmî/bağımsız yayımlanmış rakamlardan gelir. Araçlar gerçek tarayıcıda, sabit tarihle çalıştırılır.
+
+Kullanım:  python3 build.py && python3 -m unittest testler.test_araclar -v
+"""
+import functools, http.server, pathlib, re, threading, unittest
+from decimal import Decimal as D, ROUND_HALF_UP
+from playwright.sync_api import sync_playwright
+
+KOK = pathlib.Path(__file__).resolve().parent.parent
+BUGUN = "2026-12-24T09:00:00+03:00"
+K = lambda x: D(x).quantize(D("0.01"), rounding=ROUND_HALF_UP)          # kuruşa yuvarla
+tr = lambda x: f"{K(x):,.2f}".replace(",", "_").replace(".", ",").replace("_", ".")   # 1234.5 → 1.234,50
+sayi = lambda s: D(re.search(r"-?[\d.]+(?:,\d+)?", s).group().replace(".", "").replace(",", "."))
+
+
+class Sessiz(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
+
+
+def setUpModule():
+    global SRV, PW, TARAYICI, ADRES
+    SRV = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Sessiz, directory=str(KOK / "site")))
+    threading.Thread(target=SRV.serve_forever, daemon=True).start()
+    ADRES = f"http://127.0.0.1:{SRV.server_port}/"
+    PW = sync_playwright().start(); TARAYICI = PW.chromium.launch()
+
+
+def tearDownModule():
+    TARAYICI.close(); PW.stop(); SRV.shutdown()
+
+
+class Arac(unittest.TestCase):
+    slug = ""; bugun = BUGUN
+
+    def setUp(self):
+        self.ctx = TARAYICI.new_context(timezone_id="Europe/Istanbul", locale="tr-TR"); self.p = self.ctx.new_page()
+        self.hatalar = []; self.p.on("pageerror", lambda e: self.hatalar.append(str(e)))
+        self.p.clock.set_fixed_time(self.bugun); self.ac()
+
+    def tearDown(self):
+        self.ctx.close(); self.assertEqual(self.hatalar, [], "sayfada JavaScript hatası")
+
+    def ac(self, q=""): self.p.goto(ADRES + self.slug + "/" + q)
+    def js(self, kod, arg=None): return self.p.evaluate(kod, arg)
+
+    def gir(self, **alan):
+        """Alanları doldurur ve aracın kendi olaylarını tetikler."""
+        for i, v in alan.items():
+            self.js("""([i, v]) => { const e = document.getElementById(i);
+                if (e.type === 'checkbox') e.checked = v; else e.value = v;
+                e.dispatchEvent(new Event('input', {bubbles: true})); e.dispatchEvent(new Event('change', {bubbles: true})); }""", [i, v])
+
+    def hero(self): return self.js("() => document.querySelector('#result .hero .v, #sonuc .hero .v, #tiles .tile.main .v').textContent.trim()")
+    def kutular(self): return dict(self.js("() => [...document.querySelectorAll('.tile')].map(t => [t.querySelector('.k').textContent.trim(), t.querySelector('.v').textContent.trim()])"))
+    def tl(self, metin, beklenen): self.assertEqual(sayi(metin), K(beklenen))
+
+
+# ------------------------------------------------------------------ 1) Maaş
+DILIM26 = [(D(190000), D(".15")), (D(400000), D(".20")), (D(1500000), D(".27")), (D(5300000), D(".35")), (None, D(".40"))]
+
+def gv(matrah, dilimler=DILIM26):
+    t = alt = D(0)
+    for ust, oran in dilimler:
+        if matrah <= alt: break
+        t += ((matrah if ust is None else min(matrah, ust)) - alt) * oran; alt = ust or alt
+    return t
+
+def bordro(brut, asg=D(33030), dilimler=DILIM26):
+    """12 ayın neti: GVK 103 tarifesi, GVK 23/18 asgari ücret istisnası, damga ‰7,59, SGK tavanı 9 kat."""
+    brut = D(brut); netler = []; kum = kasg = D(0)
+    pek = min(brut, asg * 9); sgk, iss = K(pek * D(".14")), K(pek * D(".01"))
+    m, masg = brut - sgk - iss, K(asg * D(".85"))
+    for _ in range(12):
+        vergi = max(D(0), (gv(kum + m, dilimler) - gv(kum, dilimler)) - (gv(kasg + masg, dilimler) - gv(kasg, dilimler)))
+        damga = max(D(0), (brut - asg) * D(".00759"))
+        netler.append(K(brut - sgk - iss - K(vergi) - K(damga))); kum += m; kasg += masg
+    return netler
+
+class Maas(Arac):
+    slug = "maas-hesaplama"
+    def aylar(self): return [sayi(x) for x in self.js("() => [...document.querySelectorAll('#tbl tbody tr')].map(r => r.children[8].textContent)")]
+
+    def test_asgari_ucret_resmi_net(self):
+        self.gir(amount="33.030"); self.tl(self.hero(), "28075.50")
+        self.assertEqual(set(self.aylar()), {D("28075.50")}, "asgari ücretlinin neti yıl boyunca sabit olmalı")
+
+    def test_12_ay_bordro(self):
+        for b in ["33030", "40000", "50000", "75000", "100000", "150000", "297270", "350000", "1000000"]:
+            with self.subTest(brut=b):
+                self.gir(amount=tr(b)); self.assertEqual(self.aylar(), bordro(b))
+
+    def test_yayimlanmis_bagimsiz_tablo(self):   # referandom.com 2026 tablosu: Ocak ve Aralık neti (tam TL)
+        for b, ocak, aralik in [(40000, 33058, 32202), (50000, 40208, 36511), (75000, 58080, 51834), (100000, 75953, 67157)]:
+            with self.subTest(brut=b):
+                self.gir(amount=tr(b)); a = self.aylar()
+                self.assertEqual((round(a[0]), round(a[11])), (ocak, aralik))
+
+    def test_netten_brute_tutarli(self):
+        for net in ["28075.50", "40000", "60000", "120000", "300000"]:
+            with self.subTest(net=net):
+                self.ac(f"?net={net}"); brut = sayi(self.kutular()["Brüt maaş"]); ocak = bordro(brut)[0]
+                self.assertTrue(D(0) <= ocak - D(net) <= D("0.02"), f"{net} → {brut} → {ocak}")
+
+    def test_isveren_maliyeti(self):
+        for t, oran in [("5", ".1675"), ("2", ".1975"), ("0", ".2175")]:
+            with self.subTest(tesvik=t):
+                self.gir(tesvik=t, amount="50.000"); self.tl(self.kutular()["İşverene maliyet"], 50000 * (1 + D(oran) + D(".02")))
+
+
+class Maas2027(Arac):
+    """Vergi dilimleri donem.py'ye girildiğinde açılacak 2027 seçeneğinin provası (dilimler deneme değeridir)."""
+    slug = "maas-hesaplama"; bugun = "2027-01-05T09:00:00+03:00"
+    D27 = [(D(240000), D(".15")), (D(500000), D(".20")), (D(1900000), D(".27")), (D(6700000), D(".35")), (None, D(".40"))]
+    def ac(self, q=""):
+        def degistir(route):
+            r = route.fetch(); g = r.text(); y = re.sub(r'"vergi27": (null|\[.*?\]\])', '"vergi27": [[240000,0.15],[500000,0.2],[1900000,0.27],[6700000,0.35],[null,0.4]]', g, count=1)
+            assert y != g or "240000" in g, "DONEM tanımı bulunamadı"; route.fulfill(response=r, body=y)
+        self.p.route("**/maas-hesaplama/**", degistir); super().ac(q)
+    def test_2027_varsayilan_ve_dogru(self):
+        self.assertEqual(self.js("() => document.getElementById('year').value"), "2027")
+        for b in ["42966", "60000", "150000", "400000"]:
+            with self.subTest(brut=b):
+                self.gir(amount=tr(b)); self.assertEqual([sayi(x) for x in self.js("() => [...document.querySelectorAll('#tbl tbody tr')].map(r => r.children[8].textContent)")], bordro(b, D(42966), self.D27))
+
+
+# ------------------------------------------------------------------ 2) Ocak 2027 zammı
+TUFE = [D(x) for x in ("1.78", "1.84", "1.84", "2.58", "1.11")]          # TÜİK Temmuz–Kasım 2026
+
+def bilesik(*o):
+    k = D(1)
+    for x in o: k *= 1 + D(x) / 100
+    return k
+
+class Zam(Arac):
+    slug = "ocak-2027-zam-hesaplama"
+    def test_ssk_bagkur(self):
+        for a in ["0,79", "1", "2,5"]:
+            with self.subTest(aralik=a):
+                z = bilesik(*TUFE, a.replace(",", ".")); self.gir(maas="30.000", aralik=a)
+                self.tl(self.hero(), (z - 1) * 100); self.tl(self.kutular()["Yeni aylık"], 30000 * z)
+    def test_memur(self):
+        for a in ["0,79", "2"]:
+            with self.subTest(aralik=a):
+                self.ac("?grup=memur"); self.gir(maas="60.000", aralik=a)
+                z = max(D(1), bilesik(*TUFE, a.replace(",", ".")) / D("1.07")) * D("1.05")
+                self.tl(self.hero(), (z - 1) * 100); self.tl(self.kutular()["Yeni maaş"], 60000 * z)
+    def test_asgari_ucret_2027_resmi(self):
+        self.ac("?grup=asgari"); self.tl(self.hero(), "36521.10")
+        metin = self.js("() => document.getElementById('senaryo').innerText")
+        for t in ["42.966,00", "36.521,10", "51.022,13", "52.311,11", "386.694,00"]: self.assertIn(t, metin)
+    def test_ozel_sektor(self):
+        self.ac("?grup=ozel"); self.gir(ozelTur="ozel", ozelOran="35", maas="50.000"); self.tl(self.kutular()["Yeni maaş"], 67500)
+        self.gir(ozelTur="yillik", aralik="1"); self.tl(self.hero(), (bilesik("28.94", 1) - 1) * 100)
+
+
+# ------------------------------------------------------------------ 3) Ne zaman emekli olurum
+class Emeklilik(Arac):
+    slug = "ne-zaman-emekli-olurum"
+    def hesap(self, cins, dogum, giris, prim, calisiyor="1"):
+        self.js("c => setSex(c)", cins); self.gir(prim=str(prim), calisma=calisiyor, dogum=dogum, giris=giris); return self.hero()
+    def gerekli_prim(self): return self.js("() => document.getElementById('result').innerText.match(/Prim günü: ([\\d.]+)/)[1]")
+
+    def test_eyt_prim_tablosu(self):             # 506 geçici 81: giriş tarihi sınırlarının iki yanı
+        E = [("23.11.1980", 5000), ("24.11.1980", 5075), ("23.05.1982", 5075), ("24.05.1982", 5150), ("23.11.1983", 5150), ("24.11.1983", 5225),
+             ("24.05.1985", 5300), ("24.11.1986", 5375), ("24.05.1988", 5450), ("24.11.1989", 5525), ("24.05.1991", 5600), ("24.11.1992", 5675),
+             ("24.05.1994", 5750), ("24.11.1995", 5825), ("24.05.1997", 5900), ("23.11.1998", 5900), ("24.11.1998", 5975), ("08.09.1999", 5975)]
+        Kd = [("23.05.1985", 5000), ("24.05.1985", 5075), ("24.05.1986", 5150), ("24.05.1987", 5225), ("24.05.1988", 5300), ("24.05.1989", 5375),
+              ("24.05.1990", 5450), ("24.05.1991", 5525), ("24.05.1992", 5600), ("24.05.1993", 5675), ("24.05.1994", 5750), ("24.05.1995", 5825),
+              ("24.05.1996", 5900), ("23.05.1997", 5900), ("24.05.1997", 5975), ("08.09.1999", 5975)]
+        for c, liste in (("E", E), ("K", Kd)):
+            for t, gun in liste:
+                with self.subTest(cins=c, giris=t):
+                    self.hesap(c, "01.01.1960", t, 9000); self.assertEqual(self.gerekli_prim(), f"{gun:,}".replace(",", "."))
+
+    def test_eyt_sartlari_dolmus(self): self.assertIn("Şartlarınız dolmuş", self.hesap("E", "01.01.1975", "01.06.1995", 6000))
+    def test_eyt_18_yas_kurali(self):            # 16 yaşında giriş: 25 yıl 18 yaştan sayılır → 01.03.2028
+        self.assertIn("01 Mart 2028", self.hesap("E", "01.03.1985", "01.06.1999", 7000).replace("1 Mart", "01 Mart").replace("001", "01"))
+    def test_1999_2008_yas(self):
+        self.assertIn("2038", self.hesap("E", "15.06.1978", "10.01.2005", 7000)); self.assertIn("2036", self.hesap("K", "15.06.1978", "10.01.2005", 7000))
+    def test_2008_sonrasi_kademe(self):          # 5510 m.28: 2035'e kadar 58/60, 2036-37'de 59/61 ... üst sınır 65
+        T = {("K", 2035): 58, ("K", 2036): 59, ("K", 2039): 60, ("K", 2041): 61, ("K", 2043): 62, ("K", 2045): 63, ("K", 2047): 64, ("K", 2048): 65,
+             ("E", 2035): 60, ("E", 2036): 61, ("E", 2039): 62, ("E", 2041): 63, ("E", 2043): 64, ("E", 2044): 65}
+        for (c, y), yas in T.items():
+            with self.subTest(cins=c, yil=y):
+                self.assertEqual(self.js("([c, y]) => Y2008[7200][c].find(r => y <= r[0])[1]", [c, y]), yas)
+                self.assertEqual(self.js("([c, y]) => Y2008[5400][c].find(r => y <= r[0])[1]", [c, y]), min(65, yas + 3))
+    def test_donem_sinirlari(self):
+        for t, d in [("08.09.1999", "EYT"), ("09.09.1999", "9 Eylül 1999"), ("30.04.2008", "9 Eylül 1999"), ("01.05.2008", "1 Mayıs 2008")]:
+            with self.subTest(giris=t):
+                self.hesap("E", "01.01.1980", t, 3000); self.assertIn(d, self.js("() => document.querySelector('#result .hero .k').textContent"))
+    def test_prim_noktali_yazilabilir(self):     # 7.000 yazan kullanıcı 7 gün değil 7000 gün kastediyor
+        self.hesap("E", "15.06.1978", "10.01.2005", "7000"); a = self.js("() => document.getElementById('result').innerText")
+        self.p.fill("#prim", "7.000"); self.assertEqual(self.js("() => document.getElementById('result').innerText"), a)
+    def test_eksik_prim_ay_sonu(self):           # 31 Aralık + 2 ay = 28 Şubat (3 Mart değil)
+        self.assertEqual(self.js("() => { const t = addMonths(new Date(2026, 11, 31), 2); return [t.getFullYear(), t.getMonth() + 1, t.getDate()]; }"), [2027, 2, 28])
+
+
+# ------------------------------------------------------------------ 4) Emekli maaşı tahmini
+class EmekliMaasi(Arac):
+    slug = "emekli-maasi-hesaplama"; ASG, TABAN = D(33030), D(23552)
+    def hesap(self, kazanc, g1, g2, g3, yas=60, bakmakla=False, cins="E"):
+        self.gir(kazanc=tr(kazanc), g1=str(g1), g2=str(g2), g3=str(g3), yas=str(yas), bakmakla=bakmakla)
+        if self.js("() => !!document.getElementById('cins')"): self.gir(cins=cins)
+        return self.kutular()["Kök aylık"], self.hero()
+    def odenen(self, kok): return max(K(kok) * D("1.04"), self.TABAN)     # 5510 ek m.19: 23.552 TL ek ödeme DAHİL
+
+    def test_2008_sonrasi_yuzde_2(self):         # 5510 m.29
+        kok, od = self.hesap(100000, 0, 0, 9000); self.tl(kok, 100000 * D(".50")); self.tl(od, 52000)
+    def test_abo_ust_sinir_90(self): self.tl(self.hesap(100000, 0, 0, 18000)[0], 90000)
+    def test_2000_2008_donemi(self):             # 4447: 3600 g × %3,5; 5400 g × %2; üstü %1,5 (360 günde)
+        self.tl(self.hesap(80000, 0, 9720, 0)[0], 80000 * (D(35) + 30 + 3) / 100)
+    def test_2000_oncesi_kadin_50_erkek_55(self):  # 506 m.61: 5000 günde %60, her 240 gün +1, kadın 50 / erkek 55 yaş üstü her yıl +1
+        self.tl(self.hesap(60000, 5480, 0, 0, yas=60, cins="K")[0], 60000 * D(".72"))
+        self.tl(self.hesap(60000, 5480, 0, 0, yas=60, cins="E")[0], 60000 * D(".67"))
+    def test_2000_oncesi_ust_sinir_85(self): self.tl(self.hesap(60000, 12000, 0, 0, yas=65, cins="K")[0], 51000)
+    def test_karma_donem(self):
+        t, k = D(8000), D(90000); g = [D(2000), D(3000), D(3000)]
+        a1 = D(60 + 3000 // 240 + 5) / 100; a2 = (35 + D(4400) / 360 * 2) / 100; a3 = t / 360 * 2 / 100
+        self.tl(self.hesap(k, *map(int, g), yas=60, cins="E")[0], k * (a1 * g[0] + a2 * g[1] + a3 * g[2]) / t)
+    def test_alt_sinir_asgari_kazanctan(self):   # 5510 m.55: %35/%40 alt sınır, kişinin değil prime esas ALT SINIR kazancın yüzdesidir
+        self.tl(self.hesap(99090, 0, 0, 5400)[0], 99090 * D(".30"))
+        self.tl(self.hesap(33030, 0, 0, 5400)[0], 33030 * D(".35")); self.tl(self.hesap(33030, 0, 0, 5400, bakmakla=True)[0], 33030 * D(".40"))
+    def test_en_dusuk_aylik_ek_odeme_dahil(self):
+        for kz, gun in [(33030, 7200), (45000, 7200), (56000, 7200), (57000, 7200), (80000, 7200)]:
+            with self.subTest(kazanc=kz):
+                kok, od = self.hesap(kz, 0, 0, gun); self.tl(od, self.odenen(D(kz) * D(".40")))
+    def test_kazanc_tavani(self): self.tl(self.hesap(500000, 0, 0, 9000)[0], 297270 * D(".50"))
+
+
+# ------------------------------------------------------------------ 5) Kıdem ve ihbar
+class Kidem(Arac):
+    slug = "kidem-tazminati-hesaplama"
+    def hesap(self, giris, cikis, brut="50.000", ek="0", fesih="isveren", dilim="0.15"):
+        self.gir(brut=brut, ek=ek, fesih=fesih, dilim=dilim, giris=giris, cikis=cikis); return self.kutular()
+    def test_tam_yil(self):
+        k = self.hesap("01.01.2016", "31.12.2025"); self.assertEqual(k["Çalışma süresi"], "10 yıl 0 ay 0 gün")
+        self.tl(k["Net kıdem tazminatı"], 500000 - K(500000 * D(".00759")))
+    def test_tavan_donemleri(self):              # Hazine ve Maliye Bakanlığı genelgeleri
+        for cikis, tavan in [("31.12.2026", "73729.87"), ("30.06.2026", "64948.77"), ("31.12.2025", "53919.68"), ("30.06.2025", "46655.43"), ("31.12.2024", "41828.42")]:
+            with self.subTest(cikis=cikis):
+                g = "01.01.2020" if cikis.startswith("31.12") else "01.07.2019"; yil = int(cikis[-4:]) - int(g[-4:]) + (1 if cikis.startswith("31.12") else 0)
+                b = K(D(tavan) * yil); self.tl(self.hesap(g, cikis, brut="200.000")["Net kıdem tazminatı"], b - K(b * D(".00759")))
+    def test_yil_ay_gun(self):
+        k = self.hesap("15.03.2020", "24.09.2026"); self.assertEqual(k["Çalışma süresi"], "6 yıl 6 ay 10 gün")
+        b = K(D(50000) * 6) + K(D(50000) * 6 / 12) + K(D(50000) * 10 / 365); self.tl(k["Net kıdem tazminatı"], b - K(b * D(".00759")))
+    def test_ay_sonu_girisi_negatif_gun_vermez(self):
+        for g, c in [("31.01.2025", "28.02.2026"), ("30.01.2024", "28.02.2026"), ("31.08.2024", "30.09.2026"), ("31.12.2023", "01.03.2026")]:
+            with self.subTest(giris=g, cikis=c): self.assertNotIn("-", self.hesap(g, c)["Çalışma süresi"])
+    def test_bir_yil_sarti(self):
+        self.assertEqual(self.hesap("02.01.2026", "31.12.2026")["Net kıdem tazminatı"], "—"); self.assertNotEqual(self.hesap("01.01.2026", "31.12.2026")["Net kıdem tazminatı"], "—")
+    def test_ihbar_sureleri(self):               # 4857 m.17: <6 ay 2 hafta; 6 ay–1,5 yıl 4; 1,5–3 yıl 6; 3 yıldan FAZLA 8
+        for c, gun in [("29.06.2023", 14), ("30.06.2023", 28), ("30.06.2024", 28), ("01.07.2024", 42), ("31.12.2025", 42), ("01.01.2026", 56)]:
+            with self.subTest(cikis=c):
+                b = K(D(50000) / 30 * gun); self.tl(self.hesap("01.01.2023", c)["Net ihbar tazminatı"], b - K(b * D(".15")) - K(b * D(".00759")))
+    def test_istifa_ve_hakli_fesih(self):
+        k = self.hesap("01.01.2016", "31.12.2025", fesih="istifa"); self.assertEqual((k["Net kıdem tazminatı"], k["Net ihbar tazminatı"]), ("—", "—"))
+        secenek = self.js("() => [...document.getElementById('fesih').options].map(o => o.value)"); hakli = [s for s in secenek if s not in ("isveren", "isveren-ihbarli", "istifa")]
+        for f in hakli + ["isveren-ihbarli"]:
+            k = self.hesap("01.01.2016", "31.12.2025", fesih=f); self.assertNotEqual(k["Net kıdem tazminatı"], "—"); self.assertEqual(k["Net ihbar tazminatı"], "—")
+
+
+# ------------------------------------------------------------------ 6) Kredi
+class Kredi(Arac):
+    slug = "kredi-hesaplama"
+    def test_taksit(self):
+        for tur, P, f, n in [("ihtiyac", 100000, "2.99", 12), ("ihtiyac", 400000, "3.40", 24), ("tasit", 750000, "3.5", 36), ("konut", 3000000, "2.5", 120), ("ihtiyac", 60000, "0", 12)]:
+            with self.subTest(tur=tur, tutar=P):
+                r = D(f) / 100 * (1 if tur == "konut" else D("1.30")); t = D(P) * r * (1 + r) ** n / ((1 + r) ** n - 1) if r else D(P) / n
+                self.ac(f"?tutar={P}&tur={tur}&vade={n}&faiz={f}")
+                if f == "0": self.js("() => { sen[0].faiz = 0; calc(); }")
+                self.tl(self.hero(), t)
+    def test_odeme_plani_kapaniyor(self):
+        r = self.js("() => { const r = hesapla({tutar: 250000, faiz: 3.59, vade: 36, tur: 'ihtiyac', ucret: 1250}); return {ap: r.plan.reduce((a, x) => a + x.anapara, 0), kalan: r.plan[35].kalan, top: r.taksit*36, par: 250000 + r.topFaiz + r.topKkdf + r.topBsmv, kk: r.topKkdf / r.topFaiz}; }")
+        self.assertAlmostEqual(r["ap"], 250000, 4); self.assertAlmostEqual(r["kalan"], 0, 4); self.assertAlmostEqual(r["top"], r["par"], 2); self.assertAlmostEqual(r["kk"], .15, 8)
+    def test_tahsis_ucreti_binde_5(self): self.assertEqual(self.js("() => hesapla({tutar: 100000, faiz: 3, vade: 12, tur: 'ihtiyac', ucret: 9999}).ucret"), 500)
+    def test_noktali_faiz(self):                 # 2.99 yazılırsa %299 değil %2,99
+        self.p.fill("#sen0 .f:nth-of-type(3) input", "2.99"); self.p.keyboard.press("Tab"); r = D("0.0299") * D("1.30")
+        self.tl(self.hero(), 100000 * r * (1 + r) ** 12 / ((1 + r) ** 12 - 1))
+
+
+# ------------------------------------------------------------------ 7) Mevduat
+class Mevduat(Arac):
+    slug = "mevduat-faizi-hesaplama"
+    def test_net_getiri_ve_stopaj(self):         # 10041 s. CB Kararı
+        for tur, gun, s in [("tl", 32, ".175"), ("tl", 180, ".175"), ("tl", 181, ".15"), ("tl", 365, ".15"), ("tl", 366, ".10"), ("doviz", 92, ".25"), ("altin", 92, ".15")]:
+            with self.subTest(tur=tur, gun=gun):
+                net = D(250000) * 40 / 100 * gun / 365 * (1 - D(s)); self.js("([t, g]) => { sen = [{tutar: 250000, faiz: 40, gun: g, tur: t}]; render(); }", [tur, gun]); self.tl(self.hero(), net)
+    def test_bilesik_yillik(self):
+        d = D(40) / 100 * 32 / 365 * D(".825"); y = self.js("() => hesapla({tutar: 100000, faiz: 40, gun: 32, tur: 'tl'}).yillikBilesik")
+        self.assertAlmostEqual(y, float(1 + d) ** (365 / 32) - 1, 10)
+
+
+# ------------------------------------------------------------------ 8) Kira
+class Kira(Arac):
+    slug = "kira-artis-hesaplama"
+    def sec(self, ay, **a): i = self.js("a => ORANLAR.findIndex(r => r[0] === a)", ay); self.gir(ay=str(i), **a)
+    def test_yasal_tavan(self):
+        for ay, o in [("Aralık 2026", "31.13"), ("Kasım 2026", "31.23"), ("Temmuz 2026", "32.03"), ("Ocak 2026", "34.88")]:
+            with self.subTest(ay=ay): self.sec(ay, kira="20.000", tur="tufe12", sozlesme=""); self.tl(self.hero(), 20000 * (1 + D(o) / 100))
+    def test_sozlesme_orani_dusukse_o_uygulanir(self): self.sec("Aralık 2026", kira="20.000", tur="tufe12", sozlesme="25"); self.tl(self.hero(), 25000)
+    def test_tavan_asilamaz(self):               # TBK 344
+        self.sec("Aralık 2026", kira="20.000", tur="ozel", ozel="50", sozlesme=""); self.tl(self.hero(), 20000 * D("1.3113"))
+        self.sec("Aralık 2026", kira="20.000", tur="tufe12", sozlesme="40"); self.tl(self.hero(), 20000 * D("1.3113"))
+    def test_aciklanmamis_ay(self): self.sec("Ocak 2027", kira="20.000", tur="tufe12"); self.assertIn("henüz açıklanmadı", self.hero())
+    def test_yillik_tufe_tablosu_tam(self): self.assertEqual(self.js("() => ORANLAR.slice(1).filter(r => r.some(x => x === null)).map(r => r[0])"), [])
+
+
+# ------------------------------------------------------------------ 9) Yıllık izin
+class Izin(Arac):
+    slug = "yillik-izin-hesaplama"
+    def hesap(self, giris, yas="35", kullanilan="0", yeralti="0", brut="60.000"):
+        self.gir(yas=yas, kullanilan=kullanilan, yeralti=yeralti, brut=brut, giris=giris); return self.kutular()
+    def test_kidem_basamaklari(self):            # 4857 m.53: 1–5 yıl (5 dahil) 14; 5'ten fazla 15'ten az 20; 15 (dahil) ve üstü 26
+        for y, g in [(1, 14), (5, 14), (6, 20), (14, 20), (15, 26), (25, 26)]:
+            with self.subTest(yil=y): self.assertEqual(self.hesap(f"24.12.{2026 - y}")["Bu yılki izin hakkı"], f"{g} gün")
+    def test_yas_siniri_18_ve_50_dahil(self):    # "onsekiz ve daha küçük", "elli ve daha yukarı" en az 20 gün
+        for yas, g in [("18", 20), ("19", 14), ("49", 14), ("50", 20), ("55", 20)]:
+            with self.subTest(yas=yas): self.assertEqual(self.hesap("24.12.2025", yas=yas)["Bu yılki izin hakkı"], f"{g} gün")
+    def test_yas_her_hak_edis_yilinda_ayri(self):  # 52 yaşında, 4 yıllık: 49 yaşındaki ilk hak 14, sonraki üçü 20
+        self.assertEqual(self.hesap("24.12.2022", yas="52")["Toplam hak edilen"], "74 gün")
+    def test_toplam_ve_ucret(self):              # 8 dolu yıl: 5×14 + 3×20 = 130; 40 kullanılmış → 90 gün
+        k = self.hesap("15.03.2018", kullanilan="40"); self.assertEqual((k["Toplam hak edilen"], self.hero()), ("130 gün", "90 iş günü")); self.tl(k["Kullanılmayan izin ücreti"], 60000 / D(30) * 90)
+    def test_yer_alti(self): self.assertEqual(self.hesap("24.12.2024", yeralti="4")["Bu yılki izin hakkı"], "18 gün")
+    def test_yil_dolmadan_hak_yok(self): self.hesap("25.12.2025"); self.assertIn("Aralık 2026", self.hero())
+
+
+# ------------------------------------------------------------------ 10) Fazla mesai
+class Mesai(Arac):
+    slug = "fazla-mesai-hesaplama"
+    def test_kalemler(self):                     # 4857 m.41, 46, 47
+        self.gir(brut="45.000", haftalik="45", fazla="10", fazlaSure="4", haftaTatili="1", genelTatil="2"); k = self.kutular()
+        self.tl(k["Fazla çalışma (%50)"], 3000); self.tl(k["Fazla süreli (%25)"], 1000); self.tl(k["Hafta tatili"], 2250); self.tl(k["Genel tatil"], 3000); self.tl(self.hero(), 9250)
+    def test_asgari_ucret_saati(self): self.gir(brut="33.030", fazla="1", fazlaSure="0"); self.tl(self.hero(), "220.20")
+    def test_yarim_saat_nokta_ve_virgul(self):
+        for v in ["7,5", "7.5"]:
+            with self.subTest(yazim=v): self.gir(brut="45.000", fazla=v, fazlaSure="0"); self.tl(self.hero(), 2250)
+    def test_haftalik_sure_alani_etkili(self):   # 45'ten az sürede alternatif bölen (haftalık × 5) bilgisi görünmeli
+        self.gir(brut="45.000", haftalik="40", fazla="0", fazlaSure="8"); self.tl(self.hero(), 2000)
+        m = self.js("() => document.getElementById('steps').innerText"); self.assertIn("40 × 5 = 200", m); self.assertIn("2.250,00 TL", m)
+        self.gir(haftalik="45"); self.assertNotIn("× 5 =", self.js("() => document.getElementById('steps').innerText"))
+
+
+# ------------------------------------------------------------------ 11) İşsizlik maaşı
+class Issizlik(Arac):
+    slug = "issizlik-maasi-hesaplama"; asg = D(33030)
+    def test_taban_tavan_ve_oran(self):          # 4447 m.50: %40; tavan brüt asgarinin %80'i; damga ‰7,59
+        for b in ["33030", "45000", "66060", "150000"]:
+            with self.subTest(brut=b):
+                o = min(D(b) * D(".40"), self.asg * D(".80")); self.gir(brut=tr(b), prim="1080"); self.tl(self.hero(), o * (1 - D(".00759")))
+    def test_resmi_rakamlar_2026(self):
+        self.gir(brut="33.030"); self.tl(self.hero(), "13111.72"); self.gir(brut="200.000"); self.tl(self.hero(), "26223.44")
+    def test_sure(self):
+        for p, g in [("600", 180), ("899", 180), ("900", 240), ("1079", 240), ("1080", 300)]:
+            with self.subTest(prim=p): self.gir(prim=p); self.assertEqual(self.kutular()["Süre"], f"{g} gün")
+    def test_hak_dogmayan_haller(self):
+        self.gir(prim="599"); self.assertIn("hakkı doğmuyor", self.hero()); self.gir(prim="900", kesintisiz="0"); self.assertIn("hakkı doğmuyor", self.hero())
+        self.gir(kesintisiz="1"); self.js("() => { document.getElementById('fesih').selectedIndex = 2; calc(); }"); self.assertIn("hakkı doğmuyor", self.hero())
+
+class Issizlik2027(Arac):                         # 1 Ocak 2027'de araç kendiliğinden yeni asgari ücrete geçer
+    slug = "issizlik-maasi-hesaplama"; bugun = "2027-01-01T00:05:00+03:00"
+    def test_yeni_tavan(self): self.gir(brut="200.000"); self.tl(self.hero(), D(42966) * D(".80") * (1 - D(".00759")))
+
+
+# ------------------------------------------------------------------ 12) Enflasyon / alım gücü
+ENF = {2016: "8.53", 2017: "11.92", 2018: "20.30", 2019: "11.84", 2020: "14.60", 2021: "36.08", 2022: "64.27", 2023: "64.77", 2024: "44.38", 2025: "30.89", 2026: "28.94"}
+
+class Enflasyon(Arac):
+    slug = "enflasyon-hesaplama"
+    def test_ileri(self): self.gir(tutar="1.000", bas="2015", bit="2026"); self.tl(self.hero(), 1000 * bilesik(*ENF.values()))
+    def test_geri(self): self.gir(tutar="10.000", bas="2026", bit="2020"); self.tl(self.hero(), 10000 / bilesik(*[ENF[y] for y in range(2021, 2027)]))
+    def test_tek_yil(self): self.gir(tutar="100", bas="2024", bit="2025"); self.tl(self.hero(), "130.89")
+    def test_ayni_yil(self): self.gir(tutar="500", bas="2020", bit="2020"); self.tl(self.hero(), 500)
+    def test_tufe_verileri_birbiriyle_tutarli(self):  # Ocak–Kasım birikimli × Aralık 2025 ≈ Kasım yıllığı %30,08 (Aralık 2025 aylık %0,89)
+        self.assertAlmostEqual(float((bilesik("28.94", "0.89") - 1) * 100), 30.08, delta=0.02)
+
+
+# ------------------------------------------------------------------ Ortak: sayı okuma
+class SayiOkuma(Arac):
+    slug = "maas-hesaplama"
+    def test_tum_araclarda_parseTR(self):
+        B = {"50.000": 50000, "50000": 50000, "1.234.567,89": 1234567.89, "2,99": 2.99, "2.99": 2.99, "7.5": 7.5, "0.79": 0.79, "36.521,10": 36521.10, "": 0, "abc": 0}
+        for s in ["maas-hesaplama", "ocak-2027-zam-hesaplama", "emekli-maasi-hesaplama", "kidem-tazminati-hesaplama", "kredi-hesaplama", "mevduat-faizi-hesaplama",
+                  "kira-artis-hesaplama", "yillik-izin-hesaplama", "fazla-mesai-hesaplama", "issizlik-maasi-hesaplama", "enflasyon-hesaplama"]:
+            self.p.goto(ADRES + s + "/")
+            for g, b in B.items():
+                with self.subTest(arac=s, girdi=g): self.assertAlmostEqual(self.js("g => parseTR(g)", g), b, 6)
+
+
+if __name__ == "__main__":
+    unittest.main()

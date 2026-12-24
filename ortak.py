@@ -9,7 +9,7 @@ function paylasMetni(){ const h = document.querySelector('#result .hero'); retur
 function paylas(){ const metin = paylasMetni() + '\\n\\nHesapla: ' + location.href.split('#')[0]; window.open('https://wa.me/?text=' + encodeURIComponent(metin), '_blank', 'noopener'); }
 const fmt = n => n.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
 const fmt0 = n => n.toLocaleString('tr-TR', {maximumFractionDigits: 0});
-const parseTR = s => parseFloat(String(s).replace(/\\./g,'').replace(',','.')) || 0;
+const parseTR = s => { s = String(s).trim(); return /^\\d+\\.\\d{1,2}$/.test(s) ? +s : parseFloat(s.replace(/\\./g,'').replace(',','.')) || 0; };
 """
     faq_html = "".join(f"<details><summary>{q}</summary><p>{a}</p></details>" for q, a in faq)
     return f"""<!DOCTYPE html>

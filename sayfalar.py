@@ -197,7 +197,7 @@ def kira_sayfalari(page, SITE):
 # ---------------- Kıdem: çalışma yılına göre sayfalar ----------------
 KIDEM_TAVAN = 73729.87; DAMGA = 0.00759
 KIDEM_YILLAR = [1,2,3,4,5,6,7,8,9,10,12,15,20,25,30]
-def ihbar_gun(yil): return 14 if yil < 0.5 else 28 if yil < 1.5 else 42 if yil < 3 else 56
+def ihbar_gun(yil): return 14 if yil < 0.5 else 28 if yil <= 1.5 else 42 if yil <= 3 else 56  # 4857 m.17: 8 hafta "üç yıldan fazla" için
 
 def kidem_sayfalari(page, SITE):
     urls = []
@@ -213,7 +213,7 @@ def kidem_sayfalari(page, SITE):
         body = f"""<h1>{n} yıl çalışan ne kadar kıdem tazminatı alır?</h1>
 <p class="sub">{n} tam yıl çalışıp kıdem tazminatına hak kazanan işçiye, her yıl için bir aylık giydirilmiş brüt ücret ödenir: <strong>{n} × aylık brüt ücret</strong>. Aylık ücret Temmuz–Aralık 2026 tavanı olan {fmt(KIDEM_TAVAN)} TL'yi aşıyorsa hesap tavan üzerinden yapılır. Tek kesinti binde 7,59 damga vergisidir.</p>
 <section class="card"><h2>Ücrete göre {n} yıllık kıdem tazminatı</h2><div class="scroll"><table><thead><tr><th>Aylık brüt ücret</th><th class=n>Brüt kıdem</th><th class=n>Net kıdem</th><th class=n>İhbar tazminatı ({ihbar_gun(n)} gün, brüt)</th></tr></thead><tbody>{rows}</tbody></table></div>
-<p class="small">İhbar tazminatı yalnızca işveren ihbar süresi kullandırmadan çıkardığında ödenir; gelir vergisi ve damga vergisi kesilir. Kıdem süresi {n} yıl olan işçinin ihbar süresi {ihbar_gun(n)//7} haftadır.</p>
+<p class="small">İhbar tazminatı yalnızca işveren ihbar süresi kullandırmadan çıkardığında ödenir; gelir vergisi ve damga vergisi kesilir. Kıdem süresi {n} yıl olan işçinin ihbar süresi {ihbar_gun(n)//7} haftadır{'; üç yıl aşılınca 8 haftaya çıkar' if n == 3 else ''}.</p>
 <p><a style="display:inline-block;margin-top:6px;border:1px solid var(--accent);border-radius:999px;padding:8px 14px;color:var(--accent);text-decoration:none" href="/kidem-tazminati-hesaplama/?yil={n}">Kendi tarihlerim ve ücretimle hesapla</a></p></section>
 <section class="card"><h2>Örnek: {fmt0(ornek)} TL brüt ücretle {n} yıl</h2><ol class="steps">
 <li>Giydirilmiş aylık ücret {fmt(ornek)} TL, tavanın ({fmt(KIDEM_TAVAN)} TL) altında; hesap ücret üzerinden.</li>

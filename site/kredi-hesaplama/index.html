@@ -89,6 +89,7 @@
   footer .copy{max-width:1040px;margin:18px auto 0;font-size:.8rem}
 
   header .wrap{position:relative}
+  input[type=checkbox]{width:auto;flex:none}
   .mnav{display:none;border:0!important;padding:0!important;margin:0!important;background:none}
   .mnav summary{list-style:none;display:flex;align-items:center;gap:6px;cursor:pointer;color:var(--text);font-size:.92rem;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
   .mnav summary::-webkit-details-marker{display:none}
@@ -213,8 +214,8 @@ const TUR = { ihtiyac:{ad:'İhtiyaç', kkdf:0.15, bsmv:0.15}, tasit:{ad:'Taşıt
 const fmt = n => n.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
 const fmt0 = n => n.toLocaleString('tr-TR', {maximumFractionDigits: 0});
 const pct = x => '%' + (x*100).toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 3});
-const parseTR = s => parseFloat(String(s).replace(/\./g,'').replace(',','.')) || 0;
-const r2 = x => Math.round(x*100)/100;
+const parseTR = s => { s = String(s).trim(); return /^\d+\.\d{1,2}$/.test(s) ? +s : parseFloat(s.replace(/\./g,'').replace(',','.')) || 0; };
+const r2 = x => Math.round(x*100 + 1e-4)/100;
 
 let sen = [ {tutar:100000, faiz:2.99, vade:12, tur:'ihtiyac', ucret:0} ];
 let planIdx = 0;

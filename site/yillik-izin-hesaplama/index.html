@@ -10,10 +10,10 @@
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/logo-512.png">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Adım Adım Hesap">
-<meta property="og:title" content="Yıllık İzin Hesaplama 2026: 14, 20 veya 26 Gün ve İzin Ücreti"><meta property="og:description" content="Kıdeme göre yıllık izin: 1–5 yıl 14 gün, 5–15 yıl 20 gün, 15 yıl üstü 26 gün; 18 yaş altı ve 50 yaş üstü en az 20 gün. Biriken izin ve işten çıkışta ödenecek izin ücretini hesaplayın.">
+<meta property="og:title" content="Yıllık İzin Hesaplama 2026: 14, 20 veya 26 Gün ve İzin Ücreti"><meta property="og:description" content="Kıdeme göre yıllık izin: 1–5 yıl 14 gün, 5–15 yıl 20 gün, 15 yıl üstü 26 gün; 18 ve altı ile 50 ve üstü yaşta en az 20 gün. Biriken izin ve işten çıkışta ödenecek izin ücretini hesaplayın.">
 <meta property="og:url" content="https://adimadimhesap.com/yillik-izin-hesaplama/"><meta property="og:image" content="https://adimadimhesap.com/og/yillik-izin-hesaplama.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="tr_TR">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="description" content="Kıdeme göre yıllık izin: 1–5 yıl 14 gün, 5–15 yıl 20 gün, 15 yıl üstü 26 gün; 18 yaş altı ve 50 yaş üstü en az 20 gün. Biriken izin ve işten çıkışta ödenecek izin ücretini hesaplayın.">
+<meta name="description" content="Kıdeme göre yıllık izin: 1–5 yıl 14 gün, 5–15 yıl 20 gün, 15 yıl üstü 26 gün; 18 ve altı ile 50 ve üstü yaşta en az 20 gün. Biriken izin ve işten çıkışta ödenecek izin ücretini hesaplayın.">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ana sayfa", "item": "https://adimadimhesap.com/"}, {"@type": "ListItem", "position": 2, "name": "Yıllık İzin", "item": "https://adimadimhesap.com/yillik-izin-hesaplama/"}]}</script>
 <style>
   :root{
@@ -83,6 +83,7 @@
   footer .copy{max-width:1040px;margin:18px auto 0;font-size:.8rem}
 
   header .wrap{position:relative}
+  input[type=checkbox]{width:auto;flex:none}
   .mnav{display:none;border:0!important;padding:0!important;margin:0!important;background:none}
   .mnav summary{list-style:none;display:flex;align-items:center;gap:6px;cursor:pointer;color:var(--text);font-size:.92rem;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
   .mnav summary::-webkit-details-marker{display:none}
@@ -156,7 +157,7 @@
       <tr><td>1 yıldan 5 yıla kadar (5 yıl dahil)</td><td class=n>14 gün</td></tr>
       <tr><td>5 yıldan fazla, 15 yıldan az</td><td class=n>20 gün</td></tr>
       <tr><td>15 yıl ve daha fazla</td><td class=n>26 gün</td></tr>
-      <tr><td>18 yaşından küçük veya 50 yaşından büyük işçiler</td><td class=n>en az 20 gün</td></tr>
+      <tr><td>18 ve daha küçük ya da 50 ve daha büyük yaştaki işçiler (hak ediş tarihindeki yaş)</td><td class=n>en az 20 gün</td></tr>
       <tr><td>Yer altı maden işçileri</td><td class=n>+4 gün</td></tr></tbody></table></div>
     <div class="rule"><strong>İzin günleri iş günüdür:</strong> hafta tatili ve resmî tatiller izin süresinden sayılmaz. 14 günlük izin, takvimde yaklaşık 2,5 haftaya karşılık gelir.</div>
     <h3>"5 yıl dahil" ne demek?</h3><p>5. hizmet yılını dolduran işçi 6. yıla girerken 20 güne hak kazanır. Örneğin 15 Mart 2018'de işe giren biri 15 Mart 2023'te 5. yılı doldurur; bu tarihte hak ettiği izin (5. yılın izni) 14 gündür, 15 Mart 2024'te hak edeceği 6. yıl izni 20 gündür.</p>
@@ -176,13 +177,13 @@ function paylasMetni(){ const h = document.querySelector('#result .hero'); retur
 function paylas(){ const metin = paylasMetni() + '\n\nHesapla: ' + location.href.split('#')[0]; window.open('https://wa.me/?text=' + encodeURIComponent(metin), '_blank', 'noopener'); }
 const fmt = n => n.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
 const fmt0 = n => n.toLocaleString('tr-TR', {maximumFractionDigits: 0});
-const parseTR = s => parseFloat(String(s).replace(/\./g,'').replace(',','.')) || 0;
+const parseTR = s => { s = String(s).trim(); return /^\d+\.\d{1,2}$/.test(s) ? +s : parseFloat(s.replace(/\./g,'').replace(',','.')) || 0; };
 
 
 function mask(el){ const raw = el.value.replace(/\D/g,'').slice(0,8); el.value = raw.length>4 ? raw.slice(0,2)+'.'+raw.slice(2,4)+'.'+raw.slice(4) : raw.length>2 ? raw.slice(0,2)+'.'+raw.slice(2) : raw; }
 function okuTarih(id){ const raw = document.getElementById(id).value.replace(/\D/g,''); if (raw.length!==8) return null; const g=+raw.slice(0,2), a=+raw.slice(2,4), y=+raw.slice(4); const t=new Date(y,a-1,g); return (t.getFullYear()===y&&t.getMonth()===a-1&&t.getDate()===g)?t:null; }
 const fmtD = x => x.toLocaleDateString('tr-TR', {day:'2-digit', month:'long', year:'numeric'});
-function izinGun(yil, yas, ek){ let g = yil <= 5 ? 14 : yil < 15 ? 20 : 26; if (yas < 18 || yas > 50) g = Math.max(g, 20); return g + ek; }
+function izinGun(yil, yas, ek){ let g = yil <= 5 ? 14 : yil < 15 ? 20 : 26; if (yas <= 18 || yas >= 50) g = Math.max(g, 20); return g + ek; }
 function calc(){
   const giris = okuTarih('giris'); const err = document.getElementById('giris-err');
   if (!giris){ err.textContent = document.getElementById('giris').value ? 'Tarihi gün, ay, yıl olarak 8 rakamla girin.' : ''; return; }
@@ -192,7 +193,7 @@ function calc(){
   // dolan hizmet yılları
   let tamYil = today.getFullYear() - giris.getFullYear(); const yd = new Date(giris); yd.setFullYear(giris.getFullYear()+tamYil); if (yd > today) tamYil--;
   const steps = [], rows = []; let toplam = 0;
-  for (let y = 1; y <= tamYil; y++){ const g = izinGun(y, yas, ek); toplam += g; const t = new Date(giris); t.setFullYear(giris.getFullYear()+y); rows.push({y, t, g}); }
+  for (let y = 1; y <= tamYil; y++){ const g = izinGun(y, yas - (tamYil - y), ek); toplam += g; /* yaş, o hak ediş tarihindeki yaş */ const t = new Date(giris); t.setFullYear(giris.getFullYear()+y); rows.push({y, t, g}); }
   const sonraki = new Date(giris); sonraki.setFullYear(giris.getFullYear()+tamYil+1);
   const sonrakiGun = izinGun(tamYil+1, yas, ek);
   const kalan = Math.max(0, toplam - kullanilan);
@@ -200,7 +201,7 @@ function calc(){
   steps.push(`İşe giriş ${fmtD(giris)}; bugüne kadar dolan tam hizmet yılı: <strong>${tamYil}</strong>.`);
   if (tamYil === 0) steps.push(`Henüz bir yıl dolmadı; ilk izin hakkı ${fmtD(sonraki)} tarihinde doğar (${sonrakiGun} gün).`);
   else { steps.push(`Her dolan yıl için hak edilen izin: ${rows.map(r=>`${r.y}. yıl ${r.g}`).join(', ')} gün = toplam <strong>${toplam} gün</strong>.`); steps.push(`Kullanılan ${kullanilan} gün düşülünce birikmiş izin: <strong>${kalan} gün</strong>.`); }
-  steps.push(`Bir sonraki hak ediş: ${fmtD(sonraki)} tarihinde <strong>${sonrakiGun} gün</strong>${(yas<18||yas>50)?' (yaş nedeniyle en az 20)':''}.`);
+  steps.push(`Bir sonraki hak ediş: ${fmtD(sonraki)} tarihinde <strong>${sonrakiGun} gün</strong>${(yas<=18||yas>=50)?' (yaş nedeniyle en az 20)':''}.`);
   if (brut && kalan) steps.push(`Kullanılmayan izin ücreti (fesihte): ${fmt(brut)} ÷ 30 × ${kalan} = <strong>${fmt(ucret)} TL brüt</strong>; SGK, gelir ve damga vergisi kesilir.`);
   document.getElementById('result').innerHTML = `<div class="hero"><div class="k">${tamYil ? 'Birikmiş yıllık izin hakkınız' : 'Henüz izin hakkı doğmadı'}</div><div class="v">${tamYil ? kalan + ' iş günü' : fmtD(sonraki)}</div><div class="s">${tamYil ? `Toplam hak edilen ${toplam} gün, kullanılan ${kullanilan} gün · bir sonraki hak ediş ${fmtD(sonraki)}: ${sonrakiGun} gün` : `İlk hak ediş ${sonrakiGun} gün olacak`}</div></div>` +
     `<div class="result"><div class="tile"><div class="k">Dolan hizmet yılı</div><div class="v">${tamYil}</div></div><div class="tile"><div class="k">Bu yılki izin hakkı</div><div class="v">${tamYil ? rows[rows.length-1].g : 0} gün</div></div><div class="tile"><div class="k">Toplam hak edilen</div><div class="v">${toplam} gün</div></div><div class="tile"><div class="k">Kullanılmayan izin ücreti</div><div class="v">${brut && kalan ? fmt(ucret) + ' TL' : '—'}</div></div></div>` +
