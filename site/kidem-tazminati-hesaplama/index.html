@@ -140,7 +140,7 @@
 
 <main class="wrap">
   <h1>Ne Kadar Kıdem Tazminatı Alırım? Kıdem ve İhbar Hesaplama 2026</h1>
-  <p class="sub">İşe giriş-çıkış tarihinizi ve ücretinizi yazın; brüt ve net kıdem tazminatınızı, ihbar tazminatınızı ve kesintileri adım adım görün.</p><p class="guven"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Güncel oranlar: 14.12.2026 · Kaynak: İş Kanunu, Hazine ve Maliye Bakanlığı</p>
+  <p class="sub">İşe giriş-çıkış tarihinizi ve ücretinizi yazın; brüt ve net kıdem tazminatınızı, ihbar tazminatınızı ve kesintileri adım adım görün.</p><p class="guven"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Güncel oranlar: 28.12.2026 · Kaynak: İş Kanunu, Hazine ve Maliye Bakanlığı</p>
 
   <section class="card">
     <div class="grid">
@@ -230,7 +230,7 @@
     <details><summary>Sonuç kesin mi?</summary><p>Araç yasal hesap yöntemini uygular. Giydirilmiş ücrete hangi ödemelerin gireceği, sürede sayılmayacak dönemler ve fesih türü uyuşmazlık konusu olabilir; kesin tutar için bordronuz ve sözleşmenizle birlikte bir uzmana danışın.</p></details>
   </section>
 
-  <p class="small">Kaynaklar: 1475 sayılı İş Kanunu 14. madde, 4857 sayılı İş Kanunu 17. madde, Hazine ve Maliye Bakanlığı Mali ve Sosyal Haklar Genelgeleri (kıdem tavanı). Sonuçlar bilgilendirme amaçlıdır. Son güncelleme: 14.12.2026.</p>
+  <p class="small">Kaynaklar: 1475 sayılı İş Kanunu 14. madde, 4857 sayılı İş Kanunu 17. madde, Hazine ve Maliye Bakanlığı Mali ve Sosyal Haklar Genelgeleri (kıdem tavanı). Sonuçlar bilgilendirme amaçlıdır. Son güncelleme: 28.12.2026.</p>
 <section class="gundem"><div class="gundem-bas"><span class="rozet">Gündem</span><h2>Yılbaşı gündemi</h2></div><div class="gundem-grid"><a class="g-kutu" href="/2027-asgari-ucret/"><strong>2027 asgari ücret</strong><span>Açıklandı: net 36.521,10 TL</span></a><a class="g-kutu" href="/ocak-2027-memur-zammi/"><strong>Ocak 2027 memur zammı</strong><span>Şimdilik %7,44; 4 Ocak'ta kesinleşir</span></a><a class="g-kutu" href="/ocak-2027-emekli-zammi/"><strong>Ocak 2027 emekli zammı</strong><span>SSK-Bağ-Kur şimdilik %9,49</span></a><a class="g-kutu" href="/2027-kidem-tazminati-tavani/"><strong>2027 kıdem tavanı</strong><span>En az 79.215 TL</span></a><a class="g-kutu" href="/kira-artis-hesaplama/ocak-2027-kira-artis-orani/"><strong>Ocak 2027 kira artışı</strong><span>Oran 4 Ocak'ta açıklanır</span></a></div></section><section class="card"><h2>Çalışma yılına göre</h2><p><a href='/kidem-tazminati-hesaplama/1-yil-calisan-ne-kadar-kidem-tazminati-alir/'>1 yıl</a> · <a href='/kidem-tazminati-hesaplama/2-yil-calisan-ne-kadar-kidem-tazminati-alir/'>2 yıl</a> · <a href='/kidem-tazminati-hesaplama/3-yil-calisan-ne-kadar-kidem-tazminati-alir/'>3 yıl</a> · <a href='/kidem-tazminati-hesaplama/5-yil-calisan-ne-kadar-kidem-tazminati-alir/'>5 yıl</a> · <a href='/kidem-tazminati-hesaplama/7-yil-calisan-ne-kadar-kidem-tazminati-alir/'>7 yıl</a> · <a href='/kidem-tazminati-hesaplama/10-yil-calisan-ne-kadar-kidem-tazminati-alir/'>10 yıl</a> · <a href='/kidem-tazminati-hesaplama/15-yil-calisan-ne-kadar-kidem-tazminati-alir/'>15 yıl</a> · <a href='/kidem-tazminati-hesaplama/20-yil-calisan-ne-kadar-kidem-tazminati-alir/'>20 yıl</a> · <a href='/kidem-tazminati-hesaplama/25-yil-calisan-ne-kadar-kidem-tazminati-alir/'>25 yıl</a> · <a href='/kidem-tazminati-hesaplama/30-yil-calisan-ne-kadar-kidem-tazminati-alir/'>30 yıl</a></p></section><section class="card"><h2>Rehber</h2><p><a href="/rehber/kidem-tazminati-kimlere-verilir-nasil-hesaplanir/">Kıdem tazminatı kimlere verilir, nasıl hesaplanır?</a> — kuralları ve örnek hesabı adım adım anlatan yazı.</p></section>
 </main>
 <footer><div class="fwrap">
@@ -371,6 +371,9 @@ function calc(){
   ];
   document.getElementById('tiles').innerHTML = tiles.map(t => `<div class="tile${t.main?' main':''}"><div class="k">${t.k}</div><div class="v">${t.v}</div>${t.s?`<div class="s">${t.s}</div>`:''}</div>`).join('');
   document.getElementById('uyari').innerHTML = (kidemHak && giydirilmis > tavan) ? `<div class="note">Giydirilmiş ücretiniz (${fmt(giydirilmis)} TL) kıdem tavanını (${fmt(tavan)} TL) aştığı için kıdem tazminatı tavan üzerinden hesaplandı.</div>` : '';
+  // Çıkış, tavanı henüz açıklanmamış döneme düşüyorsa (yeni satır eklenince kendiliğinden kaybolur)
+  const son = TAVAN[0][0], yil0 = +son.slice(0,4), yeniDonem = d(son.slice(5,7) === '07' ? `${yil0+1}-01-01` : `${yil0}-07-01`);
+  if (kidemHak && cikis >= yeniDonem) document.getElementById('uyari').innerHTML += `<div class="note">Çıkış tarihiniz ${fmtD(yeniDonem)} ve sonrasında. Bu dönemin kıdem tavanı memur maaş zammıyla birlikte açıklanacak; sonuç şimdilik son açıklanan tavanla (${fmt(TAVAN[0][1])} TL) hesaplandı. ${giydirilmis > TAVAN[0][1] ? 'Yeni tavan yükselince tazminatınız da artabilir.' : 'Giydirilmiş ücretiniz bu tavanın altında olduğu için sonuç değişmez.'}</div>`;
   document.getElementById('steps').innerHTML = steps.map(x=>`<li>${x}</li>`).join('');
 }
 

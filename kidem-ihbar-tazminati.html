@@ -295,6 +295,9 @@ function calc(){
   ];
   document.getElementById('tiles').innerHTML = tiles.map(t => `<div class="tile${t.main?' main':''}"><div class="k">${t.k}</div><div class="v">${t.v}</div>${t.s?`<div class="s">${t.s}</div>`:''}</div>`).join('');
   document.getElementById('uyari').innerHTML = (kidemHak && giydirilmis > tavan) ? `<div class="note">Giydirilmiş ücretiniz (${fmt(giydirilmis)} TL) kıdem tavanını (${fmt(tavan)} TL) aştığı için kıdem tazminatı tavan üzerinden hesaplandı.</div>` : '';
+  // Çıkış, tavanı henüz açıklanmamış döneme düşüyorsa (yeni satır eklenince kendiliğinden kaybolur)
+  const son = TAVAN[0][0], yil0 = +son.slice(0,4), yeniDonem = d(son.slice(5,7) === '07' ? `${yil0+1}-01-01` : `${yil0}-07-01`);
+  if (kidemHak && cikis >= yeniDonem) document.getElementById('uyari').innerHTML += `<div class="note">Çıkış tarihiniz ${fmtD(yeniDonem)} ve sonrasında. Bu dönemin kıdem tavanı memur maaş zammıyla birlikte açıklanacak; sonuç şimdilik son açıklanan tavanla (${fmt(TAVAN[0][1])} TL) hesaplandı. ${giydirilmis > TAVAN[0][1] ? 'Yeni tavan yükselince tazminatınız da artabilir.' : 'Giydirilmiş ücretiniz bu tavanın altında olduğu için sonuç değişmez.'}</div>`;
   document.getElementById('steps').innerHTML = steps.map(x=>`<li>${x}</li>`).join('');
 }
 

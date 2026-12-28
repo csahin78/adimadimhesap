@@ -235,6 +235,8 @@ class Metin(unittest.TestCase):
     def test_sayi_ekleri(self):
         for ad, m in self.metinler():
             with self.subTest(sayfa=ad): self.assertEqual(ek_yanlis(m), set())
+    def test_mevduat_stopajinda_bitis_tarihi_yok(self):   # 11444 s. Karar yalnız tahvil/bono/kira sertifikası
+        m = dict(self.metinler())["mevduat-faizi-hesaplama"]; self.assertNotIn("Kararla 31 Aralık 2026'ya kadar uzatıldı", m); self.assertIn("mevduat için değil", m)
     def test_borclanma_oranlari(self):           # 5510 m.41, 7566 s.K.: doğum %32, askerlik ve diğerleri %45; günlük asgari ücretten
         m = dict(self.metinler())["rehber/ne-zaman-emekli-olurum-eyt-sartlari"]
         for t in ("352,32", "495,45", "458,30", "644,49"):

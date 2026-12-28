@@ -5,7 +5,7 @@ import donem
 
 # --- parametreler (son güncelleme 14.12.2026) ---
 ASG_BRUT, ASG_NET = 33030.0, 28075.50
-DURUM_TARIH = "24 Aralık 2026"   # asgari ücret tutarı donem.py içinde
+DURUM_TARIH = "28 Aralık 2026"   # asgari ücret tutarı donem.py içinde
 TUFE = [("Temmuz", 1.78), ("Ağustos", 1.84), ("Eylül", 1.84), ("Ekim", 2.58), ("Kasım", 1.11)]
 ARALIK = None              # 4 Ocak 2027'de yaz
 MEMUR_ONCEKI, MEMUR_OCAK = 0.07, 0.05
@@ -79,14 +79,14 @@ def asgari_aciklandi(a, slug):
     z = pct(a["zam"]*100)
     body = f"""<h1>2027 asgari ücret açıklandı: net {fmt(a['net'])} TL</h1>
 <p class="sub">2027'de geçerli asgari ücret {tarih}brüt <strong>{fmt(b)} TL</strong>, net <strong>{fmt(a['net'])} TL</strong> olarak açıklandı; artış {z}. Yeni ücret 1 Ocak 2027'den itibaren geçerli. Aşağıda 2026 ile karşılaştırma, işveren maliyeti, asgari ücrete bağlı diğer rakamlar ve hesabın adımları var.</p>
-{durum(f"2027 asgari ücreti brüt {fmt(b)} TL, net {fmt(a['net'])} TL. 2027 gelir vergisi dilimleri Resmî Gazete'de yayımlanınca <a href='/maas-hesaplama/'>maaş aracı</a> 2027'ye göre de hesaplayacak; asgari ücretin üstündeki maaşların 2027 neti o gün kesinleşir.", a["tarih"] or None)}
+{durum(f"2027 asgari ücreti brüt {fmt(b)} TL, net {fmt(a['net'])} TL. Karar {donem.ASG_2027_RG} Resmî Gazete'de yayımlandı. 2027 gelir vergisi dilimleri henüz yayımlanmadı; yayımlanınca <a href='/maas-hesaplama/'>maaş aracı</a> 2027'ye göre de hesaplayacak; asgari ücretin üstündeki maaşların 2027 neti o gün kesinleşir.")}
 <section class="card"><h2>2026 ve 2027 asgari ücret karşılaştırması (TL)</h2>
 {tbl(["Kalem", "2026", "2027", "Fark"], ana)}
 <p><a {BTN} href="/ocak-2027-zam-hesaplama/?grup=asgari">Zam aracında aç</a></p></section>
 <section class="card"><h2>2027 asgari ücretin işverene maliyeti (TL)</h2>
 {tbl(["Kalem", "İmalat (5 puan indirim)", "Diğer sektörler (2 puan indirim)", "İndirimsiz"], isveren)}
 <p>İmalat sektöründeki 5 puanlık indirim 31 Aralık 2027'ye kadar uzatıldı (12145 sayılı Cumhurbaşkanı Kararı, Resmî Gazete 24.12.2026).</p>
-<p>İşverene verilen aylık asgari ücret desteği {fmt0(D26)} TL'den <strong>{fmt0(D27)} TL</strong>'ye çıktı. Destek koşulları sağlayan işyerlerine ve çalışılan gün sayısına göre verilir; son satır tam ay çalışan ve destekten yararlanan bir işçi içindir.</p></section>
+<p>İşverene verilen aylık asgari ücret desteği {fmt0(D26)} TL'den <strong>{fmt0(D27)} TL</strong>'ye çıkıyor: tutarı Çalışma ve Sosyal Güvenlik Bakanı açıkladı, Komisyon kararında da önerildi. 2027'nin kapsamı ile usul ve esasları ayrıca düzenlenecek. Destek koşulları sağlayan işyerlerine ve çalışılan gün sayısına göre verilir; son satır tam ay çalışan ve destekten yararlanan bir işçi içindir.</p></section>
 <section class="card"><h2>Net asgari ücret adım adım</h2><ol class="steps">
 <li>Brüt ücretten %14 SGK işçi payı düşülür: {fmt(b)} × 0,14 = {fmt(a['sgk'])} TL.</li>
 <li>%1 işsizlik sigortası işçi payı düşülür: {fmt(b)} × 0,01 = {fmt(a['iss'])} TL.</li>
@@ -101,7 +101,7 @@ def asgari_aciklandi(a, slug):
  ("Yeni asgari ücret ne zaman geçerli, zamlı maaş ne zaman ödenir?", "1 Ocak 2027'den itibaren geçerlidir. Ocak ayında çalışılan sürenin ücreti, işyerinin ödeme gününe göre genellikle Ocak sonunda veya Şubat başında yeni tutarla ödenir."),
  ("Asgari ücretli 2027'de vergi öder mi?", "Hayır. Asgari ücret tutarına kadar olan ücret gelir ve damga vergisinden istisnadır; asgari ücretliden yalnızca %14 SGK ve %1 işsizlik primi kesilir, bu yüzden net = brüt × 0,85."),
  ("Asgari ücretin işverene maliyeti ne kadar?", f"5 puanlık prim indirimiyle (imalat) aylık {fmt(a['imalat'])} TL, 2 puanlık indirimle (diğer sektörler) {fmt(a['diger'])} TL. İndirim yoksa {fmt(a['indirimsiz'])} TL."),
- ("2027 asgari ücret desteği ne kadar?", f"İşverene aylık {fmt0(D27)} TL; 2026'da {fmt0(D26)} TL idi. Bu destek işverene verilir, çalışanın net maaşını değiştirmez."),
+ ("2027 asgari ücret desteği ne kadar?", f"İşverene aylık {fmt0(D27)} TL olarak açıklandı; 2026'da {fmt0(D26)} TL idi. Kapsamı ve koşulları 2027 için ayrıca düzenlenecek. Bu destek işverene verilir, çalışanın net maaşını değiştirmez."),
  ("2027'de ara zam olacak mı?", "Açıklanmış bir ara zam kararı yok. Ara zam ancak Asgari Ücret Tespit Komisyonunun yıl içinde yeniden toplanmasıyla mümkündür."),
  ("Asgari ücret artınca SGK tavanı ve işsizlik maaşı ne olur?", f"SGK tavanı brütün 9 katına ({fmt(a['tavan'])} TL) çıkar. İşsizlik maaşının tavanı brüt asgari ücretin %80'i olduğu için {fmt(a['iss_tavan'])} TL'ye yükselir."),
 ])}
@@ -221,7 +221,7 @@ def yilbasi_sayfalari(page, SITE):
 <li>Bayram ikramiyesi ve ek ödeme (%4) ayrıca hesaplanır; ek ödeme zamlı aylık üzerinden verilir.</li></ol></section>
 {faq([
  ("Emekli zammı ne zaman belli olur, ne zaman ödenir?", "4 Ocak 2027'de Aralık TÜFE ile kesinleşir. Zamlı aylıklar tahsis numarasının son rakamına göre SSK emeklilerine 17–26 Ocak'ta, Bağ-Kur emeklilerine 25–28 Ocak'ta yatar."),
- ("Refah payı veya seyyanen zam olacak mı?", "Yasal zam yalnızca enflasyon kadardır; refah payı ayrı bir yasal düzenleme gerektirir. Basına yansıyan taslaklarda herkese eşit bir taban tutar artı prim günü ve yaşa göre kademeli ek ödeme (60-30-10 formülü) ile en düşük aylığın 29 bin TL civarına çıkarılması tartışılıyor; kesinleşmiş bir karar yok. En düşük aylığı ve diğer emeklilere ek artışı içerdiği bildirilen kanun teklifi 23 Aralık'ta milletvekillerinin imzasına açıldı; tutar ve oranlar teklif Meclis Başkanlığına sunulunca belli olacak. Bu sayfa karar açıklanınca güncellenir."),
+ ("Refah payı veya seyyanen zam olacak mı?", "Yasal zam yalnızca enflasyon kadardır; refah payı ayrı bir yasal düzenleme gerektirir. Basına yansıyan taslaklarda herkese eşit bir taban tutar artı prim günü ve yaşa göre kademeli ek ödeme (60-30-10 formülü) ile en düşük aylığın 30 bin TL civarına çıkarılması konuşuluyor; bunlar kulis bilgisidir, kesinleşmiş bir karar yok. En düşük aylığı ve diğer emeklilere ek artışı içerdiği bildirilen kanun teklifi 23 Aralık'ta milletvekillerinin imzasına açıldı; tutar ve oranlar teklif Meclis Başkanlığına sunulunca belli olacak. Görüşmelerin Ocak'ın ilk yarısında yapılması bekleniyor. Bu sayfa karar açıklanınca güncellenir."),
  ("En düşük emekli aylığı 2027'de artacak mı?", "23.552 TL taban tutar kanunla belirlenir ve genellikle Ocak'ta Meclis'te güncellenir. Yeni tutarı belirleyecek teklif imza aşamasında, rakam henüz açıklanmadı; enflasyon zammı kök aylığa uygulanır, tabana otomatik yansımaz."),
  ("Memur emeklisinin zammı neden farklı?", "Memur emeklisi toplu sözleşme zammı (%5) + enflasyon farkı alır; SSK/Bağ-Kur emeklisi doğrudan 6 aylık enflasyonu alır. Enflasyon yüksek olduğunda SSK zammı daha yüksek çıkar."),
  ("Temmuz 2027 zammı ne olacak?", "Ocak–Haziran 2027 altı aylık TÜFE kadar; ilk veri Ocak enflasyonuyla 3 Şubat 2027'de gelir."),

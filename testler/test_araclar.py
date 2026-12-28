@@ -258,6 +258,12 @@ class Kidem(Arac):
     def test_tam_yil(self):
         k = self.hesap("01.01.2016", "31.12.2025"); self.assertEqual(k["Çalışma süresi"], "10 yıl 0 ay 0 gün")
         self.tl(k["Net kıdem tazminatı"], 500000 - K(500000 * D(".00759")))
+    def test_2027_tavani_aciklanmadi_uyarisi(self):   # yeni tavan TAVAN'a eklenince bu test güncellenir
+        u = lambda: self.js("() => document.getElementById('uyari').innerText")
+        self.hesap("01.01.2020", "31.12.2026", brut="200.000"); self.assertNotIn("açıklanacak", u())
+        self.hesap("01.01.2020", "01.01.2027", brut="200.000"); self.assertIn("73.729,87", u()); self.assertIn("artabilir", u())
+        self.hesap("01.01.2020", "01.01.2027", brut="50.000"); self.assertIn("sonuç değişmez", u())
+        self.hesap("01.01.2020", "01.01.2027", brut="50.000", fesih="istifa"); self.assertNotIn("açıklanacak", u())
     def test_tavan_donemleri(self):              # Hazine ve Maliye Bakanlığı genelgeleri
         for cikis, tavan in [("31.12.2026", "73729.87"), ("30.06.2026", "64948.77"), ("31.12.2025", "53919.68"), ("30.06.2025", "46655.43"), ("31.12.2024", "41828.42")]:
             with self.subTest(cikis=cikis):
