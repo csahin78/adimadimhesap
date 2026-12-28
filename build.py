@@ -10,6 +10,7 @@ ARACLAR = [  # (kaynak, slug, menü adı, kısa açıklama, ikon)
  ("maas-net-brut.html", "maas-hesaplama", "Maaş Hesaplama", "Brütten nete, netten brüte; 12 aylık tablo ve işveren maliyeti.", "₺"),
  ("ocak-2027-zam.html", "ocak-2027-zam-hesaplama", "Ocak 2027 Zammı", "Emekli, memur, asgari ücretli ve özel sektör için yeni maaş.", "↗"),
  ("emeklilik-hesaplama.html", "ne-zaman-emekli-olurum", "Ne Zaman Emekli Olurum?", "Sigorta girişinize göre yaş, prim günü ve en erken emeklilik tarihi.", "⌛"),
+ ("borclanma-hesaplama.html", "askerlik-dogum-borclanmasi-hesaplama", "Askerlik ve Doğum Borçlanması", "2026 ve 2027 tutarı, beklemenin maliyeti, giriş tarihine ve EYT'ye etkisi.", "🎖"),
  ("emekli-maasi-hesaplama.html", "emekli-maasi-hesaplama", "Emekli Maaşı Tahmini", "Prim günü ve kazanca göre üç dönemli karma hesapla tahmini aylık.", "💵"),
  ("kidem-ihbar-tazminati.html", "kidem-tazminati-hesaplama", "Kıdem ve İhbar Tazminatı", "Çalışma süresi, tavan ve kesintilerle net tazminat.", "📄"),
  ("kredi-hesaplama.html", "kredi-hesaplama", "Kredi Hesaplama", "KKDF ve BSMV dahil taksit; vade ve faiz karşılaştırması.", "🏦"),
@@ -90,7 +91,7 @@ YAZI = {  # kısa ad: (slug, bağlantı metni)
 REHBER_MAP = {  # araç (ve altındaki otomatik sayfalar) → ilgili yazılar
  "maas-hesaplama": ["maas"], "ocak-2027-zam-hesaplama": ["maas"], "fazla-mesai-hesaplama": ["maas"],
  "kidem-tazminati-hesaplama": ["kidem", "issizlik"], "yillik-izin-hesaplama": ["kidem"], "issizlik-maasi-hesaplama": ["issizlik", "kidem"],
- "ne-zaman-emekli-olurum": ["emekli"], "emekli-maasi-hesaplama": ["emekli"], "kredi-hesaplama": ["kredi"],
+ "ne-zaman-emekli-olurum": ["emekli"], "askerlik-dogum-borclanmasi-hesaplama": ["emekli"], "emekli-maasi-hesaplama": ["emekli"], "kredi-hesaplama": ["kredi"],
  "kira-artis-hesaplama": ["kira"], "enflasyon-hesaplama": ["kira"],
 }
 def rehber_kutusu(arac):
@@ -190,7 +191,7 @@ CIPLER = [("50.000 TL brüt kaç net?", "/maas-hesaplama/50000-tl-brut-maas-net-
           ("1999 girişli ne zaman emekli olur?", "/ne-zaman-emekli-olurum/1999-girisli-ne-zaman-emekli-olur/"),
           ("Aralık kira artışı %31,13", "/kira-artis-hesaplama/aralik-2026-kira-artis-orani/"),
           ("Ocak 2027 emekli zammı", "/ocak-2027-emekli-zammi/"),
-          ("100.000 TL kredi taksiti", "/kredi-hesaplama/100000-tl-ihtiyac-kredisi-taksiti/"),
+          ("18 ay askerlik borçlanması", "/askerlik-dogum-borclanmasi-hesaplama/?gun=540"),
           ("10 yıl çalışan kıdem tazminatı", "/kidem-tazminati-hesaplama/10-yil-calisan-ne-kadar-kidem-tazminati-alir/")]
 if _A27:
     CIPLER = [(f"2027 asgari ücret: net {sayfalar.fmt(_A27['net'])} TL", "/2027-asgari-ucret/")] + CIPLER[:5]

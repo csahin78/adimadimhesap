@@ -251,6 +251,57 @@ class EmekliMaasi(Arac):
 
 
 # ------------------------------------------------------------------ 5) Kıdem ve ihbar
+class Borclanma(Arac):
+    """5510 m.41 (7566 s.K.): gün × seçilen günlük kazanç × (doğum %32, diğerleri %45). Giriş tarihi 360 günlük yılla geri gider."""
+    slug = "askerlik-dogum-borclanmasi-hesaplama"
+    def b(self, gun, asg, oran): return K(D(gun) * D(asg) / 30 * D(oran))
+    def test_basindaki_tutarlar(self):           # 23–28.12.2026 haberlerindeki tutarlar
+        self.assertEqual(sayi(self.hero()), D("267543.00")); k = self.kutular(); self.assertEqual(sayi(k["1 Ocak 2027 sonrası"]), D("348024.60")); self.assertEqual(sayi(k["Günlük bedel"]), D("495.45"))
+        self.gir(tur="dogum"); self.assertEqual(sayi(self.hero()), D("253670.40")); self.assertEqual(sayi(self.kutular()["1 Ocak 2027 sonrası"]), D("329978.88"))
+        self.gir(gun="2160"); self.assertEqual(sayi(self.kutular()["Beklemenin maliyeti"]), D("228925.44"))
+    def test_formul(self):
+        for tur, oran in (("askerlik", ".45"), ("dogum", ".32"), ("diger", ".45")):
+            self.gir(tur=tur)
+            for gun in (1, 7, 181, 540):
+                with self.subTest(tur=tur, gun=gun): self.gir(gun=str(gun)); self.tl(self.hero(), self.b(gun, 33030, oran)); self.tl(self.kutular()["1 Ocak 2027 sonrası"], self.b(gun, 42966, oran))
+    def test_kendi_kazanci(self):                # taban asgari ücret, tavan 9 katı; 2027'de taban yükselir
+        self.gir(kazanc="ozel", brut="60.000", gun="360"); self.tl(self.hero(), self.b(360, 60000, ".45")); self.tl(self.kutular()["1 Ocak 2027 sonrası"], self.b(360, 60000, ".45"))
+        self.gir(brut="10.000"); self.tl(self.hero(), self.b(360, 33030, ".45")); self.assertIn("33.030", self.js("() => document.getElementById('brutNot').textContent"))
+        self.gir(brut="500.000"); self.tl(self.hero(), self.b(360, 33030 * 9, ".45")); self.tl(self.kutular()["1 Ocak 2027 sonrası"], self.b(360, 42966 * 9, ".45"))
+    def test_ust_sinir_ve_bos(self):
+        e = lambda: self.js("() => document.getElementById('gun-err').textContent")
+        self.gir(tur="dogum", gun="3000"); self.assertIn("2.160", e()); self.tl(self.hero(), self.b(2160, 33030, ".32")); self.gir(gun=""); self.assertTrue(e()); self.assertEqual(sayi(self.hero()), 0); self.gir(gun="-5"); self.assertNotIn("NaN", self.hero())
+    def test_baslangic_geri_gider(self):
+        ref = lambda g, a, y, n: ((lambda t: (t % 30 + 1, t % 360 // 30 + 1, t // 360))(y * 360 + (a - 1) * 30 + min(g, 30) - 1 - n))
+        AY = "Ocak Şubat Mart Nisan Mayıs Haziran Temmuz Ağustos Eylül Ekim Kasım Aralık".split()
+        for g, a, y, n in [(1, 3, 2000, 540), (1, 1, 2000, 720), (15, 6, 2001, 365), (31, 12, 1999, 90), (10, 1, 2009, 455)]:
+            with self.subTest(giris=(g, a, y), gun=n):
+                self.gir(giris=f"{g:02}.{a:02}.{y}", gun=str(n)); G, A, Y = ref(g, a, y, n); self.assertEqual(self.kutular()["Yeni sigorta başlangıcı"], f"{G:02} {AY[A-1]} {Y}")
+    def test_eyt_gecisi(self):
+        m = lambda: self.js("() => document.getElementById('result').innerText + document.getElementById('steps').innerText")
+        self.gir(giris="01.03.2000", gun="540"); self.assertIn("Emeklilik grubunuz değişiyor", m()); self.assertIn("EYT", m()); self.assertIn("giris=01.09.1998", self.js("() => document.querySelector('#result a').href"))
+        self.gir(gun="30"); self.assertIn("değişmiyor", m()); self.gir(gun="540", once="hayir"); self.assertIn("giriş tarihiniz değişmez", m()); self.assertNotIn("Yeni sigorta başlangıcı", self.kutular())
+        self.gir(giris="08.03.2001", gun="540", once="evet"); self.assertIn("EYT", m())       # tam sınır: 8 Eylül 1999
+        self.gir(giris="09.03.2001"); self.assertNotIn("EYT", m())
+    def test_tarih_uyarilari(self):
+        e = lambda: self.js("() => document.getElementById('giris-err').textContent")
+        for v, u in (("32", "Gün"), ("0113", "Ay"), ("31022000", "Böyle bir tarih yok"), ("0101", "8 rakam"), ("01012030", "ileri")):
+            with self.subTest(giris=v): self.gir(giris=v); self.assertIn(u, e())
+        self.gir(giris="01032000"); self.assertEqual(self.js("() => document.getElementById('giris').value"), "01.03.2000"); self.assertEqual(e(), "")
+    def test_vergi_indirimi(self):
+        self.gir(dilim="0.27", gun="360"); self.tl(self.kutular()["Tahmini vergi indirimi"], self.b(360, 33030, ".45") * D(".27"))
+    def test_tablolar(self):
+        t = self.js("() => [...document.querySelectorAll('main .dar table')].map(t => [...t.rows].slice(1).map(r => [...r.cells].map(c => c.textContent)))")
+        for satirlar, oran in zip(t, (".45", ".32")):
+            for ad, x, y, f in satirlar:
+                gun = int(re.search(r"\(([\d.]+) gün", ad)[1].replace(".", ""))
+                with self.subTest(satir=ad): self.assertEqual((sayi(x), sayi(y)), tuple(self.b(gun, a, oran).quantize(D(1), rounding="ROUND_HALF_EVEN") for a in (33030, 42966)))
+
+class Borclanma2027(Arac):
+    slug = Borclanma.slug; bugun = "2027-01-02T09:00:00+03:00"
+    def test_yeni_yil(self):
+        self.assertEqual(sayi(self.hero()), D("348024.60")); self.assertNotIn("Beklemenin maliyeti", self.kutular()); self.assertNotIn("31 Aralık", self.js("() => document.querySelector('#result .hero').textContent"))
+
 class Kidem(Arac):
     slug = "kidem-tazminati-hesaplama"
     def hesap(self, giris, cikis, brut="50.000", ek="0", fesih="isveren", dilim="0.15"):

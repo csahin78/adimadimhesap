@@ -40,6 +40,10 @@ Not: Bing'in meta etiketi doğrulaması Cloudflare Bot Fight Mode yüzünden ba�
 | Her ay TÜİK bülteni (sıradaki 4 Ocak 2027) | `VERI`'ye yeni satır, `YILBASI`, `SON_BULTEN`, `SIRADAKI` | tefe_tufe.py (+ sayfalar.py `KIRA`, kira-artis-hesaplama.html `ORANLAR`) |
 | En düşük emekli aylığı değişirse | `EN_DUSUK_EMEKLI` | yilbasi.py, ocak-2027-zam.html |
 
+## Borçlanma aracı (`borclanma_arac.py` → `borclanma-hesaplama.html`)
+
+`/askerlik-dogum-borclanmasi-hesaplama/`. Tutarlar `donem.py`'deki asgari ücretten gelir; oranlar 5510 m.41 (doğum %32, diğerleri %45). Asgari ücret veya oran değişince `python3 borclanma_arac.py` çalıştırıp yayınlayın (html elle düzenlenmez).
+
 ## Rehber yazıları (`rehber.py`)
 
 `/rehber/` + 6 yazı (maaş, kıdem, emeklilik, kredi, kira, işsizlik). Oranlar yazıların içinde sabit metin olarak geçer; yıllık parametre güncellemesinde (asgari ücret, vergi dilimleri, kıdem tavanı, işsizlik tavanı) `rehber.py` de taranmalı.
