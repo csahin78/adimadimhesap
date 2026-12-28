@@ -149,6 +149,38 @@ def tablolar(yol):
     return [[[metin(c) for c in re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", r, re.S)] for r in re.findall(r"<tr[^>]*>(.*?)</tr>", t, re.S)] for t in re.findall(r"<table[^>]*>(.*?)</table>", m, re.S)]
 def sayfalar(on, desen): return sorted((f.name, *re.fullmatch(desen, f.name).groups()) for f in (SITE / on).iterdir() if re.fullmatch(desen, f.name))
 
+class TefeTufe(unittest.TestCase):
+    """Tek veri kaynağı (tefe_tufe.VERI) ile sitedeki diğer tablolar aynı mı, endeks hesabı resmî oranı veriyor mu?"""
+    def test_veriler_birbiriyle_ayni(self):
+        import tefe_tufe as t, sayfalar as s, yilbasi as y
+        v = {t.sonraki(r[0]): r for r in t.VERI}
+        for ay, _, t12, ty, u12, veri in s.KIRA:
+            if t12 is None: continue
+            with self.subTest(ay=ay): self.assertEqual((t12, u12, veri), (v[ay][3], v[ay][6], v[ay][0])); self.assertIn(ty, (None, v[ay][2]))
+        js = dict((a, (float(x), float(b), float(c))) for a, x, b, c in re.findall(r'\["(\S+ \d{4})",\s*([\d.]+),\s*([\d.]+),\s*([\d.]+)\]', (SITE.parent / "kira-artis-hesaplama.html").read_text(encoding="utf-8")))
+        self.assertEqual(js, {a: (r[3], r[2], r[6]) for a, r in v.items()})
+        for ad, o in y.TUFE: self.assertEqual(next(r[1] for r in t.VERI if r[0].startswith(ad) and r[0] != "Aralık 2025"), o)
+    def test_yilbasindan_beri(self):             # aylık oranların zinciri bültendeki birikimli orana çıkmalı
+        import tefe_tufe as t
+        for sut, bek in ((1, t.YILBASI[0]), (4, t.YILBASI[1])):
+            k = 1.0
+            for r in t.VERI:
+                if r[0].endswith(t.VERI[-1][0][-4:]): k *= 1 + r[sut] / 100
+            self.assertAlmostEqual((k - 1) * 100, bek, delta=0.05)
+    def test_ortalama_2025_endeksi_100(self):    # TÜFE 2025=100: Ocak tavanı = 2026 endeks ortalaması / 100; Kasım 2026 endeksi 142,33
+        import tefe_tufe as t
+        ara = 142.33 / 1.2894; e = ara; idx = []
+        for r in t.VERI[1:12]: e *= 1 + r[1] / 100; idx.append(e)
+        for x in (0.5, 1.0, 2.0): self.assertAlmostEqual(t.senaryo(x)[1], (sum(idx) + idx[-1] * (1 + x / 100)) / 12 - 100, delta=0.02)
+    def test_sayfa(self):
+        m = tablolar("tefe-tufe-oranlari"); self.assertEqual([sayi(c) for c in m[0][4][1:]], [D("31.13"), D("27.89")]); self.assertEqual(len(m[2]), 13); self.assertEqual(len(m[3]), 13)
+    def test_rehber_yazilarina_baglanti(self):   # her yazıya en az 10 sayfadan bağlantı
+        say = {}
+        for f in SITE.rglob("index.html"):
+            for h in set(re.findall(r"/rehber/([a-z-]+)/[\"']", f.read_text(encoding="utf-8"))): say[h] = say.get(h, 0) + 1
+        for d in (SITE / "rehber").iterdir():
+            if d.is_dir():
+                with self.subTest(yazi=d.name): self.assertGreaterEqual(say.get(d.name, 0), 10)
 class HazirSayfalar(unittest.TestCase):
     def test_brut_sayfalari(self):
         L = sayfalar("maas-hesaplama", r"(\d+)-tl-brut-maas-net-ne-kadar"); self.assertGreater(len(L), 15)

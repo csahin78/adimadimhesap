@@ -164,6 +164,7 @@ KIRA = [
 def pct(x): return "%" + f"{x:.2f}".replace(".", ",")
 
 def kira_sayfalari(page, SITE):
+    import tefe_tufe
     urls = []
     kiralar = [10000, 15000, 20000, 25000, 30000, 40000, 50000, 75000]
     for ay, slug, t12, ty, u12, veri in KIRA:
@@ -172,8 +173,10 @@ def kira_sayfalari(page, SITE):
         if t12 is None:
             body = f"""<h1>{ay} kira artış oranı ne kadar?</h1>
 <p class="sub">{ay}'{sonek(ay[-4:],'de')} yenilenecek sözleşmelerin yasal artış tavanı, TÜİK'in <strong>{veri}</strong> verisindeki TÜFE 12 aylık ortalamasıdır. Henüz açıklanmadı.</p>
-<section class="card"><h2>Ne bekleniyor?</h2><p>Son açıklanan oran Aralık 2026 yenilemeleri için {pct(31.13)}. Aralık ayı enflasyonu %0,8–2 aralığında gelirse 12 aylık ortalama %30,5–31 bandına inecek; kesin oran 4 Ocak 2027'de belli olur ve bu sayfa o gün güncellenir.</p>
-<div class="scroll"><table><thead><tr><th>Mevcut kira</th><th class=n>%30,5 olursa</th><th class=n>%31 olursa</th><th class=n>%31,13 (Aralık oranı)</th></tr></thead><tbody>{''.join(f"<tr><td>{fmt0(k)} TL</td><td class=n>{fmt(k*1.305)}</td><td class=n>{fmt(k*1.31)}</td><td class=n>{fmt(k*1.3113)}</td></tr>" for k in kiralar)}</tbody></table></div>
+<section class="card"><h2>Ne bekleniyor?</h2><p>Son açıklanan oran Aralık 2026 yenilemeleri için {pct(31.13)}. Aralık ayı enflasyonu %0,8–2 aralığında gelirse tavan yaklaşık {tefe_tufe.bant()[0]} ile {tefe_tufe.bant()[1]} arasında olacak; kesin oran 4 Ocak 2027'de belli olur ve bu sayfa o gün güncellenir.</p>
+{tefe_tufe.senaryo_tablosu()}
+<p>Kira tutarına göre yeni kira (ortadaki sütun bugünkü Aralık oranı):</p>
+<div class="scroll dar"><table><thead><tr><th>Mevcut kira</th><th class=n>{tefe_tufe.bant()[0]}</th><th class=n>%31,13</th><th class=n>{tefe_tufe.bant()[1]}</th></tr></thead><tbody>{''.join(f"<tr><td>{fmt0(k)} TL</td><td class=n>{fmt0(round(k*(1+round(tefe_tufe.senaryo(0.8)[1],2)/100)))}</td><td class=n>{fmt0(round(k*1.3113))}</td><td class=n>{fmt0(round(k*(1+round(tefe_tufe.senaryo(2.0)[1],2)/100)))}</td></tr>" for k in kiralar)}</tbody></table></div>
 <p><a style="display:inline-block;margin-top:6px;border:1px solid var(--accent);border-radius:999px;padding:8px 14px;color:var(--accent);text-decoration:none" href="/kira-artis-hesaplama/">Kira artış hesaplama aracı</a></p></section>"""
             desc = f"{ay} kira artış oranı 4 Ocak 2027'de açıklanacak; beklenen bant ve kira tutarına göre tahmini yeni kira tablosu."
         else:
@@ -192,7 +195,7 @@ def kira_sayfalari(page, SITE):
         if t12 is None:
             from yilbasi import gundem; body += gundem("kira-artis-hesaplama/ocak-2027-kira-artis-orani")
         diger = " · ".join(f"<a href='/kira-artis-hesaplama/{s2}-kira-artis-orani/'>{a2}</a>" for a2, s2, *_ in KIRA if s2 != slug)
-        body += f"""<section class="card"><h2>Diğer aylar</h2><p>{diger}</p><p><a href="/kira-artis-hesaplama/">Kira artış hesaplama aracı</a></p></section>"""
+        body += f"""<section class="card"><h2>Diğer aylar</h2><p>{diger}</p><p><a href="/kira-artis-hesaplama/">Kira artış hesaplama aracı</a> · <a href="/{tefe_tufe.SLUG}/">TEFE-TÜFE oranları tablosu</a></p></section>"""
         page(full, f"{ay} Kira Artış Oranı Ne Kadar? {pct(t12) if t12 else 'Ne Zaman Açıklanacak?'}", desc, body, "kira-artis-hesaplama")
         urls.append(f"{SITE}/{full}/")
     return urls

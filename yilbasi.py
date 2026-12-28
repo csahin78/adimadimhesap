@@ -1,7 +1,7 @@
 """Yılbaşı (Ocak 2027) gündem sayfaları: asgari ücret, memur zammı, emekli zammı, kıdem tavanı.
 Rakam açıklanınca ilgili sabitleri güncelle (bkz. README takvimi)."""
 from sayfalar import fmt, fmt0, pct
-import donem
+import donem, tefe_tufe
 
 # --- parametreler (son güncelleme 14.12.2026) ---
 ASG_BRUT, ASG_NET = 33030.0, 28075.50
@@ -43,7 +43,8 @@ def gundem(aktif):
          ("ocak-2027-memur-zammi", "Ocak 2027 memur zammı", f"Şimdilik {pct(m5*100)}; 4 Ocak'ta kesinleşir"),
          ("ocak-2027-emekli-zammi", "Ocak 2027 emekli zammı", f"SSK-Bağ-Kur şimdilik {pct(e5*100)}"),
          ("2027-kidem-tazminati-tavani", "2027 kıdem tavanı", f"En az {fmt0(KIDEM_TAVAN*(1+m5))} TL"),
-         ("kira-artis-hesaplama/ocak-2027-kira-artis-orani", "Ocak 2027 kira artışı", "Oran 4 Ocak'ta açıklanır")]
+         ("kira-artis-hesaplama/ocak-2027-kira-artis-orani", "Ocak 2027 kira artışı", "Oran 4 Ocak'ta açıklanır"),
+         ("tefe-tufe-oranlari", f"{tefe_tufe.sonraki(tefe_tufe.VERI[-1][0])} TEFE-TÜFE", f"TÜFE {pct(tefe_tufe.VERI[-1][3])} · ÜFE {pct(tefe_tufe.VERI[-1][6])}")]
     kutu = "".join((f'<div class="g-kutu on"><strong>{a}</strong><span>{n}</span></div>' if s == aktif else
                     f'<a class="g-kutu" href="/{s}/"><strong>{a}</strong><span>{n}</span></a>') for s, a, n in L)
     return f'<section class="gundem"><div class="gundem-bas"><span class="rozet">Gündem</span><h2>Yılbaşı gündemi</h2></div><div class="gundem-grid">{kutu}</div></section>'

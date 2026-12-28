@@ -66,7 +66,7 @@ def meta(slug, title, desc):
 <meta name="description" content="{desc}">
 {arayuz.breadcrumb(slug, title, {sl: m for _, sl, m, _, _ in ARACLAR})}"""
 
-import sayfalar, yilbasi, rehber, kredi_mevduat, donem
+import sayfalar, yilbasi, rehber, kredi_mevduat, donem, tefe_tufe
 _A27 = donem.asg27()
 from yilbasi import GUNDEM_HTML as GUNDEM
 HAZIR = {
@@ -79,9 +79,26 @@ HAZIR = {
 
 HAZIR["kredi-hesaplama"] = """<section class="card"><h2>Hazır hesaplar</h2><p>İhtiyaç: """ + " · ".join(f"<a href='/kredi-hesaplama/{x}-tl-ihtiyac-kredisi-taksiti/'>{x:,} TL</a>".replace(",", ".") for x in [50000,100000,200000,300000,500000,1000000]) + """<br>Konut: """ + " · ".join(f"<a href='/kredi-hesaplama/{x}-tl-konut-kredisi-taksiti/'>{x:,} TL</a>".replace(",", ".") for x in [1000000,2000000,3000000,5000000]) + """<br>Taşıt: """ + " · ".join(f"<a href='/kredi-hesaplama/{x}-tl-tasit-kredisi-taksiti/'>{x:,} TL</a>".replace(",", ".") for x in [500000,1000000,1500000]) + """</p></section>"""
 HAZIR["mevduat-faizi-hesaplama"] = """<section class="card"><h2>Tutara göre</h2><p>""" + " · ".join(f"<a href='/mevduat-faizi-hesaplama/{x}-tl-mevduat-faizi-ne-kadar/'>{x:,} TL</a>".replace(",", ".") for x in [100000,250000,500000,1000000,2000000,5000000]) + """</p></section>"""
-REHBER_MAP = {"maas-hesaplama": ("brutten-nete-maas-nasil-hesaplanir", "Brütten nete maaş nasıl hesaplanır?"), "kidem-tazminati-hesaplama": ("kidem-tazminati-kimlere-verilir-nasil-hesaplanir", "Kıdem tazminatı kimlere verilir, nasıl hesaplanır?"), "ne-zaman-emekli-olurum": ("ne-zaman-emekli-olurum-eyt-sartlari", "EYT, 1999–2008 ve 2008 sonrası emeklilik şartları"), "kredi-hesaplama": ("kredi-faizi-nasil-hesaplanir", "Kredi faizi nasıl hesaplanır?"), "kira-artis-hesaplama": ("kira-artis-orani-nasil-belirlenir", "Kira artış oranı nasıl belirlenir?"), "issizlik-maasi-hesaplama": ("issizlik-maasi-sartlari-ne-kadar", "İşsizlik maaşı şartları, süresi ve tutarı")}
-for k, (rs, rt) in REHBER_MAP.items():
-    HAZIR[k] = HAZIR.get(k, "") + f'<section class="card"><h2>Rehber</h2><p><a href="/rehber/{rs}/">{rt}</a> — kuralları ve örnek hesabı adım adım anlatan yazı.</p></section>'
+YAZI = {  # kısa ad: (slug, bağlantı metni)
+ "maas": ("brutten-nete-maas-nasil-hesaplanir", "Brütten nete maaş nasıl hesaplanır?"),
+ "kidem": ("kidem-tazminati-kimlere-verilir-nasil-hesaplanir", "Kıdem tazminatı kimlere verilir, nasıl hesaplanır?"),
+ "emekli": ("ne-zaman-emekli-olurum-eyt-sartlari", "EYT, 1999–2008 ve 2008 sonrası emeklilik şartları"),
+ "kredi": ("kredi-faizi-nasil-hesaplanir", "Kredi faizi nasıl hesaplanır?"),
+ "kira": ("kira-artis-orani-nasil-belirlenir", "Kira artış oranı nasıl belirlenir?"),
+ "issizlik": ("issizlik-maasi-sartlari-ne-kadar", "İşsizlik maaşı şartları, süresi ve tutarı"),
+}
+REHBER_MAP = {  # araç (ve altındaki otomatik sayfalar) → ilgili yazılar
+ "maas-hesaplama": ["maas"], "ocak-2027-zam-hesaplama": ["maas"], "fazla-mesai-hesaplama": ["maas"],
+ "kidem-tazminati-hesaplama": ["kidem", "issizlik"], "yillik-izin-hesaplama": ["kidem"], "issizlik-maasi-hesaplama": ["issizlik", "kidem"],
+ "ne-zaman-emekli-olurum": ["emekli"], "emekli-maasi-hesaplama": ["emekli"], "kredi-hesaplama": ["kredi"],
+ "kira-artis-hesaplama": ["kira"], "enflasyon-hesaplama": ["kira"],
+}
+def rehber_kutusu(arac):
+    if arac not in REHBER_MAP: return ""
+    return '<section class="card"><h2>Rehber</h2><p>' + "<br>".join(f'<a href="/rehber/{YAZI[y][0]}/">{YAZI[y][1]}</a>' for y in REHBER_MAP[arac]) + "</p></section>"
+TEFE_KUTU = f'<section class="card"><h2>TEFE-TÜFE oranları</h2><p><a href="/{tefe_tufe.SLUG}/">{tefe_tufe.sonraki(tefe_tufe.VERI[-1][0])} TEFE-TÜFE oranları ve son 12 ayın tablosu</a></p></section>'
+for k in ("kira-artis-hesaplama", "enflasyon-hesaplama"): HAZIR[k] = HAZIR.get(k, "") + TEFE_KUTU
+for k in REHBER_MAP: HAZIR[k] = HAZIR.get(k, "") + rehber_kutusu(k)
 
 def duyuru(slug):
     """Asgari ücret açıklanınca ilgili araçların başına kısa duyuru."""
@@ -118,6 +135,7 @@ def build_tool(src, slug):
     return title, desc
 
 def page(slug, title, desc, body, active=None):
+    if active and slug.startswith(active + "/"): body += rehber_kutusu(active)   # otomatik sayfalardan rehber yazılarına bağlantı
     css = pathlib.Path("maas-net-brut.html").read_text(encoding="utf-8")
     css = re.search(r"<style>(.*?)</style>", css, re.S).group(1)
     css = re.sub(r"\n  footer\{[^\n]*\}", "", css)
@@ -153,6 +171,7 @@ for src, slug, *_ in ARACLAR:
 
 # yıl ve tutar bazlı otomatik sayfalar
 urls += yilbasi.yilbasi_sayfalari(page, SITE)
+urls += tefe_tufe.tefe_tufe_sayfasi(page, SITE)
 urls += rehber.rehber_sayfalari(page, SITE)
 urls += kredi_mevduat.kredi_sayfalari(page, SITE)
 urls += kredi_mevduat.mevduat_sayfalari(page, SITE)
@@ -178,6 +197,7 @@ if _A27:
 ARA = [[m, f"/{sl}/", "Araç", d + " " + sl.replace("-", " ")] for _, sl, m, d, _ in ARACLAR]
 ARA += [[t.split(":")[0].split("(")[0].strip(), f"/rehber/{sl}/", "Rehber", d] for sl, t, d, _ in rehber.REHBERLER]
 ARA += [[f"2027 asgari ücret: net {sayfalar.fmt(_A27['net'])} TL" if _A27 else "2027 asgari ücret ne kadar olacak?", "/2027-asgari-ucret/", "Gündem", "asgari ucret 2027 net brut zam isveren maliyeti aciklandi"],
+        [f"{tefe_tufe.sonraki(tefe_tufe.VERI[-1][0])} TEFE-TÜFE oranları", f"/{tefe_tufe.SLUG}/", "Gündem", "tefe tufe ufe enflasyon oranlari kira aralik kasim ocak"],
         ["Ocak 2027 memur zammı", "/ocak-2027-memur-zammi/", "Gündem", "memur maas zam enflasyon farki toplu sozlesme"],
         ["Ocak 2027 emekli zammı", "/ocak-2027-emekli-zammi/", "Gündem", "emekli maas zam ssk bagkur"],
         ["2027 kıdem tazminatı tavanı", "/2027-kidem-tazminati-tavani/", "Gündem", "kidem tavan tazminat 2027"]]
@@ -185,6 +205,7 @@ ARA += [[f"{a} kira artış oranı", f"/kira-artis-hesaplama/{sl}-kira-artis-ora
 page("", f"{AD} – Maaş, Emeklilik, Tazminat, Kredi ve Faiz Hesaplama",
      "Maaş net-brüt, emeklilik tarihi, kıdem tazminatı, kredi taksiti, mevduat getirisi ve Ocak 2027 zammı: güncel oranlarla, adım adım açıklamalı hesaplama araçları.",
      arayuz.ana_sayfa(ARACLAR, yilbasi.GUNDEM_HTML, ORNEK, ARA, CIPLER) + """
+""" + '<section class="card" style="margin-top:24px"><h2>Rehber yazıları</h2><p>' + "<br>".join(f'<a href="/rehber/{y}/">{a}</a>' for y, a in YAZI.values()) + "</p></section>" + """
 <section class="card" style="margin-top:24px"><h2>Neden adım adım?</h2>
 <div class="prose"><p>Çoğu hesaplama sitesi size tek bir rakam verir. Bordronuzla tutmayınca neden tutmadığını anlayamazsınız. Buradaki her araç, sonucun altında hesabı satır satır açar: hangi oran uygulandı, hangi istisna düşüldü, hangi tavan devreye girdi.</p>
 <p>Araçlar yalnızca yasal parametreleri (vergi dilimleri, SGK tavanı, kıdem tavanı, stopaj, KKDF/BSMV) kullanır; banka veya kurum reklamı içermez. Her sayfanın altında parametrenin kaynağı ve son güncelleme tarihi yer alır.</p></div></section>""")

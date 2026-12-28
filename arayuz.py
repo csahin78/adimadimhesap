@@ -41,6 +41,7 @@ GUNCEL_OZEL = {s: "23.12.2026" for s in ("maas-hesaplama", "ocak-2027-zam-hesapl
 GUNCEL_OZEL["kredi-hesaplama"] = "24.12.2026"  # BDDK vade sınırı
 GUNCEL_OZEL["issizlik-maasi-hesaplama"] = "24.12.2026"  # ayrılış nedenleri
 GUNCEL_OZEL["mevduat-faizi-hesaplama"] = GUNCEL_OZEL["kidem-tazminati-hesaplama"] = "28.12.2026"  # stopaj süresi notu; 2027 tavan uyarısı
+GUNCEL_OZEL["kira-artis-hesaplama"] = "28.12.2026"  # Ocak tavanı tahmini
 GUNCEL_OZEL["ne-zaman-emekli-olurum"] = "24.12.2026"  # 3.600 gün seçeneği
 
 def guven(slug):
