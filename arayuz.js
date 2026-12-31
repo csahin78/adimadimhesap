@@ -20,8 +20,8 @@
       const net = [...document.querySelectorAll('#tiles .tile')].find(t => /Net maaş/.test(t.textContent));
       const n = net ? sayi(net.querySelector('.v').textContent) : NaN;
       if (!(n > 0)) return '';
-      const k = n / 28075.5;
-      return k < 1.03 ? 'Net maaş, 2026 net asgari ücret düzeyinde.' : `Net maaş, 2026 net asgari ücretin <strong>${k.toLocaleString('tr-TR', {maximumFractionDigits: 1})} katı</strong>.`;
+      const y27 = (document.getElementById('year') || {}).value === '2027', yil = y27 ? 2027 : 2026, k = n / (y27 ? 36521.1 : 28075.5);
+      return k < 1.03 ? `Net maaş, ${yil} net asgari ücret düzeyinde.` : `Net maaş, ${yil} net asgari ücretin <strong>${k.toLocaleString('tr-TR', {maximumFractionDigits: 1})} katı</strong>.`;
     },
     'kidem-tazminati-hesaplama': () => {
       const a = ana(), b = girdi('brut'); const n = a ? sayi(a.v.textContent) : NaN;

@@ -19,8 +19,8 @@ ASG_2027_BRUT = 42966.00      # örn. 41287.50  (aylık brüt, TL)
 ASG_2027_TARIH = "22 Aralık 2026"     # örn. "24 Aralık 2026"  (açıklandığı gün)
 ASG_2027_RG = "25 Aralık 2026 tarihli ve 33471 sayılı"   # kararın yayımlandığı Resmî Gazete
 DESTEK_2026, DESTEK_2027 = 1270, 2270   # işverene aylık asgari ücret desteği (TL)
-VERGI_2027 = None         # örn. [(240000, .15), (510000, .20), (1900000, .27), (6700000, .35), (None, .40)]
-VERGI_2027_KAYNAK = None  # örn. "3xx Seri No.lu Gelir Vergisi Genel Tebliği (31.12.2026 RG)"
+VERGI_2027 = [(240000, .15), (500000, .20), (1900000, .27), (6700000, .35), (None, .40)]   # ücret gelirleri
+VERGI_2027_KAYNAK = "337 Seri No.lu Gelir Vergisi Genel Tebliği (31.12.2026 tarihli ve 33477 sayılı Resmî Gazete, 5. mükerrer)"
 GECIS = "2027-01-01T00:00:00+03:00"
 
 # 2026 teşvik oranlarıyla işveren maliyeti katsayıları (yilbasi senaryo tablosuyla aynı)

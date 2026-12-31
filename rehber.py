@@ -32,7 +32,7 @@ def net_maas_ocak(brut, asg=33030.0):
     gv = matrah * 0.15                      # Ocak: ilk dilim
     gv_ist = asg * 0.85 * 0.15
     damga = brut * 0.00759; damga_ist = asg * 0.00759
-    gv_net = max(0, gv - gv_ist); d_net = max(0, damga - damga_ist)
+    gv_net = donem.k(max(0, gv - gv_ist)); d_net = donem.k(max(0, damga - damga_ist))   # araçla aynı: kesintiler kuruşa yuvarlanır
     return dict(sgk=sgk, iss=iss, matrah=matrah, gv=gv, gv_ist=gv_ist, gv_net=gv_net, damga=damga, damga_ist=damga_ist, d_net=d_net, net=brut - sgk - iss - gv_net - d_net)
 
 def borclanma_satirlari():
@@ -42,6 +42,8 @@ def borclanma_satirlari():
             for ad, o in (("Doğum", 32), ("Askerlik, diğer", 45))]
 
 GUNCELLEME = {s: "24.12.2026" for s in ("kidem-tazminati-kimlere-verilir-nasil-hesaplanir", "ne-zaman-emekli-olurum-eyt-sartlari", "kredi-faizi-nasil-hesaplanir", "issizlik-maasi-sartlari-ne-kadar")}
+GUNCELLEME.update({s: "31.12.2026" for s in ("brutten-nete-maas-nasil-hesaplanir", "issizlik-maasi-sartlari-ne-kadar")})
+YIL27 = ("brutten-nete-maas-nasil-hesaplanir", "issizlik-maasi-sartlari-ne-kadar")   # 2027 tutarlarıyla yazılı olanlar
 REHBERLER = []  # (slug, başlık, kısa açıklama, ikon)
 
 def rehber(slug, title, desc, ikon, h1, sub, govde, faq, ilgili):
@@ -51,36 +53,36 @@ def rehber(slug, title, desc, ikon, h1, sub, govde, faq, ilgili):
 {govde}
 {faq_html(faq)}
 <section class="card"><h2>İlgili araçlar</h2>{araclar(ilgili)}</section>
-<p class="small">Yayın: 14.12.2026{" · Güncelleme: " + GUNCELLEME[slug] if slug in GUNCELLEME else ""} · Oranlar 2026 yılı için geçerlidir; yasal değişikliklerde güncellenir. Bilgilendirme amaçlıdır, hukuki veya mali danışmanlık yerine geçmez.</p>"""
+<p class="small">Yayın: 14.12.2026{" · Güncelleme: " + GUNCELLEME[slug] if slug in GUNCELLEME else ""} · Oranlar {2027 if slug in YIL27 else 2026} yılı için geçerlidir; yasal değişikliklerde güncellenir. Bilgilendirme amaçlıdır, hukuki veya mali danışmanlık yerine geçmez.</p>"""
 
 def yazilar():
     out = []
 
     # ===== 1) Brütten nete maaş =====
-    m = net_maas_ocak(50000)
-    dilim = [["190.000 TL'ye kadar", "%15"], ["190.000 – 400.000 TL", "%20"], ["400.000 – 1.500.000 TL", "%27"], ["1.500.000 – 5.300.000 TL", "%35"], ["5.300.000 TL üstü", "%40"]]
+    m = net_maas_ocak(50000, donem.ASG_2027_BRUT)
+    dilim = [["%15", "240.000 TL'ye kadar", "190.000 TL'ye kadar"], ["%20", "240.000 – 500.000 TL", "190.000 – 400.000 TL"], ["%27", "500.000 – 1.900.000 TL", "400.000 – 1.500.000 TL"], ["%35", "1.900.000 – 6.700.000 TL", "1.500.000 – 5.300.000 TL"], ["%40", "6.700.000 TL üstü", "5.300.000 TL üstü"]]
     govde = card("Maaştan hangi kesintiler yapılır?", """<p>Brüt maaş, işverenin sizin için ayırdığı ücrettir; elinize geçen net maaş bundan dört kesinti düşüldükten sonra kalan tutardır. Kesintilerin ikisi sabit oranlı, ikisi ise kazanca göre değişir.</p>""" + tbl(["Kesinti", "Oran", "Neye uygulanır", "Not"], [
-        ["SGK işçi primi", "%14", "Brüt ücret (tavan 297.270 TL)", "Emeklilik, sağlık ve malullük primi"],
+        ["SGK işçi primi", "%14", "Brüt ücret (2027 tavanı 386.694 TL)", "Emeklilik, sağlık ve malullük primi"],
         ["İşsizlik sigortası işçi payı", "%1", "Brüt ücret (aynı tavan)", "İşsizlik maaşının kaynağı"],
         ["Gelir vergisi", "%15–%40", "Brüt − SGK − işsizlik = vergi matrahı", "Yıl içinde birikimli matraha göre dilim atlar"],
         ["Damga vergisi", "‰7,59", "Brüt ücret", "Tüm ücret ödemelerinden kesilir"],
     ]) + """<p>2022'den beri her çalışanın ücretinin asgari ücret kadar kısmı gelir ve damga vergisinden istisnadır. Bu yüzden asgari ücretli hiç vergi ödemez; daha yüksek maaş alanlar da asgari ücretin vergisi kadar daha az vergi öder. Eski "AGİ" (asgari geçim indirimi) bu istisnayla birlikte kaldırıldı.</p>""" + rule("Net maaş = Brüt − SGK (%14) − İşsizlik (%1) − (Gelir vergisi − asgari ücret istisnası) − (Damga vergisi − asgari ücret istisnası)")) + \
-    card("Adım adım örnek: 50.000 TL brüt, Ocak ayı", steps([
+    card("Adım adım örnek: 50.000 TL brüt, Ocak 2027", steps([
         f"SGK işçi primi: 50.000 × %14 = <strong>{fmt(m['sgk'])} TL</strong>; işsizlik sigortası: 50.000 × %1 = <strong>{fmt(m['iss'])} TL</strong>.",
         f"Gelir vergisi matrahı: 50.000 − {fmt(m['sgk'])} − {fmt(m['iss'])} = <strong>{fmt(m['matrah'])} TL</strong>. Ocak ayında birikimli matrah ilk dilimde, oran %15: {fmt(m['matrah'])} × 0,15 = {fmt(m['gv'])} TL.",
-        f"Asgari ücret istisnası düşülür: asgari ücretin matrahı 33.030 × 0,85 = 28.075,50 TL, vergisi × 0,15 = {fmt(m['gv_ist'])} TL. Ödenecek gelir vergisi: {fmt(m['gv'])} − {fmt(m['gv_ist'])} = <strong>{fmt(m['gv_net'])} TL</strong>.",
-        f"Damga vergisi: 50.000 × ‰7,59 = {fmt(m['damga'])} TL; istisna 33.030 × ‰7,59 = {fmt(m['damga_ist'])} TL; ödenecek <strong>{fmt(m['d_net'])} TL</strong>.",
+        f"Asgari ücret istisnası düşülür: asgari ücretin matrahı 42.966 × 0,85 = 36.521,10 TL, vergisi × 0,15 = {fmt(m['gv_ist'])} TL. Ödenecek gelir vergisi: {fmt(m['gv'])} − {fmt(m['gv_ist'])} = <strong>{fmt(m['gv_net'])} TL</strong>.",
+        f"Damga vergisi: 50.000 × ‰7,59 = {fmt(m['damga'])} TL; istisna 42.966 × ‰7,59 = {fmt(m['damga_ist'])} TL; ödenecek <strong>{fmt(m['d_net'])} TL</strong>.",
         f"Net maaş: 50.000 − {fmt(m['sgk'])} − {fmt(m['iss'])} − {fmt(m['gv_net'])} − {fmt(m['d_net'])} = <strong>{fmt(m['net'])} TL</strong>.",
-    ]) + "<p>Aynı brüt ücretle Mayıs ayında birikimli matrah 190.000 TL'yi aşar ve aşan kısım %20'den vergilenir; net maaş düşmeye başlar. Yıl sonunda birikimli matrah 510.000 TL olur ve son aylar %27 dilimine girer. Bu yüzden Ocak'taki net ile Aralık'taki net aynı değildir.</p>") + \
-    card("2026 gelir vergisi dilimleri (ücret gelirleri)", tbl(["Birikimli vergi matrahı", "Oran"], dilim) + "<p>Dilimler birikimli matraha uygulanır: Ocak'tan itibaren matrahlar toplanır, toplam bir dilimin sınırını aştığı ay yalnızca aşan kısım üst oranla vergilenir. 2027 dilimleri yeniden değerleme oranı (%27,83) ile yükseltilecek; ilk dilimin 240.000 TL olması bekleniyor.</p>") + \
-    card("Maaşım yıl içinde neden düşüyor?", "<p>Brüt maaşınız değişmediği hâlde net maaşın yılın ikinci yarısında azalmasının tek sebebi vergi dilimidir. Örneğin 50.000 TL brüt alan biri Nisan'a kadar %15 öder, Mayıs'ta birikimli matrah 190.000 TL'yi geçtiği için o ayın bir kısmı %20'ye tabi olur. Ocak'ta birikim sıfırlanır ve net maaş yeniden yükselir. Yüksek ücretlerde bu düşüş birkaç bin lirayı bulur; işverenle \"net maaş\" anlaşması yaptıysanız brüt yıl içinde artırılarak net sabit tutulur, bu da işveren maliyetini yükseltir.</p>") + \
+    ]) + "<p>Aynı brüt ücretle Haziran ayında birikimli matrah 240.000 TL'yi aşar ve aşan kısım %20'den vergilenir; net maaş düşmeye başlar. Yıl sonunda birikimli matrah 510.000 TL olur ve Aralık ayının bir kısmı %27 dilimine girer. Bu yüzden Ocak'taki net ile Aralık'taki net aynı değildir.</p>") + \
+    card("2027 gelir vergisi dilimleri (ücret gelirleri)", tbl(["Oran", "2027 birikimli matrah", "2026"], dilim) + "<p>Dilimler birikimli matraha uygulanır: Ocak'tan itibaren matrahlar toplanır, toplam bir dilimin sınırını aştığı ay yalnızca aşan kısım üst oranla vergilenir. 2027 dilimleri 31 Aralık 2026 tarihli Resmî Gazete'de yayımlanan 337 Seri No.lu Gelir Vergisi Genel Tebliği ile belirlendi.</p>") + \
+    card("Maaşım yıl içinde neden düşüyor?", "<p>Brüt maaşınız değişmediği hâlde net maaşın yılın ikinci yarısında azalmasının tek sebebi vergi dilimidir. Örneğin 2027'de 50.000 TL brüt alan biri Mayıs sonuna kadar %15 öder, Haziran'da birikimli matrah 240.000 TL'yi geçtiği için o ayın bir kısmı %20'ye tabi olur. Ocak'ta birikim sıfırlanır ve net maaş yeniden yükselir. Yüksek ücretlerde bu düşüş birkaç bin lirayı bulur; işverenle \"net maaş\" anlaşması yaptıysanız brüt yıl içinde artırılarak net sabit tutulur, bu da işveren maliyetini yükseltir.</p>") + \
     card("İşveren maliyeti ne kadar?", "<p>İşveren brüt ücretin üzerine %21,75 SGK işveren primi ve %2 işsizlik sigortası işveren payı öder. Düzenli prim ödeyen işverenlere 5 puan (imalat sanayi) veya 2 puan (diğer sektörler) prim indirimi uygulanır. 50.000 TL brüt ücretin işverene maliyeti indirimle yaklaşık 60.875 TL (diğer sektörler) veya 59.375 TL'dir (imalat).</p>" + rule("İşveren maliyeti = Brüt × (1 + %21,75 − teşvik + %2)"))
-    faq = [("Asgari ücretli gelir vergisi öder mi?", "Hayır. Asgari ücret tutarına kadar olan ücret gelir ve damga vergisinden istisnadır; 2026'da brüt 33.030 TL'nin neti 28.075,50 TL'dir (yalnızca %15 SGK ve işsizlik kesintisi)."),
+    faq = [("Asgari ücretli gelir vergisi öder mi?", "Hayır. Asgari ücret tutarına kadar olan ücret gelir ve damga vergisinden istisnadır; 2027'de brüt 42.966 TL'nin neti 36.521,10 TL'dir (yalnızca %15 SGK ve işsizlik kesintisi)."),
            ("Yemek, yol ve ikramiye nete dahil mi?", "Nakit ödenen yol ve yemek belirli istisna sınırlarını aşarsa vergilendirilir; ikramiye ve prim brüt ücret gibi tüm kesintilere tabidir ve o ayın vergi matrahını yükseltir."),
            ("BES otomatik katılım kesintisi nedir?", "45 yaş altı çalışanlar işe girişte otomatik olarak bireysel emeklilik sistemine dahil edilir; brüt ücretin %3'ü kesilir. İki ay içinde cayılabilir. Kesinti vergi matrahını değiştirmez, net maaştan düşülür."),
            ("Netten brüte nasıl hesaplanır?", "Doğrudan formül yoktur; brüt tahmin edilip net hesaplanır ve hedefe ulaşana kadar düzeltilir. Maaş aracı bunu her ay için otomatik yapar."),
            ("Yıllık izin ücretim ve fazla mesaim nasıl vergilenir?", "Her ikisi de ücret sayılır: SGK, işsizlik, gelir ve damga vergisi kesilir ve ödendiği ayın matrahına eklenir.")]
-    out.append(rehber("brutten-nete-maas-nasil-hesaplanir", "Brütten Nete Maaş Nasıl Hesaplanır? 2026 Kesintileri ve Örnek", "Brüt maaştan SGK, işsizlik, gelir vergisi ve damga vergisi nasıl kesilir; asgari ücret istisnası, 2026 vergi dilimleri ve 50.000 TL için adım adım örnek. Maaş yıl içinde neden düşer?", "₺",
+    out.append(rehber("brutten-nete-maas-nasil-hesaplanir", "Brütten Nete Maaş Nasıl Hesaplanır? 2027 Kesintileri ve Örnek", "Brüt maaştan SGK, işsizlik, gelir vergisi ve damga vergisi nasıl kesilir; asgari ücret istisnası, 2027 vergi dilimleri ve 50.000 TL için adım adım örnek. Maaş yıl içinde neden düşer?", "₺",
         "Brütten nete maaş nasıl hesaplanır?", "Dört kesinti, bir istisna ve yıl içinde değişen vergi dilimi: bordronuzdaki her satırın nereden geldiğini 50.000 TL'lik örnekle anlatıyoruz.", govde, faq,
         [("/maas-hesaplama/", "Maaş hesaplama aracı"), ("/maas-hesaplama/brut-net-maas-tablosu/", "Brüt-net tablosu"), ("/2027-asgari-ucret/", "2027 asgari ücret")]))
 
@@ -215,11 +217,11 @@ def yazilar():
         ["Son 120 gün", "İşten ayrılmadan önceki son 120 gün hizmet akdine tabi olmak (bu sürede ücretsiz izin, rapor gibi kesintiler artık hakkı düşürmez)."],
         ["Son 3 yılda prim", "Son üç yılda en az 600 gün işsizlik sigortası primi ödenmiş olması."],
     ]) + "<p>Başvuru, fesihten itibaren <strong>30 gün</strong> içinde e-Devlet veya İŞKUR'a yapılır; geç başvuruda gecikilen günler ödenmez. Emekli aylığı alanlar ve kendi isteğiyle ayrılanlar ödenek alamaz.</p>") + \
-    card("Ne kadar süre, ne kadar tutar?", tbl(["Son 3 yılda prim günü", "Ödenek süresi"], [["600 – 899 gün", "180 gün (6 ay)"], ["900 – 1.079 gün", "240 gün (8 ay)"], ["1.080 gün ve üzeri", "300 gün (10 ay)"]]) + "<p>Aylık ödenek, son dört ayın prime esas <strong>brüt</strong> kazanç ortalamasının <strong>%40</strong>'ıdır; brüt asgari ücretin %80'ini (2026'da 26.424 TL) geçemez. Ödenekten yalnızca damga vergisi (‰7,59) kesilir.</p>" + rule("Aylık ödenek = son 4 ay brüt ortalaması × 0,40 (en çok 26.424 TL) · Net = brüt × 0,99241") + tbl(["Son 4 ay brüt ortalaması", "Brüt ödenek", "Net ödenek"], [
-        ["33.030 TL (asgari)", "13.212,00", "<strong>13.111,72</strong>"], ["50.000 TL", "20.000,00", "<strong>19.848,20</strong>"], ["66.060 TL ve üstü", "26.424,00 (tavan)", "<strong>26.223,44</strong>"]])) + \
+    card("Ne kadar süre, ne kadar tutar?", tbl(["Son 3 yılda prim günü", "Ödenek süresi"], [["600 – 899 gün", "180 gün (6 ay)"], ["900 – 1.079 gün", "240 gün (8 ay)"], ["1.080 gün ve üzeri", "300 gün (10 ay)"]]) + "<p>Aylık ödenek, son dört ayın prime esas <strong>brüt</strong> kazanç ortalamasının <strong>%40</strong>'ıdır; brüt asgari ücretin %80'ini (2027'de 34.372,80 TL) geçemez. Ödenekten yalnızca damga vergisi (‰7,59) kesilir.</p>" + rule("Aylık ödenek = son 4 ay brüt ortalaması × 0,40 (en çok 34.372,80 TL) · Net = brüt × 0,99241") + tbl(["Son 4 ay brüt ortalaması", "Brüt ödenek", "Net ödenek"], [
+        ["42.966 TL (asgari)", "17.186,40", "<strong>17.055,96</strong>"], ["50.000 TL", "20.000,00", "<strong>19.848,20</strong>"], ["85.932 TL ve üstü", "34.372,80 (tavan)", "<strong>34.111,91</strong>"]])) + \
     card("Adım adım örnek", steps([
         "Son dört ay brüt ücretleri 48.000, 50.000, 50.000, 52.000 TL → ortalama 50.000 TL.",
-        "Ödenek: 50.000 × %40 = 20.000 TL; tavan 26.424 TL'nin altında, uygulanır.",
+        "Ödenek: 50.000 × %40 = 20.000 TL; tavan 34.372,80 TL'nin altında, uygulanır.",
         "Damga vergisi: 20.000 × ‰7,59 = 151,80 TL → net <strong>19.848,20 TL</strong>.",
         "Son üç yılda 950 gün primi var → 240 gün (8 ay) ödenek; toplam yaklaşık 158.786 TL.",
     ])) + \
@@ -229,7 +231,7 @@ def yazilar():
            ("Son 120 günde rapor veya ücretsiz izin varsa?", "2019'dan beri son 120 günün \"kesintisiz\" olması aranmıyor; hizmet akdinin devam etmesi yeterlidir."),
            ("Ödenek alırken part-time çalışabilir miyim?", "Sigortalı çalışma başlarsa ödenek kesilir. Çalışma bitince kalan günler için yeniden başvurulabilir."),
            ("Emekli olup işten ayrılan işsizlik maaşı alır mı?", "Hayır; yaşlılık aylığı alanlar ödenek kapsamı dışındadır. Yaş dışındaki şartları tamamlayıp SGK yazısıyla ayrılanlar (kod 14) da kıdem tazminatı alır ama işsizlik maaşı alamaz; çünkü bu ayrılış kendi isteğiyle sayılır.")]
-    out.append(rehber("issizlik-maasi-sartlari-ne-kadar", "İşsizlik Maaşı Şartları, Süresi ve Tutarı (2026)", "İşsizlik ödeneği kimlere verilir: fesih kodları, son 120 gün ve 600 gün şartı, 180/240/300 gün süreler, %40 hesabı ve 26.424 TL tavan; 50.000 TL için adım adım örnek.", "🧾",
+    out.append(rehber("issizlik-maasi-sartlari-ne-kadar", "İşsizlik Maaşı Şartları, Süresi ve Tutarı (2027)", "İşsizlik ödeneği kimlere verilir: fesih kodları, son 120 gün ve 600 gün şartı, 180/240/300 gün süreler, %40 hesabı ve 34.372,80 TL tavan; 50.000 TL için adım adım örnek.", "🧾",
         "İşsizlik maaşı şartları, süresi ve tutarı", "Hangi fesihlerde hak doğar, kaç ay ve ne kadar ödenir, başvuru süresi ve örnek hesap.", govde, faq,
         [("/issizlik-maasi-hesaplama/", "İşsizlik maaşı hesaplama"), ("/kidem-tazminati-hesaplama/", "Kıdem tazminatı"), ("/yillik-izin-hesaplama/", "Yıllık izin")]))
     return out

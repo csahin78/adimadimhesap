@@ -81,7 +81,7 @@ def asgari_aciklandi(a, slug):
     z = pct(a["zam"]*100)
     body = f"""<h1>2027 asgari ücret açıklandı: net {fmt(a['net'])} TL</h1>
 <p class="sub">2027'de geçerli asgari ücret {tarih}brüt <strong>{fmt(b)} TL</strong>, net <strong>{fmt(a['net'])} TL</strong> olarak açıklandı; artış {z}. Yeni ücret 1 Ocak 2027'den itibaren geçerli. Aşağıda 2026 ile karşılaştırma, işveren maliyeti, asgari ücrete bağlı diğer rakamlar ve hesabın adımları var.</p>
-{durum(f"2027 asgari ücreti brüt {fmt(b)} TL, net {fmt(a['net'])} TL. Karar {donem.ASG_2027_RG} Resmî Gazete'de yayımlandı. 2027 gelir vergisi dilimleri henüz yayımlanmadı; yayımlanınca <a href='/maas-hesaplama/'>maaş aracı</a> 2027'ye göre de hesaplayacak; asgari ücretin üstündeki maaşların 2027 neti o gün kesinleşir.")}
+{durum(f"2027 asgari ücreti brüt {fmt(b)} TL, net {fmt(a['net'])} TL. Karar {donem.ASG_2027_RG} Resmî Gazete'de yayımlandı. 2027 gelir vergisi dilimleri de 31 Aralık'ta yayımlandı; ilk dilim 240.000 TL. Asgari ücretin üstündeki maaşların 2027 neti için <a href='/maas-hesaplama/?brut=50000&yil=2027'>maaş aracını</a> kullanın.", "31 Aralık 2026")}
 <section class="card"><h2>2026 ve 2027 asgari ücret karşılaştırması (TL)</h2>
 {tbl(["Kalem", "2026", "2027", "Fark"], ana)}
 <p><a {BTN} href="/ocak-2027-zam-hesaplama/?grup=asgari">Zam aracında aç</a></p></section>
@@ -96,7 +96,7 @@ def asgari_aciklandi(a, slug):
 <li>Net: {fmt(b)} − {fmt(a['sgk'])} − {fmt(a['iss'])} = <strong>{fmt(a['net'])} TL</strong>.</li></ol></section>
 <section class="card"><h2>Asgari ücretle birlikte değişen rakamlar (TL)</h2>
 {tbl(["Kalem", "2026", "2027", "Nasıl bağlı"], bagli)}
-<p>Asgari ücretin üstünde maaş alanlar da etkilenir: asgari ücrete denk gelen kısmın vergisi herkesin vergisinden düşüldüğü için Ocak'ta her çalışanın gelir vergisi {fmt(a['gv_ocak_ist'] - donem.k(n26*.15))} TL daha az kesilir. Vergi dilimleri de değişeceğinden kesin net için <a href="/maas-hesaplama/">maaş aracını</a> kullanın.</p>
+<p>Asgari ücretin üstünde maaş alanlar da etkilenir: asgari ücrete denk gelen kısmın vergisi herkesin vergisinden düşüldüğü için Ocak'ta her çalışanın gelir vergisi {fmt(a['gv_ocak_ist'] - donem.k(n26*.15))} TL daha az kesilir. Vergi dilimleri de yükseldiği için kesin net tutarı görmek üzere <a href="/maas-hesaplama/">maaş aracını</a> kullanın.</p>
 <p>İlgili araçlar: <a href="/issizlik-maasi-hesaplama/">işsizlik maaşı</a> · <a href="/kidem-tazminati-hesaplama/">kıdem tazminatı</a> · <a href="/2027-kidem-tazminati-tavani/">2027 kıdem tavanı</a></p></section>
 {faq([
  ("2027 asgari ücret ne kadar?", f"Brüt {fmt(b)} TL, net {fmt(a['net'])} TL. 2026'ya göre artış {z}; net ücret {fmt(a['net_fark'])} TL arttı."),
@@ -146,7 +146,7 @@ def yilbasi_sayfalari(page, SITE):
  ["Genel sağlık sigortası primi (gelir testi)", fmt(ASG_BRUT*0.03), "brütün %3'ü"],
  ["Asgari ücret desteği (işverene)", "aylık sabit tutar, yasayla belirlenir", "2027 için yeni düzenleme bekleniyor"],
 ])}
-<p>Asgari ücretin üstündeki maaşlar da dolaylı etkilenir: istisna tutarı yükseldiği için tüm çalışanların gelir vergisi bir miktar azalır. 2027'de ayrıca gelir vergisi dilimleri yeniden değerleme oranı (%27,83) ile yükselecek; ilk dilimin 190.000 TL'den yaklaşık 240.000 TL'ye çıkması bekleniyor.</p></section>
+<p>Asgari ücretin üstündeki maaşlar da dolaylı etkilenir: istisna tutarı yükseldiği için tüm çalışanların gelir vergisi bir miktar azalır. 2027'de ayrıca gelir vergisi dilimleri yeniden değerleme oranı (%27,83) ile yükseldi; ilk dilim 190.000 TL'den 240.000 TL'ye çıktı.</p></section>
 {faq([
  ("2027 asgari ücret ne zaman açıklanacak?", "Komisyon 9 ve 15 Aralık'ta toplandı, rakam vermedi; üçüncü toplantı bu hafta. Geçmiş yıllarda karar Aralık'ın son haftasında açıklandı; 2027 ücretinin de 31 Aralık'tan önce duyurulması ve 1 Ocak'ta yürürlüğe girmesi bekleniyor."),
  ("Asgari ücreti kim belirliyor?", "15 üyeli Asgari Ücret Tespit Komisyonu: 5 hükümet, 5 işveren (TİSK), 5 işçi (TÜRK-İŞ) temsilcisi. Karar oy çokluğuyla alınır; işçi tarafı katılmasa da karar alınabilir."),

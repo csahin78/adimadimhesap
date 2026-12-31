@@ -72,7 +72,7 @@ import sayfalar, yilbasi, rehber, kredi_mevduat, donem, tefe_tufe, mtv_arac
 _A27 = donem.asg27()
 from yilbasi import GUNDEM_HTML as GUNDEM
 HAZIR = {
- "maas-hesaplama": """<section class="card"><h2>Hazır hesaplar</h2><p>Brütten nete: """ + " · ".join(f"<a href='/maas-hesaplama/{b}-tl-brut-maas-net-ne-kadar/'>{b:,} TL</a>".replace(",", ".") for b in [33030,40000,50000,60000,75000,100000,150000,200000]) + """ · <a href="/maas-hesaplama/brut-net-maas-tablosu/">tüm tablo</a></p></section>""",
+ "maas-hesaplama": """<section class="card"><h2>Hazır hesaplar</h2><p>Brütten nete: """ + " · ".join(f"<a href='/maas-hesaplama/{b}-tl-brut-maas-net-ne-kadar/'>{b:,} TL</a>".replace(",", ".") for b in [45000,50000,60000,75000,90000,100000,150000,200000]) + """ · <a href="/maas-hesaplama/brut-net-maas-tablosu/">tüm tablo</a></p></section>""",
  "kira-artis-hesaplama": """<section class="card"><h2>Aylara göre kira artış oranı</h2><p>""" + " · ".join(f"<a href='/kira-artis-hesaplama/{s}-kira-artis-orani/'>{a}</a>" for a, s in [("Ocak 2027","ocak-2027"),("Aralık 2026","aralik-2026"),("Kasım 2026","kasim-2026"),("Ekim 2026","ekim-2026"),("Eylül 2026","eylul-2026"),("Ağustos 2026","agustos-2026"),("Temmuz 2026","temmuz-2026")]) + """</p></section>""",
  "ocak-2027-zam-hesaplama": GUNDEM,
  "kidem-tazminati-hesaplama": GUNDEM + """<section class="card"><h2>Çalışma yılına göre</h2><p>""" + " · ".join(f"<a href='/kidem-tazminati-hesaplama/{n}-yil-calisan-ne-kadar-kidem-tazminati-alir/'>{n} yıl</a>" for n in [1,2,3,5,7,10,15,20,25,30]) + """</p></section>""",
@@ -108,7 +108,7 @@ def duyuru(slug):
         return ""
     ek = ""
     if slug == "maas-hesaplama":
-        ek = " Yıl seçiminden 2027'yi seçebilirsiniz." if donem.VERGI_2027 else " 2027 vergi dilimleri Resmî Gazete'de yayımlanınca bu araç 2027'ye göre de hesaplayacak."
+        ek = " 2027 vergi dilimleri de yayımlandı; yıl seçiminden 2026 ile 2027'yi karşılaştırabilirsiniz." if donem.VERGI_2027 else " 2027 vergi dilimleri Resmî Gazete'de yayımlanınca bu araç 2027'ye göre de hesaplayacak."
     elif slug in ("issizlik-maasi-hesaplama", "emekli-maasi-hesaplama"):
         ek = " Araç 1 Ocak 2027'den itibaren yeni tutarla hesaplar."
     return (f'<div class="rule" style="border-left:4px solid var(--accent);margin-top:10px"><strong>2027 asgari ücret açıklandı:</strong> '
@@ -185,7 +185,7 @@ urls += sayfalar.kidem_sayfalari(page, SITE)
 # ana sayfa (rehber listesi dolduktan sonra)
 kartlar = "".join(f'<a class="arac" href="/{sl}/"><span class="ikon">{arayuz.ikon(sl)}</span><h3>{m}</h3><p>{d}</p><span class="git">Hesapla →</span></a>' for _, sl, m, d, _ in ARACLAR)
 _e5 = yilbasi.bes_aylik(); _m5 = yilbasi.memur(_e5)[1]
-ORNEK = {"maas-hesaplama": "50.000 TL brüt → 40.207,52 TL net (Ocak)",
+ORNEK = {"maas-hesaplama": "50.000 TL brüt → 41.549,77 TL net (Ocak 2027)",
          "ne-zaman-emekli-olurum": "EYT'de yaş şartı yok; 1999–2008 girişte 58/60 yaş",
          "ocak-2027-zam-hesaplama": f"SSK-Bağ-Kur {sayfalar.pct(_e5*100)}, memur {sayfalar.pct(_m5*100)} (şimdilik)"}
 CIPLER = [("50.000 TL brüt kaç net?", "/maas-hesaplama/50000-tl-brut-maas-net-ne-kadar/"),

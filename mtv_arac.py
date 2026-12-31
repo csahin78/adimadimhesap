@@ -11,7 +11,7 @@ from sayfalar import fmt0
 
 YIL = 2027
 ORAN_2027 = 2783          # on binde: %27,83 (24.11.2026 RG yeniden değerleme oranı)
-KESIN_2027 = None         # örn. "MTV Genel Tebliği Seri No: 59 (31.12.2026 Resmî Gazete)"
+KESIN_2027 = "59 Seri No.lu MTV Genel Tebliği (31 Aralık 2026 tarihli ve 33477 sayılı Resmî Gazete, 5. mükerrer)"
 SON_GUN = ["1 Şubat", "2 Ağustos"]   # 31.01.2027 pazar, 31.07.2027 cumartesi → izleyen ilk iş günü
 ORAN_YAZI = "%" + f"{ORAN_2027/100:.2f}".replace(".", ",")
 TAHMIN = "" if KESIN_2027 else " (tahmini)"
@@ -123,7 +123,7 @@ govde = f"""
     <h3>Kasko değerinin %5'i</h3>
     <p>Kanun, yıllık vergi aracın ocak ayında ilan edilen kasko değerinin %5'ini aşıyorsa bir alt satırdaki tutarın ödenmesine imkân tanır. Daha çok yüksek motorlu eski araçlarda görülür; uygulanıp uygulanmadığını vergi dairenizden öğrenin.</p>
   </section>
-  <p class="small">Kaynaklar: 197 sayılı Motorlu Taşıtlar Vergisi Kanunu, MTV Genel Tebliği Seri No: 51–58, 24 Kasım 2026 tarihli Resmî Gazete (yeniden değerleme oranı). Bilgilendirme amaçlıdır; borcunuzu Dijital Vergi Dairesi'nden kontrol edin. Son güncelleme: 31.12.2026.</p>
+  <p class="small">Kaynaklar: 197 sayılı Motorlu Taşıtlar Vergisi Kanunu, MTV Genel Tebliği Seri No: 51–59, 24 Kasım 2026 tarihli Resmî Gazete (yeniden değerleme oranı). Bilgilendirme amaçlıdır; borcunuzu Dijital Vergi Dairesi'nden kontrol edin. Son güncelleme: 31.12.2026.</p>
 """
 
 script = """
@@ -202,7 +202,7 @@ calc();
 
 e160 = [O7[5][i][0] // 4 for i in (0, 1)]
 faq = [
- ("2027 MTV zammı yüzde kaç?", (f"Artış {ORAN_YAZI}. Kaynak: {KESIN_2027}." if KESIN_2027 else f"Kanuna göre artış, yeniden değerleme oranı olan {ORAN_YAZI}. Cumhurbaşkanı 31 Aralık'a kadar farklı bir oran belirleyebilir; 2026 için %25,49 yerine %18,95 uygulanmıştı. Karar çıkmazsa {ORAN_YAZI} geçerli olur.")),
+ ("2027 MTV zammı yüzde kaç?", (f"{ORAN_YAZI}. Yeniden değerleme oranı bu yıl indirim yapılmadan uygulandı (2026'da %25,49 yerine %18,95 uygulanmıştı). Tutarlar {KESIN_2027} ile yayımlandı." if KESIN_2027 else f"Kanuna göre artış, yeniden değerleme oranı olan {ORAN_YAZI}. Cumhurbaşkanı 31 Aralık'a kadar farklı bir oran belirleyebilir; 2026 için %25,49 yerine %18,95 uygulanmıştı. Karar çıkmazsa {ORAN_YAZI} geçerli olur.")),
  ("1.6 motor aracın 2027 MTV'si ne kadar?", f"1.301–1.600 cm³ arası, 2018 ve sonrasında tescil edilen otomobilde 1–3 yaşta {fmt0(O7[1][0][0])}–{fmt0(O7[1][2][0])} TL, 4–6 yaşta {fmt0(O7[1][0][1])}–{fmt0(O7[1][2][1])} TL, 7–11 yaşta {fmt0(O7[1][0][2])}–{fmt0(O7[1][2][2])} TL. Tutar, aracın ilk tescildeki değerine göre değişir."),
  ("1.3 motor ve altı araçta 2027 MTV ne kadar?", f"1–3 yaşta {fmt0(O7[0][0][0])}–{fmt0(O7[0][2][0])} TL, 4–6 yaşta {fmt0(O7[0][0][1])}–{fmt0(O7[0][2][1])} TL, 7–11 yaşta {fmt0(O7[0][0][2])}–{fmt0(O7[0][2][2])} TL."),
  ("Elektrikli otomobil MTV öder mi?", f"Evet, motor gücüne karşılık gelen tutarın %25'ini öder. 160 kW gücündeki 1–3 yaş bir otomobil (örneğin arkadan itişli Togg T10X) 2027'de değer dilimine göre {fmt0(e160[0])} veya {fmt0(e160[1])} TL öder."),

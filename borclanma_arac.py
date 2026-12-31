@@ -33,7 +33,7 @@ govde = f"""
   <section class="card"><h2>Adım adım hesap</h2><ol class="steps" id="steps"></ol></section>
   <section class="card"><h2>Askerlik borçlanması tutarları (en düşük kazançtan, TL)</h2>
 {tablo(ASKER, .45)}
-    <p class="small">Günlük en az 2026'da {A26} TL, 2027'de {A27} TL. Tutarı başvuru tarihi belirler: 31 Aralık 2026'ya kadar başvuranlar 2026 tutarını öder.</p></section>
+    <p class="small">Günlük en az 2026'da {A26} TL, 2027'de {A27} TL. Tutarı başvuru tarihi belirler: 2026'da başvuranlar 2026, 1 Ocak 2027 ve sonrasında başvuranlar 2027 tutarını öder.</p></section>
   <section class="card"><h2>Doğum borçlanması tutarları (en düşük kazançtan, TL)</h2>
 {tablo(DOGUM, .32)}
     <p class="small">Günlük en az 2026'da {D26} TL, 2027'de {D27} TL. Her çocuk için en fazla 720 gün, toplam en fazla 3 çocuk.</p></section>
@@ -52,7 +52,7 @@ govde = f"""
     <h3>Başvuru ve ödeme</h3>
     <p>Başvuru e-Devlet üzerinden veya sosyal güvenlik merkezinden yapılır. SGK borcu size tebliğ eder; ödeme süresi tebliğden itibaren <strong>1 aydır</strong>, taksit yoktur. Bir kısmını öderseniz yalnızca o kadar gün sayılır. Hiç ödemezseniz başvuru geçersiz olur ve yeniden başvurmanız gerekir; yeni başvuru, o günün tutarından hesaplanır.</p>
   </section>
-  <p class="small">Kaynaklar: 5510 sayılı Kanun m. 41 ve 82, 7566 sayılı Kanun, SGK borçlanma sayfası, Gelir İdaresi Başkanlığı 25.07.2024 tarihli özelgesi. Bilgilendirme amaçlıdır; kesin gün, tutar ve giriş tarihini SGK belirler. Son güncelleme: 28.12.2026.</p>
+  <p class="small">Kaynaklar: 5510 sayılı Kanun m. 41 ve 82, 7566 sayılı Kanun, SGK borçlanma sayfası, Gelir İdaresi Başkanlığı 25.07.2024 tarihli özelgesi. Bilgilendirme amaçlıdır; kesin gün, tutar ve giriş tarihini SGK belirler. Son güncelleme: 31.12.2026.</p>
 """
 
 script = """
@@ -144,7 +144,7 @@ hazirla(); calc();
 faq = [
  ("18 ay askerlik borçlanması ne kadar?", f"18 ay 540 gündür. En düşük tutardan 2026'da {fmt(tutar(540, .45, G26))} TL, 1 Ocak 2027'den sonraki başvurularda {fmt(tutar(540, .45, G27))} TL'dir."),
  ("1 çocuk için doğum borçlanması ne kadar?", f"En fazla 720 gün için en düşük tutardan 2026'da {fmt(tutar(720, .32, G26))} TL, 1 Ocak 2027'den sonraki başvurularda {fmt(tutar(720, .32, G27))} TL'dir. Daha az gün de borçlanabilirsiniz."),
- ("31 Aralık'a kadar ödemem mi gerekiyor?", "Hayır, başvurmanız yeterlidir. Tutarı başvuru tarihi belirler; ödeme, SGK'nın borcu tebliğ etmesinden itibaren 1 ay içinde yapılır ve Ocak ayına sarkabilir."),
+ ("2026'da başvurdum, 2027'de ödersem hangi tutar geçerli?", "2026 tutarı. Bedeli başvuru tarihi belirler; ödeme, SGK'nın borcu tebliğ etmesinden itibaren 1 ay içinde yapılır ve 2027'ye sarkabilir. 1 Ocak 2027 ve sonrasındaki başvurularda 2027 tutarı geçerlidir."),
  ("Askerliğin tamamını borçlanmak zorunda mıyım?", "Hayır. İhtiyacınız kadar gün borçlanabilirsiniz. Giriş tarihiniz de borçlandığınız gün kadar geriye gider."),
  ("Askerlik borçlanması EYT kazandırır mı?", "Askerliğinizi ilk sigortadan önce yaptıysanız ve borçlanılan gün kadar geriye gidince başlangıcınız 8 Eylül 1999 veya öncesine düşüyorsa evet. Sonra yaptıysanız yalnızca prim gününüz artar."),
  ("Doğum borçlanması giriş tarihini geri çeker mi?", "Kural olarak hayır, yalnızca prim günü ekler. İstisna: doğum, staj veya çıraklık kaydından sonra ama ilk sigorta girişinden önceyse başlangıç geriye gidebilir."),

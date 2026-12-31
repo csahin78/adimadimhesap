@@ -76,7 +76,7 @@
 
   <section class="card">
     <div class="grid">
-      <div><label>Ortalama aylık brüt kazanç <span class="small">(bugünkü TL ile)</span></label><input type="text" id="kazanc" inputmode="decimal" value="50.000" oninput="calc()"><div class="chips" id="kazChips"></div><div class="small">2026 taban 33.030 · tavan 297.270 TL</div></div>
+      <div><label>Ortalama aylık brüt kazanç <span class="small">(bugünkü TL ile)</span></label><input type="text" id="kazanc" inputmode="decimal" value="50.000" oninput="calc()"><div class="chips" id="kazChips"></div><div class="small" id="tabanNot">2026 taban 33.030 · tavan 297.270 TL</div></div>
       <div><label>Prim günü: 2000 öncesi</label><input type="text" id="g1" inputmode="numeric" value="0" oninput="calc()"></div>
       <div><label>Prim günü: Ocak 2000 – Eylül 2008</label><input type="text" id="g2" inputmode="numeric" value="2000" oninput="calc()"></div>
       <div><label>Prim günü: Ekim 2008 ve sonrası</label><input type="text" id="g3" inputmode="numeric" value="5500" oninput="calc()"></div>
@@ -236,6 +236,7 @@ function paylas(){
   const metin = paylasMetni() + '\n\nHesapla: ' + location.href.split('#')[0];
   window.open('https://wa.me/?text=' + encodeURIComponent(metin), '_blank', 'noopener');
 }
+document.getElementById('tabanNot').textContent = `${ASGARI === 33030 ? 2026 : 2027} taban ${fmt0(ASGARI)} · tavan ${fmt0(TAVAN)} TL`;
 document.getElementById('kazChips').innerHTML = [1,1.5,2,3].map(k => `<button onclick="document.getElementById('kazanc').value='${fmt0(ASGARI*k)}';calc()">${k.toLocaleString('tr-TR')}× asgari</button>`).join('');
 document.getElementById('kazanc').addEventListener('blur', e => { const v = parseTR(e.target.value); if (v) e.target.value = v.toLocaleString('tr-TR'); });
 calc();

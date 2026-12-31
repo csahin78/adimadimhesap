@@ -124,6 +124,7 @@ class Baglantilar(T.Arac):
             if k in ("giris", "dogum"): self.assertEqual(a[k], v)
             elif k == "ay": self.assertEqual(a["_ay"], v)
             elif k == "grup": self.assertEqual(self.js("() => grup"), v)
+            elif k == "yil" and s == "maas-hesaplama": self.assertEqual(a["year"], v)
             elif k == "yil": self.assertTrue(self.js("() => document.querySelector('#tiles').innerText").startswith("") and f"{v} yıl 0 ay" in self.js("() => document.querySelector('#tiles').innerText"), f"{v} yıl açılmıyor")
             elif a["_sen"]: self.assertEqual(str(a["_sen"][k]), str(type(a["_sen"][k])(float(v)) if not isinstance(a["_sen"][k], str) else v))
             elif not re.search(r"\d", v): self.assertEqual(a[k], v)
@@ -182,22 +183,27 @@ class TefeTufe(unittest.TestCase):
         for d in (SITE / "rehber").iterdir():
             if d.is_dir():
                 with self.subTest(yazi=d.name): self.assertGreaterEqual(say.get(d.name, 0), 10)
+def yil_bordro(b, yeni): return bordro(b, D(42966), T.DILIM27) if yeni else bordro(b)   # 2027 asgarisinin altındaki sayfalar 2026 hesabıyla kalır
 class HazirSayfalar(unittest.TestCase):
     def test_brut_sayfalari(self):
         L = sayfalar("maas-hesaplama", r"(\d+)-tl-brut-maas-net-ne-kadar"); self.assertGreater(len(L), 15)
         for ad, b in L:
             with self.subTest(sayfa=ad):
-                ay = next(t for t in tablolar("maas-hesaplama/" + ad) if t[0][0] == "Ay"); self.assertEqual([sayi(r[5]) for r in ay[1:13]], bordro(b)); self.assertEqual(sayi(ay[13][5]), sum(bordro(b)))
+                ay = next(t for t in tablolar("maas-hesaplama/" + ad) if t[0][0] == "Ay"); B = yil_bordro(b, D(b) >= 42966); self.assertEqual([sayi(r[5]) for r in ay[1:13]], B); self.assertEqual(sayi(ay[13][5]), sum(B))
+                h = (SITE / "maas-hesaplama" / ad / "index.html").read_text(encoding="utf-8"); self.assertIn("(2027)" if D(b) >= 42966 else "(2026)", h[:h.index("</title>")])
     def test_net_sayfalari(self):
         for ad, n in sayfalar("maas-hesaplama", r"net-(\d+)-tl-maas-brut-ne-kadar"):
             with self.subTest(sayfa=ad):
                 h = (SITE / "maas-hesaplama" / ad / "index.html").read_text(encoding="utf-8"); b = [sayi(x) for x in re.findall(r"([\d.]+,\d\d) TL", h[h.index("<main"):])]
-                self.assertTrue(any(0 <= bordro(x)[0] - D(n) <= D("0.02") for x in b if x >= D(n)), "Ocak brütü bulunamadı")
+                self.assertTrue(0 <= yil_bordro(b[0], D(n) >= D("36521.10"))[0] - D(n) <= D("0.02"), f"Ocak brütü yanlış: {b[0]}")
     def test_brut_net_tablosu(self):
         t = tablolar("maas-hesaplama/brut-net-maas-tablosu")[0]
         for r in t[1:]:
-            b = bordro(sayi(r[0]))
-            with self.subTest(brut=r[0]): self.assertEqual((sayi(r[1]), sayi(r[2])), (b[0], b[11])); self.assertAlmostEqual(float(sayi(r[3])), float(sum(b) / 12), 1)
+            b = yil_bordro(sayi(r[0]), True); e = bordro(sayi(r[0]))
+            with self.subTest(brut=r[0]): self.assertEqual((sayi(r[1]), sayi(r[2])), (b[0], b[11])); self.assertAlmostEqual(float(sayi(r[3])), float(sum(b) / 12), 1); self.assertAlmostEqual(float(sayi(r[4])), float(sum(e) / 12), 1)
+        self.assertGreater(len(t), 15)
+    def test_rehber_ornegi_aracla_ayni(self):
+        h = (SITE / "rehber/brutten-nete-maas-nasil-hesaplanir/index.html").read_text(encoding="utf-8"); self.assertIn(f"<strong>{tr(yil_bordro(50000, True)[0])} TL</strong>", h)
     def test_kredi_sayfalari(self):
         L = sayfalar("kredi-hesaplama", r"(\d+)-tl-(ihtiyac|konut|tasit)-kredisi-taksiti"); self.assertEqual(len(L), 20)
         for ad, P, tur in L:

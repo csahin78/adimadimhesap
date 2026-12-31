@@ -1,6 +1,7 @@
 """Yıl ve tutar bazlı otomatik sayfalar. build.py tarafından çağrılır; page() ve ARACLAR oradan gelir."""
 from ekler import sonek
 import json, subprocess, datetime, pathlib
+import donem as donem_
 
 def fmt(n): return f"{n:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
 def fmt0(n): return f"{int(round(n)):,}".replace(",", ".")
@@ -9,18 +10,19 @@ def fmt0(n): return f"{int(round(n)):,}".replace(",", ".")
 BRUT_LISTE = [33030, 35000, 40000, 45000, 50000, 55000, 60000, 65000, 70000, 75000, 80000, 90000, 100000, 110000, 120000, 130000, 150000, 175000, 200000, 250000, 300000]
 NET_LISTE = [30000, 35000, 40000, 45000, 50000, 55000, 60000, 70000, 80000, 90000, 100000, 120000, 150000, 200000]
 
-def maas_hesapla(tutarlar_brut, tutarlar_net):
+def maas_hesapla(tutarlar_brut, tutarlar_net, yil=2026):
     """Aracın JS motorunu Node ile çalıştırır; her tutar için 12 aylık satırları döndürür."""
     html = pathlib.Path("maas-net-brut.html").read_text(encoding="utf-8")
     js = html.split("<script>")[1].split("// Sabit örnek")[0]
     js = js.replace("const ", "var ").replace("let ", "var ")
-    runner = js + """
-var document={getElementById:()=>({classList:{toggle(){}},textContent:"",checked:false,value:""}),querySelector:()=>({innerHTML:""})};
-var P=PARAMS[2026]; var out={brut:{},net:{}};
+    don = "var DONEM=" + json.dumps({"asg27": donem_.ASG_2027_BRUT, "vergi27": donem_.VERGI_2027, "gecis": 0}) + ";var location={search:''};"
+    kukla = """var document={getElementById:()=>({classList:{toggle(){}},insertAdjacentHTML(){},textContent:"",checked:false,value:""}),querySelector:()=>({innerHTML:""})};"""
+    runner = don + kukla + js + """
+var P=PARAMS[%d]; var out={brut:{},net:{}};
 for (var b of %s){ dir='brut'; out.brut[b]=yilHesap(b,P,5,false); }
 for (var n of %s){ dir='net'; out.net[n]=yilHesap(n,P,5,false); }
 console.log(JSON.stringify(out));
-""" % (json.dumps(tutarlar_brut), json.dumps(tutarlar_net))
+""" % (yil, json.dumps(tutarlar_brut), json.dumps(tutarlar_net))
     r = subprocess.run(["node", "-e", runner], capture_output=True, text=True, check=True)
     return json.loads(r.stdout)
 
@@ -32,24 +34,30 @@ def maas_tablo(rows):
     return f"""<div class="scroll"><table><thead><tr><th>Ay</th><th class=n>Brüt</th><th class=n>SGK + işsizlik</th><th class=n>Gelir vergisi</th><th class=n>Damga</th><th class=n>Net</th></tr></thead><tbody>{tr}</tbody><tfoot><tr><td><strong>Yıllık</strong></td><td class=n>{t('brut')}</td><td class=n>{fmt(sum(r['sgk']+r['iss'] for r in rows))}</td><td class=n>{t('gv')}</td><td class=n>{t('damga')}</td><td class=n><strong>{t('net')}</strong></td></tr></tfoot></table></div>"""
 
 def maas_sayfalari(page, SITE):
-    data = maas_hesapla(BRUT_LISTE, NET_LISTE)
+    A = donem_.asg27(); b27 = [b for b in BRUT_LISTE if b >= A["brut"]]; n27 = [n for n in NET_LISTE if n >= A["net"]]
+    eski = maas_hesapla(BRUT_LISTE, NET_LISTE, 2026); yeni = maas_hesapla(b27, n27, 2027)
+    data = {k: {**eski[k], **yeni[k]} for k in ("brut", "net")}
+    ort = lambda rows: fmt(sum(r["net"] for r in rows) / 12)
+    DILIM = {2027: "240.000 TL'yi aşınca %20, 500.000 TL'yi aşınca %27", 2026: "190.000 TL'yi aşınca %20, 400.000 TL'yi aşınca %27"}
+    ESKI_NOT = f'<div class="note">Bu sayfa 2026 hesabını gösterir. 1 Ocak 2027\'den itibaren asgari ücret brüt {fmt(A["brut"])} TL, net {fmt(A["net"])} TL olduğu için tam zamanlı bir işte ücret bunun altında olamaz. <a href="/2027-asgari-ucret/">2027 asgari ücret</a></div>'
     urls = []
     # hub
-    satir = lambda b: f"<tr><td><a href='/maas-hesaplama/{b}-tl-brut-maas-net-ne-kadar/'>{fmt0(b)} TL brüt</a></td><td class=n>{fmt(data['brut'][str(b)][0]['net'])}</td><td class=n>{fmt(data['brut'][str(b)][11]['net'])}</td><td class=n>{fmt(sum(r['net'] for r in data['brut'][str(b)])/12)}</td></tr>"
+    satir = lambda b: f"<tr><td><a href='/maas-hesaplama/{b}-tl-brut-maas-net-ne-kadar/'>{fmt0(b)} TL brüt</a></td><td class=n>{fmt(data['brut'][str(b)][0]['net'])}</td><td class=n>{fmt(data['brut'][str(b)][11]['net'])}</td><td class=n>{ort(data['brut'][str(b)])}</td><td class=n>{ort(eski['brut'][str(b)])}</td></tr>"
     satir_n = lambda n: f"<tr><td><a href='/maas-hesaplama/net-{n}-tl-maas-brut-ne-kadar/'>{fmt0(n)} TL net</a></td><td class=n>{fmt(data['net'][str(n)][0]['brut'])}</td><td class=n>{fmt(data['net'][str(n)][11]['brut'])}</td><td class=n>{fmt(data['net'][str(n)][0]['maliyet'])}</td></tr>"
-    page("maas-hesaplama/brut-net-maas-tablosu", "2026 Brüt–Net Maaş Tablosu: Hangi Brüt Ne Kadar Net Eder?",
-         "2026 brüt maaş karşılığı net maaş tablosu: 33.030 TL'den 300.000 TL'ye kadar Ocak ve Aralık net tutarları, netten brüte karşılıklar. Her satır ayrıntılı 12 aylık hesaba gider.",
-         f"""<h1>2026 Brüt–Net Maaş Tablosu</h1><p class="sub">Ocak ayında vergi dilimi sıfırdan başladığı için net yüksek, Aralık'ta düşüktür. Ayrıntılı 12 aylık hesap için tutara tıklayın; kendi tutarınız için <a href="/maas-hesaplama/">maaş hesaplama aracını</a> kullanın.</p>
-<section class="card"><h2>Brütten nete</h2><div class="scroll"><table><thead><tr><th>Brüt</th><th class=n>Ocak neti</th><th class=n>Aralık neti</th><th class=n>Aylık ortalama net</th></tr></thead><tbody>{''.join(satir(b) for b in BRUT_LISTE)}</tbody></table></div></section>
-<section class="card"><h2>Netten brüte</h2><p class="small">Net maaş sabit kalacak şekilde her ay gereken brüt; Ocak'ta en düşük, Aralık'ta en yüksek.</p><div class="scroll"><table><thead><tr><th>Net</th><th class=n>Ocak brütü</th><th class=n>Aralık brütü</th><th class=n>Ocak işveren maliyeti</th></tr></thead><tbody>{''.join(satir_n(n) for n in NET_LISTE)}</tbody></table></div></section>""", "maas-hesaplama")
+    page("maas-hesaplama/brut-net-maas-tablosu", "2027 Brüt–Net Maaş Tablosu: Hangi Brüt Ne Kadar Net Eder?",
+         f"2027 brüt maaş karşılığı net maaş tablosu: {fmt0(b27[0])} TL'den 300.000 TL'ye kadar Ocak ve Aralık net tutarları, netten brüte karşılıklar. Her satır ayrıntılı 12 aylık hesaba gider.",
+         f"""<h1>2027 Brüt–Net Maaş Tablosu</h1><p class="sub">Ocak ayında vergi dilimi sıfırdan başladığı için net yüksek, Aralık'ta düşüktür. Ayrıntılı 12 aylık hesap için tutara tıklayın; kendi tutarınız için <a href="/maas-hesaplama/">maaş hesaplama aracını</a> kullanın.</p>
+<section class="card"><h2>Brütten nete</h2><div class="scroll"><table><thead><tr><th>Brüt</th><th class=n>Ocak neti</th><th class=n>Aralık neti</th><th class=n>Aylık ortalama net</th><th class=n>2026 ortalaması</th></tr></thead><tbody>{''.join(satir(b) for b in b27)}</tbody></table></div><p class="small">2027 asgari ücreti: brüt {fmt(A['brut'])} TL, net {fmt(A['net'])} TL. 2026 hesabıyla kalan tutarlar: {' · '.join(f"<a href='/maas-hesaplama/{x}-tl-brut-maas-net-ne-kadar/'>{fmt0(x)} TL brüt</a>" for x in BRUT_LISTE if x not in b27)} · {' · '.join(f"<a href='/maas-hesaplama/net-{x}-tl-maas-brut-ne-kadar/'>{fmt0(x)} TL net</a>" for x in NET_LISTE if x not in n27)}</p></section>
+<section class="card"><h2>Netten brüte</h2><p class="small">Net maaş sabit kalacak şekilde her ay gereken brüt; Ocak'ta en düşük, Aralık'ta en yüksek.</p><div class="scroll"><table><thead><tr><th>Net</th><th class=n>Ocak brütü</th><th class=n>Aralık brütü</th><th class=n>Ocak işveren maliyeti</th></tr></thead><tbody>{''.join(satir_n(n) for n in n27)}</tbody></table></div></section>""", "maas-hesaplama")
     urls.append(f"{SITE}/maas-hesaplama/brut-net-maas-tablosu/")
     for b in BRUT_LISTE:
-        rows = data["brut"][str(b)]; o = rows[0]
+        rows = data["brut"][str(b)]; o = rows[0]; yil = 2027 if b in b27 else 2026; e = eski["brut"][str(b)]
+        ek_ = f" 2026 Ocak'ta aynı brütün neti {fmt(e[0]['net'])} TL idi." if yil == 2027 else ""
         slug = f"maas-hesaplama/{b}-tl-brut-maas-net-ne-kadar"
-        title = f"{fmt0(b)} TL Brüt Maaş Net Ne Kadar? (2026)"
-        page(slug, title, f"2026'da {fmt0(b)} TL brüt maaşın neti Ocak'ta {fmt(o['net'])} TL, yıl ortalaması {fmt(sum(r['net'] for r in rows)/12)} TL. SGK, gelir vergisi ve damga kesintileri ay ay.",
+        title = f"{fmt0(b)} TL Brüt Maaş Net Ne Kadar? ({yil})"
+        page(slug, title, f"{yil}'{sonek(yil, 'de')} {fmt0(b)} TL brüt maaşın neti Ocak'ta {fmt(o['net'])} TL, yıl ortalaması {fmt(sum(r['net'] for r in rows)/12)} TL. SGK, gelir vergisi ve damga kesintileri ay ay.",
              f"""<h1>{fmt0(b)} TL brüt maaş net ne kadar?</h1>
-<p class="sub">2026'da {fmt0(b)} TL brüt maaşın Ocak ayı neti <strong>{fmt(o['net'])} TL</strong>, Aralık neti <strong>{fmt(rows[11]['net'])} TL</strong>; yıllık toplam net <strong>{fmt(sum(r['net'] for r in rows))} TL</strong>. İşverene aylık maliyet {fmt(o['maliyet'])} TL (imalat teşvikiyle).</p>
+<p class="sub">{yil}'{sonek(yil, 'de')} {fmt0(b)} TL brüt maaşın Ocak ayı neti <strong>{fmt(o['net'])} TL</strong>, Aralık neti <strong>{fmt(rows[11]['net'])} TL</strong>; yıllık toplam net <strong>{fmt(sum(r['net'] for r in rows))} TL</strong>. İşverene aylık maliyet {fmt(o['maliyet'])} TL (imalat teşvikiyle).{ek_}</p>{ESKI_NOT if yil == 2026 else ''}
 <section class="card"><h2>Ocak ayı kesintileri</h2><div class="scroll"><table><tbody>
 <tr><td>Brüt ücret</td><td class=n>{fmt(o['brut'])} TL</td></tr>
 <tr><td>SGK işçi primi (%14)</td><td class=n>−{fmt(o['sgk'])} TL</td></tr>
@@ -57,19 +65,20 @@ def maas_sayfalari(page, SITE):
 <tr><td>Gelir vergisi (asgari ücret istisnası düşülmüş)</td><td class=n>−{fmt(o['gv'])} TL</td></tr>
 <tr><td>Damga vergisi</td><td class=n>−{fmt(o['damga'])} TL</td></tr>
 <tr><td><strong>Net ücret</strong></td><td class=n><strong>{fmt(o['net'])} TL</strong></td></tr></tbody></table></div>
-<p><a class="btn" style="display:inline-block;margin-top:10px;border:1px solid var(--accent);border-radius:999px;padding:8px 14px;color:var(--accent);text-decoration:none" href="/maas-hesaplama/?brut={b}">Bu tutarla aracı aç: BES, teşvik ve yıl seçeneklerini değiştir</a></p></section>
-<section class="card"><h2>12 aylık tablo</h2><p class="small">Kümülatif matrah 190.000 TL'yi aşınca %20, 400.000 TL'yi aşınca %27 dilimi devreye girer; net bu yüzden yıl içinde düşer.</p>{maas_tablo(rows)}</section>
+<p><a class="btn" style="display:inline-block;margin-top:10px;border:1px solid var(--accent);border-radius:999px;padding:8px 14px;color:var(--accent);text-decoration:none" href="/maas-hesaplama/?brut={b}&yil={yil}">Bu tutarla aracı aç: BES, teşvik ve yıl seçeneklerini değiştir</a></p></section>
+<section class="card"><h2>12 aylık tablo</h2><p class="small">Kümülatif matrah {DILIM[yil]} dilimi devreye girer; net bu yüzden yıl içinde düşer.</p>{maas_tablo(rows)}</section>
 <section class="card"><h2>Yakın tutarlar</h2><p>{' · '.join(f"<a href='/maas-hesaplama/{x}-tl-brut-maas-net-ne-kadar/'>{fmt0(x)} TL</a>" for x in BRUT_LISTE if x != b)}</p><p><a href="/maas-hesaplama/brut-net-maas-tablosu/">Tüm tablo</a> · <a href="/maas-hesaplama/">Maaş hesaplama aracı</a></p></section>""", "maas-hesaplama")
         urls.append(f"{SITE}/{slug}/")
     for n in NET_LISTE:
-        rows = data["net"][str(n)]; o = rows[0]
+        rows = data["net"][str(n)]; o = rows[0]; yil = 2027 if n in n27 else 2026; e = eski["net"][str(n)]
+        ek_ = f" 2026 Ocak'ta aynı net için {fmt(e[0]['brut'])} TL brüt gerekiyordu." if yil == 2027 else ""
         slug = f"maas-hesaplama/net-{n}-tl-maas-brut-ne-kadar"
-        title = f"Net {fmt0(n)} TL Maaşın Brütü Ne Kadar? (2026)"
-        page(slug, title, f"2026'da net {fmt0(n)} TL maaş için Ocak'ta {fmt(o['brut'])} TL, Aralık'ta {fmt(rows[11]['brut'])} TL brüt gerekir. İşveren maliyeti ve 12 aylık brüt tablosu.",
+        title = f"Net {fmt0(n)} TL Maaşın Brütü Ne Kadar? ({yil})"
+        page(slug, title, f"{yil}'{sonek(yil, 'de')} net {fmt0(n)} TL maaş için Ocak'ta {fmt(o['brut'])} TL, Aralık'ta {fmt(rows[11]['brut'])} TL brüt gerekir. İşveren maliyeti ve 12 aylık brüt tablosu.",
              f"""<h1>Net {fmt0(n)} TL maaşın brütü ne kadar?</h1>
-<p class="sub">Net maaş her ay {fmt0(n)} TL kalacaksa Ocak'ta <strong>{fmt(o['brut'])} TL</strong>, Aralık'ta <strong>{fmt(rows[11]['brut'])} TL</strong> brüt gerekir; yıllık brüt toplam <strong>{fmt(sum(r['brut'] for r in rows))} TL</strong>. İşverene Ocak maliyeti {fmt(o['maliyet'])} TL.</p>
+<p class="sub">Net maaş her ay {fmt0(n)} TL kalacaksa Ocak'ta <strong>{fmt(o['brut'])} TL</strong>, Aralık'ta <strong>{fmt(rows[11]['brut'])} TL</strong> brüt gerekir; yıllık brüt toplam <strong>{fmt(sum(r['brut'] for r in rows))} TL</strong>. İşverene Ocak maliyeti {fmt(o['maliyet'])} TL.{ek_}</p>{ESKI_NOT if yil == 2026 else ''}
 <section class="card"><h2>Neden brüt yıl içinde artar?</h2><p>Gelir vergisi yıllık birikimli matraha göre hesaplanır; dilim yükseldikçe aynı neti sağlamak için daha yüksek brüt gerekir. Net anlaşmalı sözleşmelerde işveren bu farkı üstlenir.</p>
-<p><a style="display:inline-block;margin-top:6px;border:1px solid var(--accent);border-radius:999px;padding:8px 14px;color:var(--accent);text-decoration:none" href="/maas-hesaplama/?net={n}">Bu tutarla aracı aç</a></p></section>
+<p><a style="display:inline-block;margin-top:6px;border:1px solid var(--accent);border-radius:999px;padding:8px 14px;color:var(--accent);text-decoration:none" href="/maas-hesaplama/?net={n}&yil={yil}">Bu tutarla aracı aç</a></p></section>
 <section class="card"><h2>12 aylık brüt tablosu</h2>{maas_tablo(rows)}</section>
 <section class="card"><h2>Yakın tutarlar</h2><p>{' · '.join(f"<a href='/maas-hesaplama/net-{x}-tl-maas-brut-ne-kadar/'>net {fmt0(x)} TL</a>" for x in NET_LISTE if x != n)}</p><p><a href="/maas-hesaplama/brut-net-maas-tablosu/">Tüm tablo</a> · <a href="/maas-hesaplama/">Maaş hesaplama aracı</a></p></section>""", "maas-hesaplama")
         urls.append(f"{SITE}/{slug}/")

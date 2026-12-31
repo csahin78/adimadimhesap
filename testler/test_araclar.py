@@ -110,20 +110,32 @@ class Maas(Arac):
                 self.gir(tesvik=t, amount="50.000"); self.tl(self.kutular()["İşverene maliyet"], 50000 * (1 + D(oran) + D(".02")))
 
 
+DILIM27 = [(D(240000), D(".15")), (D(500000), D(".20")), (D(1900000), D(".27")), (D(6700000), D(".35")), (None, D(".40"))]
+
 class Maas2027(Arac):
-    """Vergi dilimleri donem.py'ye girildiğinde açılacak 2027 seçeneğinin provası (dilimler deneme değeridir)."""
+    """337 Seri No.lu Gelir Vergisi Genel Tebliği (31.12.2026 RG 33477, 5. mükerrer), ücret gelirleri."""
     slug = "maas-hesaplama"; bugun = "2027-01-05T09:00:00+03:00"
-    D27 = [(D(240000), D(".15")), (D(500000), D(".20")), (D(1900000), D(".27")), (D(6700000), D(".35")), (None, D(".40"))]
-    def ac(self, q=""):
-        def degistir(route):
-            r = route.fetch(); g = r.text(); y = re.sub(r'"vergi27": (null|\[.*?\]\])', '"vergi27": [[240000,0.15],[500000,0.2],[1900000,0.27],[6700000,0.35],[null,0.4]]', g, count=1)
-            assert y != g or "240000" in g, "DONEM tanımı bulunamadı"; route.fulfill(response=r, body=y)
-        self.p.route("**/maas-hesaplama/**", degistir); super().ac(q)
+    netler = Maas.aylar
     def test_2027_varsayilan_ve_dogru(self):
         self.assertEqual(self.js("() => document.getElementById('year').value"), "2027")
-        for b in ["42966", "60000", "150000", "400000"]:
-            with self.subTest(brut=b):
-                self.gir(amount=tr(b)); self.assertEqual([sayi(x) for x in self.js("() => [...document.querySelectorAll('#tbl tbody tr')].map(r => r.children[8].textContent)")], bordro(b, D(42966), self.D27))
+        for b in ["42966", "50000", "60000", "100000", "150000", "386694", "400000", "1000000"]:
+            with self.subTest(brut=b): self.gir(amount=tr(b)); self.assertEqual(self.netler(), bordro(b, D(42966), DILIM27))
+    def test_tebligdeki_sabit_vergiler(self):    # "500.000 TL'nin 240.000 TL'si için 36.000 TL" …
+        for m, v in ((240000, 36000), (500000, 88000), (1900000, 466000), (6700000, 2146000)):
+            with self.subTest(matrah=m): self.assertAlmostEqual(self.js(f"() => vergi({m}, PARAMS[2027].dilimler)"), v, 4)
+    def test_yil_secimi(self):
+        self.gir(amount="50.000"); self.assertEqual(self.hero(), "41.549,77 TL"); self.gir(year="2026"); self.assertEqual(self.hero(), "40.207,52 TL")
+        self.ac("?brut=50000&yil=2026"); self.assertEqual(self.hero(), "40.207,52 TL")
+    def test_asgari_ucret_kati(self):            # 41.549,77 ÷ 36.521,10 = 1,1; 2026: 40.207,52 ÷ 28.075,50 = 1,4
+        m = lambda: self.js("() => document.querySelector('main').innerText"); self.gir(amount="50.000"); self.p.wait_for_timeout(300); self.assertIn("2027 net asgari ücretin 1,1 katı", m())
+        self.gir(year="2026"); self.p.wait_for_timeout(300); self.assertIn("2026 net asgari ücretin 1,4 katı", m())
+    def test_netten_brute(self):
+        for net in ["36521.10", "45000", "100000"]:
+            with self.subTest(net=net): self.ac(f"?net={net}&yil=2027"); b = sayi(self.kutular()["Brüt maaş"]); self.assertTrue(D(0) <= bordro(b, D(42966), DILIM27)[0] - D(net) <= D("0.02"))
+
+class MaasYilsonu(Arac):                         # 31 Aralık'ta varsayılan 2026, seçenek 2027
+    slug = "maas-hesaplama"
+    def test_secenekler(self): self.assertEqual(self.js("() => [...document.getElementById('year').options].map(o => o.value).concat(document.getElementById('year').value)"), ["2026", "2027", "2026"])
 
 
 # ------------------------------------------------------------------ 2) Ocak 2027 zammı
@@ -330,6 +342,12 @@ class Mtv(Arac):
         for y, o in ((2019, "1.159"), (2020, "1.12"), (2021, "1.0911"), (2022, "1.25"), (2023, "1.615"), (2024, "1.5846"), (2025, "1.4393"), (2026, "1.1895"), (2027, self.ORAN)):
             e = [int(D(x) * D(o)) // 100 * 100 for x in e]
             with self.subTest(yil=y): self.assertEqual(s[str(y)], e)
+    def test_2027_tebligi(self):                 # 59 Seri No.lu tebliğ (31.12.2026 RG 33477, 5. mük.) ve aynı akşamki haberlerde verilen tutarlar
+        t = self.js("() => MTV.t27"); o = t["oto"]; self.assertTrue(self.js("() => MTV.kesin"))
+        self.assertEqual(o[0], self.oku("7350 5125 2860 2159 758|8077 5636 3143 2378 837|8822 6144 3442 2597 902")); self.assertEqual(o[1], self.oku("12803 9600 5565 3933 1509|14090 10563 6128 4314 1649|15375 11520 6672 4710 1799"))
+        self.assertEqual((o[2][0][0], o[8][1][0], o[8][1][1]), (24891, 350784, 263049)); self.assertEqual((t["eski"][0][1], t["eski"][8][0], t["eski"][8][4]), (5125, 292322, 22632))
+        self.assertEqual((t["moto"][0][1], t["moto"][0][4], t["moto"][3][0]), (1021, 173, 17737)); self.assertEqual(t["minibus"][0], [8788, 5803, 2830]); self.assertEqual((t["panel"][0][0], t["panel"][1][0]), (11718, 17737)); self.assertEqual((t["kamyon"][0][2], t["kamyon"][5][0]), (2561, 40029))
+        e = self.js("() => MTV.esik['2027']"); self.assertEqual((e[0], e[1], e[6]), (395100, 692100, 4708200))
     def test_yayimlanan_2027_rakamlari(self):    # Kasım–Aralık 2026 haberleri: 1–3 yaş, en düşük değer dilimi 7.350 ve 12.803 TL
         self.gir(model="2026", tescil="2026", hacim="0"); self.gir(deger="0"); self.assertEqual(self.hero(), "7.350 TL")
         self.gir(hacim="1"); self.gir(deger="0"); self.assertEqual(self.hero(), "12.803 TL"); k = self.kutular(); self.assertEqual(k["Ocak taksiti (son gün 1 Şubat)"], "6.401,50 TL"); self.assertEqual(k["2026 vergisi"], "10.016 TL"); self.assertEqual(k["2026'ya göre"], "+2.787 TL")
