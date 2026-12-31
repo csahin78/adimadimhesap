@@ -97,7 +97,7 @@
   // ---- kısa seçenekli açılır listeler → düğmeler ----
   const donusen = [];
   document.querySelectorAll('main select').forEach(sel => {
-    if (sel.closest('#senaryolar') || sel.multiple) return;
+    if (sel.closest('#senaryolar') || sel.multiple || sel.hasAttribute('data-liste')) return;   // data-liste: seçenekleri sonradan değişen listeler
     const ops = [...sel.options];
     if (ops.length < 2 || ops.length > 4 || ops.some(o => o.text.trim().length > 22)) return;
     const seg = document.createElement('div'); seg.className = 'seg-oto'; seg.setAttribute('role', 'group');

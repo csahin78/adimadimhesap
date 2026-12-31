@@ -44,6 +44,10 @@ Not: Bing'in meta etiketi doğrulaması Cloudflare Bot Fight Mode yüzünden ba�
 
 `/askerlik-dogum-borclanmasi-hesaplama/`. Tutarlar `donem.py`'deki asgari ücretten gelir; oranlar 5510 m.41 (doğum %32, diğerleri %45). Asgari ücret veya oran değişince `python3 borclanma_arac.py` çalıştırıp yayınlayın (html elle düzenlenmez).
 
+## MTV aracı (`mtv_arac.py` → `mtv-hesaplama.html`)
+
+`/mtv-hesaplama/`. 2026 tarifesi 58 Seri No'lu tebliğden; 2027 = 2026 × (1 + `ORAN_2027`). 2027 tebliği/kararı çıkınca `ORAN_2027`'yi düzeltip `KESIN_2027`'ye kaynağı yazın ("tahmini" ibareleri kendiliğinden kalkar), testlerdeki `Mtv.ORAN`'ı ve basın rakamlarını güncelleyin, `python3 mtv_arac.py` çalıştırıp yayınlayın (html elle düzenlenmez). Değer dilimi aracın ilk tescil yılındaki sınırlara göre belirlenir (`ESIK`).
+
 ## Rehber yazıları (`rehber.py`)
 
 `/rehber/` + 6 yazı (maaş, kıdem, emeklilik, kredi, kira, işsizlik). Oranlar yazıların içinde sabit metin olarak geçer; yıllık parametre güncellemesinde (asgari ücret, vergi dilimleri, kıdem tavanı, işsizlik tavanı) `rehber.py` de taranmalı.

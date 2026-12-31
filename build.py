@@ -15,6 +15,7 @@ ARACLAR = [  # (kaynak, slug, menü adı, kısa açıklama, ikon)
  ("kidem-ihbar-tazminati.html", "kidem-tazminati-hesaplama", "Kıdem ve İhbar Tazminatı", "Çalışma süresi, tavan ve kesintilerle net tazminat.", "📄"),
  ("kredi-hesaplama.html", "kredi-hesaplama", "Kredi Hesaplama", "KKDF ve BSMV dahil taksit; vade ve faiz karşılaştırması.", "🏦"),
  ("mevduat-faizi-hesaplama.html", "mevduat-faizi-hesaplama", "Mevduat Faizi", "Stopaj dahil net getiri, teklif karşılaştırma, vade yenileme.", "💰"),
+ ("mtv-hesaplama.html", "mtv-hesaplama", "MTV (Araba Vergisi)", "Motor hacmi ve yaşa göre 2027 vergisi, taksitler ve verginin düşeceği yıl.", "🚗"),
  ("kira-artis-hesaplama.html", "kira-artis-hesaplama", "Kira Artışı", "Yenileme ayına göre yasal tavan; TÜFE, ÜFE veya kendi oranınızla yeni kira.", "🏠"),
  ("yillik-izin-hesaplama.html", "yillik-izin-hesaplama", "Yıllık İzin", "Kıdeme göre izin günü, biriken hak ve kullanılmayan izin ücreti.", "🏖"),
  ("fazla-mesai-hesaplama.html", "fazla-mesai-hesaplama", "Fazla Mesai", "Saatlik ücret, %50 ve %25 zamlı mesai, hafta tatili ve genel tatil ücreti.", "⏱"),
@@ -67,7 +68,7 @@ def meta(slug, title, desc):
 <meta name="description" content="{desc}">
 {arayuz.breadcrumb(slug, title, {sl: m for _, sl, m, _, _ in ARACLAR})}"""
 
-import sayfalar, yilbasi, rehber, kredi_mevduat, donem, tefe_tufe
+import sayfalar, yilbasi, rehber, kredi_mevduat, donem, tefe_tufe, mtv_arac
 _A27 = donem.asg27()
 from yilbasi import GUNDEM_HTML as GUNDEM
 HAZIR = {
@@ -78,7 +79,7 @@ HAZIR = {
  "ne-zaman-emekli-olurum": """<section class="card"><h2>Giriş yılına göre</h2><p>""" + " · ".join(f"<a href='/ne-zaman-emekli-olurum/{y}-girisli-ne-zaman-emekli-olur/'>{y} girişli</a>" for y in [1990,1995,1998,1999,2000,2003,2005,2008,2010,2015,2020]) + """ · <a href="/ne-zaman-emekli-olurum/giris-yilina-gore/">tüm yıllar</a></p></section>""",
 }
 
-HAZIR["kredi-hesaplama"] = """<section class="card"><h2>Hazır hesaplar</h2><p>İhtiyaç: """ + " · ".join(f"<a href='/kredi-hesaplama/{x}-tl-ihtiyac-kredisi-taksiti/'>{x:,} TL</a>".replace(",", ".") for x in [50000,100000,200000,300000,500000,1000000]) + """<br>Konut: """ + " · ".join(f"<a href='/kredi-hesaplama/{x}-tl-konut-kredisi-taksiti/'>{x:,} TL</a>".replace(",", ".") for x in [1000000,2000000,3000000,5000000]) + """<br>Taşıt: """ + " · ".join(f"<a href='/kredi-hesaplama/{x}-tl-tasit-kredisi-taksiti/'>{x:,} TL</a>".replace(",", ".") for x in [500000,1000000,1500000]) + """</p></section>"""
+HAZIR["kredi-hesaplama"] = """<section class="card"><h2>Hazır hesaplar</h2><p>İhtiyaç: """ + " · ".join(f"<a href='/kredi-hesaplama/{x}-tl-ihtiyac-kredisi-taksiti/'>{x:,} TL</a>".replace(",", ".") for x in [50000,100000,200000,300000,500000,1000000]) + """<br>Konut: """ + " · ".join(f"<a href='/kredi-hesaplama/{x}-tl-konut-kredisi-taksiti/'>{x:,} TL</a>".replace(",", ".") for x in [1000000,2000000,3000000,5000000]) + """<br>Taşıt: """ + " · ".join(f"<a href='/kredi-hesaplama/{x}-tl-tasit-kredisi-taksiti/'>{x:,} TL</a>".replace(",", ".") for x in [500000,1000000,1500000]) + """</p><p>Araç alacaksanız: <a href="/mtv-hesaplama/">yıllık araba vergisi (MTV) hesaplama</a></p></section>"""
 HAZIR["mevduat-faizi-hesaplama"] = """<section class="card"><h2>Tutara göre</h2><p>""" + " · ".join(f"<a href='/mevduat-faizi-hesaplama/{x}-tl-mevduat-faizi-ne-kadar/'>{x:,} TL</a>".replace(",", ".") for x in [100000,250000,500000,1000000,2000000,5000000]) + """</p></section>"""
 YAZI = {  # kısa ad: (slug, bağlantı metni)
  "maas": ("brutten-nete-maas-nasil-hesaplanir", "Brütten nete maaş nasıl hesaplanır?"),
@@ -189,12 +190,13 @@ ORNEK = {"maas-hesaplama": "50.000 TL brüt → 40.207,52 TL net (Ocak)",
          "ocak-2027-zam-hesaplama": f"SSK-Bağ-Kur {sayfalar.pct(_e5*100)}, memur {sayfalar.pct(_m5*100)} (şimdilik)"}
 CIPLER = [("50.000 TL brüt kaç net?", "/maas-hesaplama/50000-tl-brut-maas-net-ne-kadar/"),
           ("1999 girişli ne zaman emekli olur?", "/ne-zaman-emekli-olurum/1999-girisli-ne-zaman-emekli-olur/"),
+          ("1.6 motor {} MTV ne kadar?".format(mtv_arac.YIL), "/mtv-hesaplama/?hacim=1"),
           ("Aralık kira artışı %31,13", "/kira-artis-hesaplama/aralik-2026-kira-artis-orani/"),
           ("Ocak 2027 emekli zammı", "/ocak-2027-emekli-zammi/"),
           ("18 ay askerlik borçlanması", "/askerlik-dogum-borclanmasi-hesaplama/?gun=540"),
           ("10 yıl çalışan kıdem tazminatı", "/kidem-tazminati-hesaplama/10-yil-calisan-ne-kadar-kidem-tazminati-alir/")]
 if _A27:
-    CIPLER = [(f"2027 asgari ücret: net {sayfalar.fmt(_A27['net'])} TL", "/2027-asgari-ucret/")] + CIPLER[:5]
+    CIPLER = [(f"2027 asgari ücret: net {sayfalar.fmt(_A27['net'])} TL", "/2027-asgari-ucret/")] + CIPLER[:6]
 ARA = [[m, f"/{sl}/", "Araç", d + " " + sl.replace("-", " ")] for _, sl, m, d, _ in ARACLAR]
 ARA += [[t.split(":")[0].split("(")[0].strip(), f"/rehber/{sl}/", "Rehber", d] for sl, t, d, _ in rehber.REHBERLER]
 ARA += [[f"2027 asgari ücret: net {sayfalar.fmt(_A27['net'])} TL" if _A27 else "2027 asgari ücret ne kadar olacak?", "/2027-asgari-ucret/", "Gündem", "asgari ucret 2027 net brut zam isveren maliyeti aciklandi"],

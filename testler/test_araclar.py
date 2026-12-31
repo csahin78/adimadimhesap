@@ -1,4 +1,4 @@
-"""12 hesaplama aracının birim testleri.
+"""14 hesaplama aracının birim testleri.
 
 Beklenen değerler araçların kodundan DEĞİL, mevzuattaki formülden (Decimal ile, burada ayrıca yazılmış)
 veya resmî/bağımsız yayımlanmış rakamlardan gelir. Araçlar gerçek tarayıcıda, sabit tarihle çalıştırılır.
@@ -302,6 +302,103 @@ class Borclanma2027(Arac):
     def test_yeni_yil(self):
         self.assertEqual(sayi(self.hero()), D("348024.60")); self.assertNotIn("Beklemenin maliyeti", self.kutular()); self.assertNotIn("31 Aralık", self.js("() => document.querySelector('#result .hero').textContent"))
 
+class Mtv(Arac):
+    """197 s.K. m.5, 6, 10 ve geçici 8; MTV Genel Tebliği Seri No 51–58. Referans tarife tebliğ metninden ayrıca yazıldı."""
+    slug = "mtv-hesaplama"; ORAN = D("1.2783")
+    #            satır: 1–3    4–6    7–11   12–15  16+
+    I = """5750 4010 2238 1689 593|6319 4409 2459 1861 655|6902 4807 2693 2032 706|10016 7510 4354 3077 1181|11023 8264 4794 3375 1290|12028 9012 5220 3685 1408|19472 15226 8948 5458 2113
+|21251 16600 9775 5964 2307|30679 23625 13886 8264 3248|33474 25784 15147 9012 3547|46027 33413 20874 12465 4930|50217 36448 22768 13606 5378|64175 55837 34878 18758 6875|70018 60905 38053 20466 7503
+|97744 87954 52976 26443 9684|106641 95940 57791 28839 10578|153684 132712 78152 34878 13886|167671 144770 85271 38053 15147|251554 188627 111714 50206 19472|274415 205781 121873 54769 21251"""
+    IA = "5750 4010 2238 1689 593|10016 7510 4354 3077 1181|17705 13829 8145 4957 1917|27898 21478 12624 7510 2958|41840 30372 18977 11333 4479|58347 50754 31704 17044 6255|88859 79955 48158 24031 8813|139721 120647 71048 31704 12624|228681 171485 101555 45632 17705"
+    M = "1069 799 589 362 136|2214 1676 1069 589 362|5719 3398 1676 1069 589|13876 9167 5719 4540 2214"
+    II = {"minibus": "6875 4540 2214", "panelvan": "9167 5719 3398|13876 9167 5719", "kamyonet": "6163 4094 2004|12488 7234 4094|18763 15616 6163|20831 17690 8292|25036 20831 12488|31315 25036 14548"}
+    oku = staticmethod(lambda t: [[int(x) for x in s.split()] for s in t.replace("\n", "").split("|")])
+    GRUP = [(0, 1, 2), (3, 4, 5), (6, 7), (8, 9), (10, 11), (12, 13), (14, 15), (16, 17), (18, 19)]     # motor/kW grubu → satır no − 1
+    z = lambda self, x: int(D(x) * self.ORAN)                                                       # kuruş atılır
+    kol = staticmethod(lambda yas, s=(3, 6, 11, 15): next((i for i, u in enumerate(s) if yas <= u), len(s)))
+    def ilk(self): return self.js("() => document.querySelector('#result .hero').innerText + document.getElementById('steps').innerText + document.getElementById('result').innerText")
+    def test_tarife_teblige_esit(self):
+        t = self.js("() => MTV.t26"); self.assertEqual([s for g in t["oto"] for s in g], self.oku(self.I)); self.assertEqual([len(g) for g in t["oto"]], [len(g) for g in self.GRUP])
+        self.assertEqual(t["eski"], self.oku(self.IA)); self.assertEqual(t["moto"], self.oku(self.M))
+        for a, b in (("minibus", "minibus"), ("panel", "panelvan"), ("kamyon", "kamyonet")): self.assertEqual(t[a], self.oku(self.II[b]))
+    def test_2025_tarifesinden_zincir(self):     # 57 Seri No'lu tebliğ (2025) × 1,1895, kuruş atılır = 2026
+        o25 = self.oku("4834 3372 1882 1420 499|5313 3707 2068 1565 551|5803 4042 2264 1709 594|8421 6314 3661 2587 993|9267 6948 4031 2838 1085|10112 7577 4389 3098 1184"); m25 = self.oku("899 672 496 305 115|1862 1409 899 496 305|4808 2857 1409 899 496|11666 7707 4808 3817 1862")
+        ar = lambda t: [[int(D(x) * D("1.1895")) for x in s] for s in t]
+        self.assertEqual(ar(o25), self.oku(self.I)[:6]); self.assertEqual(ar(m25), self.oku(self.M))
+    def test_deger_sinirlari_resmi_oranlarla(self):  # 7061 s.K. (2018) sınırları; her yıl MTV'ye uygulanan oran, yüz liranın altı atılır
+        e = [40000, 70000, 100000, 125000, 250000, 400000, 475000]; s = self.js("() => MTV.esik"); self.assertEqual(s["2018"], e)
+        for y, o in ((2019, "1.159"), (2020, "1.12"), (2021, "1.0911"), (2022, "1.25"), (2023, "1.615"), (2024, "1.5846"), (2025, "1.4393"), (2026, "1.1895"), (2027, self.ORAN)):
+            e = [int(D(x) * D(o)) // 100 * 100 for x in e]
+            with self.subTest(yil=y): self.assertEqual(s[str(y)], e)
+    def test_yayimlanan_2027_rakamlari(self):    # Kasım–Aralık 2026 haberleri: 1–3 yaş, en düşük değer dilimi 7.350 ve 12.803 TL
+        self.gir(model="2026", tescil="2026", hacim="0"); self.gir(deger="0"); self.assertEqual(self.hero(), "7.350 TL")
+        self.gir(hacim="1"); self.gir(deger="0"); self.assertEqual(self.hero(), "12.803 TL"); k = self.kutular(); self.assertEqual(k["Ocak taksiti (son gün 1 Şubat)"], "6.401,50 TL"); self.assertEqual(k["2026 vergisi"], "10.016 TL"); self.assertEqual(k["2026'ya göre"], "+2.787 TL")
+    def test_otomobil_ve_elektrikli_tum_satirlar(self):
+        I = self.oku(self.I)
+        for tur, bol in (("otomobil", 1), ("elektrikli", 4)):
+            self.gir(tur=tur)
+            for h, g in enumerate(self.GRUP):
+                m = [2027, 2024, 2019, 2023, 2018, 2020, 2022, 2021, 2025][h]; yas = 2027 - m + 1
+                self.gir(model=str(m), tescil=str(m), hacim=str(h))
+                for d, no in enumerate(g):
+                    self.gir(deger=str(d))
+                    with self.subTest(tur=tur, grup=h, dilim=d): self.assertEqual(sayi(self.hero()), self.z(I[no][self.kol(yas)]) // bol)
+    def test_2018_oncesi(self):                  # (I/A): değer sorulmaz
+        for h, s in enumerate(self.oku(self.IA)):
+            m = 2017 - h * 3; self.gir(model=str(m), tescil="0", hacim=str(h))
+            with self.subTest(grup=h, model=m): self.assertEqual(sayi(self.hero()), self.z(s[self.kol(2027 - m + 1)])); self.assertFalse(self.p.is_visible("#deger"))
+    def test_diger_araclar(self):
+        for tur, t, sinir in [("motosiklet", self.M, (3, 6, 11, 15))] + [(k, v, (6, 15)) for k, v in self.II.items()]:
+            self.gir(tur=tur); self.assertFalse(self.p.is_visible("#tescil")); self.assertFalse(self.p.is_visible("#deger")); self.assertEqual(self.p.is_visible("#hacim"), tur != "minibus")
+            for h, s in enumerate(self.oku(t)):
+                for m in (2027, 2025, 2024, 2022, 2021, 2017, 2016, 2013, 2012, 1999):
+                    self.gir(hacim=str(h), model=str(m))
+                    with self.subTest(tur=tur, grup=h, model=m): self.assertEqual(sayi(self.hero()), self.z(s[self.kol(2027 - m + 1, sinir)]))
+    def test_yas_gruplari_ve_dusus_yili(self):
+        AD = ["1–3 yaş", "4–6 yaş", "7–11 yaş", "12–15 yaş", "16 yaş ve üzeri"]; s = self.oku(self.IA)[1]
+        for m in range(2008, 2028):
+            self.gir(model=str(m), tescil=str(max(m, 2018)) if m > 2018 else "0"); k = self.kutular(); i = self.kol(2027 - m + 1)
+            with self.subTest(model=m):
+                self.assertEqual(k["Yaş grubu"], AD[i]); son = [4, 7, 12, 16]
+                if i < 4: self.assertTrue(k["Sonraki düşüş"].startswith(str(m + son[i] - 1)), k["Sonraki düşüş"])
+                else: self.assertNotIn("Sonraki düşüş", k)
+                satir = self.js("() => [...document.querySelectorAll('#yasTablo tbody tr')].map(r => r.innerText)"); self.assertEqual(len(satir), 5 - i); self.assertTrue(satir[0].startswith("2027"))
+    def test_yas_grubu_gecisi(self):             # 2021 model: 2026'da 6 yaş 9.012 TL → 2027'de 7 yaş 5.220 × 1,2783
+        self.assertEqual(self.hero(), "6.672 TL"); k = self.kutular(); self.assertEqual((k["2026 vergisi"], k["2026'ya göre"], k["Sonraki düşüş"]), ("9.012 TL", "−2.340 TL", "2032'de 4.710 TL")); self.assertIn("7–11 yaş grubuna geçiyor", self.ilk())
+        self.gir(model="2022"); self.assertNotIn("geçiyor", self.ilk())
+        self.assertEqual(self.js("() => [...document.querySelectorAll('#yasTablo tbody tr')].map(r => r.cells[0].innerText)"), ["2027", "2028–2032", "2033–2036", "2037 ve sonrası"])
+    def test_elektrikli_160_kw(self):            # basında Togg T10X 2026: 17.505 TL (70.018 × %25 = 17.504,50; kanun kesri atar)
+        self.gir(tur="elektrikli"); self.gir(model="2024"); self.assertEqual(self.js("() => document.getElementById('hacim').selectedOptions[0].textContent"), "151–180 kW"); self.assertEqual(self.kutular()["2026 vergisi"], "17.504 TL"); self.assertEqual(sayi(self.hero()), self.z(60905) // 4); self.assertIn("%25", self.ilk())
+    def test_ilk_tescil_yili_sinirlari_secer(self):
+        d = lambda: self.js("() => [...document.getElementById('deger').options].map(o => o.textContent)")
+        self.gir(model="2023"); self.assertEqual(self.js("() => document.getElementById('tescil').value"), "2023"); self.assertEqual(d(), ["114.000 TL'yi aşmayan", "114.000 TL'yi aşan, 199.700 TL'yi aşmayan", "199.700 TL'yi aşan"])
+        self.gir(hacim="3"); self.gir(tescil="2025"); self.assertEqual(d(), ["651.700 TL'yi aşmayan", "651.700 TL'yi aşan"]); self.assertEqual(self.js("() => document.getElementById('deger').value"), "1")
+        self.gir(tescil="0", model="2018"); self.assertEqual(sayi(self.hero()), self.z(12624)); self.gir(tescil="2018"); self.assertEqual(sayi(self.hero()), self.z(15147))
+    def test_motor_degisince_dilim(self):
+        v = lambda: self.js("() => document.getElementById('deger').value")
+        self.gir(deger="0"); self.gir(hacim="0"); self.assertEqual(v(), "0"); self.gir(hacim="4"); self.assertEqual(v(), "1"); self.gir(hacim="0"); self.assertEqual(v(), "2")
+    def test_uyarilar(self):
+        e = lambda: self.js("() => document.getElementById('model-err').textContent")
+        for v, u in (("", "4 rakam"), ("20", "4 rakam"), ("20a1", "4 rakam"), ("2028", "en fazla 2027"), ("1900", "1950")):
+            with self.subTest(model=v): self.gir(model=v); self.assertIn(u, e()); self.assertEqual(self.hero(), "—")
+        self.gir(model="2024", tescil="2020"); self.assertIn("önce olamaz", e()); self.gir(tescil="2023"); self.assertEqual(e(), ""); self.assertNotEqual(self.hero(), "—")
+    def test_2027_tescilde_2026_vergisi_yok(self): self.gir(model="2027"); self.assertNotIn("2026 vergisi", self.kutular()); self.gir(tescil="2026"); self.assertEqual(self.kutular()["2026 vergisi"], "12.028 TL")
+    def test_adres_parametreleri(self):
+        self.ac("?tur=elektrikli&hacim=1&model=2023&deger=0"); self.assertEqual(sayi(self.hero()), self.z(7510) // 4)
+        self.ac("?hacim=3&model=2010"); self.assertEqual(sayi(self.hero()), self.z(2958)); self.ac("?hacim=99&model=abc&tescil=1&tur=ucak&deger=9"); self.assertIn("TL", self.hero())
+    def test_tahmini_ibaresi(self):              # KESIN_2027 doldurulunca kendiliğinden kalkar
+        kesin = self.js("() => MTV.kesin"); m = self.js("() => document.querySelector('main').innerText.toLocaleLowerCase('tr')")
+        self.assertEqual("tahmini" in m, not kesin); self.assertEqual("2027 mtv (tahmini)" in m, not kesin)
+    def test_sayfadaki_tablolar(self):
+        t = self.js("() => [...document.querySelectorAll('main section .dar table:not(#yasTablo)')].map(t => [...t.tBodies[0].rows].map(r => [...r.cells].map(c => c.textContent)))")
+        n = lambda satirlar, bas: [[int(sayi(c)) for c in r[bas:]] for r in satirlar]; z = lambda tt: [[self.z(x) for x in s] for s in tt]; I = self.oku(self.I)
+        self.assertEqual(n(t[0], 2), z(I)); self.assertEqual(n(t[2], 1), z(self.oku(self.IA))); self.assertEqual(n(t[3], 2), [[self.z(x) // 4 for x in s[:3]] for s in I]); self.assertEqual(n(t[4], 1), z(self.oku(self.M)))
+        self.assertEqual(n(t[5], 1), z(self.oku(self.II["minibus"]) + self.oku(self.II["panelvan"]) + self.oku(self.II["kamyonet"])[:2])); self.assertEqual(len(t[1]), 10)
+
+class MtvYeniYil(Arac):
+    slug = Mtv.slug; bugun = "2027-01-02T09:00:00+03:00"
+    def test_yilbasinda_ayni_sonuc(self): self.assertEqual(self.hero(), "6.672 TL")
+
 class Kidem(Arac):
     slug = "kidem-tazminati-hesaplama"
     def hesap(self, giris, cikis, brut="50.000", ek="0", fesih="isveren", dilim="0.15"):
@@ -460,7 +557,7 @@ class SayiOkuma(Arac):
     def test_tum_araclarda_parseTR(self):
         B = {"50.000": 50000, "50000": 50000, "1.234.567,89": 1234567.89, "2,99": 2.99, "2.99": 2.99, "7.5": 7.5, "0.79": 0.79, "36.521,10": 36521.10, "": 0, "abc": 0}
         for s in ["maas-hesaplama", "ocak-2027-zam-hesaplama", "emekli-maasi-hesaplama", "kidem-tazminati-hesaplama", "kredi-hesaplama", "mevduat-faizi-hesaplama",
-                  "kira-artis-hesaplama", "yillik-izin-hesaplama", "fazla-mesai-hesaplama", "issizlik-maasi-hesaplama", "enflasyon-hesaplama"]:
+                  "kira-artis-hesaplama", "yillik-izin-hesaplama", "fazla-mesai-hesaplama", "issizlik-maasi-hesaplama", "enflasyon-hesaplama", "askerlik-dogum-borclanmasi-hesaplama", "mtv-hesaplama"]:
             self.p.goto(ADRES + s + "/")
             for g, b in B.items():
                 with self.subTest(arac=s, girdi=g): self.assertAlmostEqual(self.js("g => parseTR(g)", g), b, 6)

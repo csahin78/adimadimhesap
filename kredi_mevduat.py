@@ -56,7 +56,7 @@ def kredi_sayfalari(page, SITE):
  *([(f"{fmt0(P)} TL ihtiyaç kredisi en fazla kaç ay vadeli olur?", f"En fazla {sinir} ay. BDDK'nın 17 Aralık 2026 tarihli kararıyla 250.000 TL ve altında 36 ay, 250.000 TL'nin üzerinde 24 ay sınırı uygulanıyor.")] if sinir else []),
  ("Erken kapatabilir miyim?", "Evet; kalan anapara ve işlemiş faiz ödenir. " + ("Konut kredisinde kalan vade 36 ayı aşmıyorsa %1, aşıyorsa %2 erken kapatma ücreti alınabilir." if tur == "konut" else "İhtiyaç ve taşıt kredilerinde erken kapatma ücreti yoktur.")),
 ])}
-<section class="card"><h2>Diğer tutarlar</h2><p>{' · '.join(f"<a href='/kredi-hesaplama/{x}-tl-{sp}-taksiti/'>{fmt0(x)} TL</a>" for x in tutarlar if x != P)}</p><p><a href="/kredi-hesaplama/">Kredi hesaplama aracı</a> · <a href="/rehber/kredi-faizi-nasil-hesaplanir/">Kredi faizi nasıl hesaplanır?</a></p></section>"""
+<section class="card"><h2>Diğer tutarlar</h2><p>{' · '.join(f"<a href='/kredi-hesaplama/{x}-tl-{sp}-taksiti/'>{fmt0(x)} TL</a>" for x in tutarlar if x != P)}</p><p><a href="/kredi-hesaplama/">Kredi hesaplama aracı</a> · <a href="/rehber/kredi-faizi-nasil-hesaplanir/">Kredi faizi nasıl hesaplanır?</a>{' · <a href="/mtv-hesaplama/">Araba vergisi (MTV) hesaplama</a>' if tur == "tasit" else ""}</p></section>"""
             page(slug, f"{fmt0(P)} TL {ad} Kredisi Taksiti Ne Kadar? ({', '.join(str(v) for v in vadeler)} Ay)",
                  f"{fmt0(P)} TL {ltr(ad)} kredisi taksiti: {', '.join(str(v) for v in vadeler)} ay vade ve {pct(faizler[0])}–{pct(faizler[-1])} aylık faiz için {'KKDF-BSMV dahil ' if k > 1 else ''}aylık taksit ve toplam geri ödeme tablosu, adım adım örnek.", body, "kredi-hesaplama")
             urls.append(f"{SITE}/{slug}/")

@@ -10,7 +10,7 @@ from testler.test_araclar import K, KOK, bilesik, bordro, sayi, tr
 setUpModule, tearDownModule = T.setUpModule, T.tearDownModule
 SITE = KOK / "site"
 ARACLAR = ["maas-hesaplama", "ocak-2027-zam-hesaplama", "ne-zaman-emekli-olurum", "emekli-maasi-hesaplama", "kidem-tazminati-hesaplama", "kredi-hesaplama",
-           "mevduat-faizi-hesaplama", "kira-artis-hesaplama", "yillik-izin-hesaplama", "fazla-mesai-hesaplama", "issizlik-maasi-hesaplama", "enflasyon-hesaplama"]
+           "mevduat-faizi-hesaplama", "kira-artis-hesaplama", "yillik-izin-hesaplama", "fazla-mesai-hesaplama", "issizlik-maasi-hesaplama", "enflasyon-hesaplama", "askerlik-dogum-borclanmasi-hesaplama", "mtv-hesaplama"]
 BUGUN = dt.date(2026, 12, 24)
 g_ = lambda d: d.strftime("%d.%m.%Y")
 
@@ -126,6 +126,7 @@ class Baglantilar(T.Arac):
             elif k == "grup": self.assertEqual(self.js("() => grup"), v)
             elif k == "yil": self.assertTrue(self.js("() => document.querySelector('#tiles').innerText").startswith("") and f"{v} yıl 0 ay" in self.js("() => document.querySelector('#tiles').innerText"), f"{v} yıl açılmıyor")
             elif a["_sen"]: self.assertEqual(str(a["_sen"][k]), str(type(a["_sen"][k])(float(v)) if not isinstance(a["_sen"][k], str) else v))
+            elif not re.search(r"\d", v): self.assertEqual(a[k], v)
             elif s == "maas-hesaplama": self.assertAlmostEqual(n(a["amount"]), float(v), 2); self.assertEqual(a["_dir"], k)
             else: self.assertAlmostEqual(n(a[k]), float(v), 2)
     def test_hazir_sayfalardaki_baglantilar(self):

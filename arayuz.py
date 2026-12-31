@@ -15,6 +15,7 @@ _P = {
  "kidem-tazminati-hesaplama": '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 13h18"/>',
  "kredi-hesaplama": '<path d="M3 10l9-6 9 6"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/>',
  "mevduat-faizi-hesaplama": '<circle cx="7" cy="7" r="2.2"/><circle cx="17" cy="17" r="2.2"/><path d="M19 5L5 19"/>',
+ "mtv-hesaplama": '<path d="M4 16v-4l2-5.2A2 2 0 0 1 7.9 5.5h8.2A2 2 0 0 1 18 6.8L20 12v4z"/><path d="M4 12h16"/><circle cx="7.5" cy="16.5" r="1.8"/><circle cx="16.5" cy="16.5" r="1.8"/>',
  "kira-artis-hesaplama": '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>',
  "yillik-izin-hesaplama": '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
  "fazla-mesai-hesaplama": '<circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/>',
@@ -27,14 +28,14 @@ def ikon(slug, boy=22):
 GRUPLAR = [
  ("Maaş ve çalışma", ["maas-hesaplama", "ocak-2027-zam-hesaplama", "kidem-tazminati-hesaplama", "yillik-izin-hesaplama", "fazla-mesai-hesaplama", "issizlik-maasi-hesaplama"]),
  ("Emeklilik", ["ne-zaman-emekli-olurum", "askerlik-dogum-borclanmasi-hesaplama", "emekli-maasi-hesaplama"]),
- ("Kredi ve birikim", ["kredi-hesaplama", "mevduat-faizi-hesaplama"]),
+ ("Kredi, birikim ve araç", ["kredi-hesaplama", "mevduat-faizi-hesaplama", "mtv-hesaplama"]),
  ("Kira ve enflasyon", ["kira-artis-hesaplama", "enflasyon-hesaplama"]),
 ]
 
 KAYNAK = {
  "maas-hesaplama": "GİB, SGK", "ocak-2027-zam-hesaplama": "TÜİK, SGK, Hakem Kurulu", "ne-zaman-emekli-olurum": "506, 5510 ve 7438 sayılı Kanunlar",
  "askerlik-dogum-borclanmasi-hesaplama": "SGK, 5510 sayılı Kanun m. 41", "emekli-maasi-hesaplama": "SGK, 5510 sayılı Kanun", "kidem-tazminati-hesaplama": "İş Kanunu, Hazine ve Maliye Bakanlığı", "kredi-hesaplama": "KKDF ve BSMV mevzuatı",
- "mevduat-faizi-hesaplama": "GİB (stopaj)", "kira-artis-hesaplama": "TÜİK, Borçlar Kanunu 344", "yillik-izin-hesaplama": "4857 sayılı İş Kanunu",
+ "mevduat-faizi-hesaplama": "GİB (stopaj)", "mtv-hesaplama": "197 sayılı Kanun, MTV Genel Tebliği", "kira-artis-hesaplama": "TÜİK, Borçlar Kanunu 344", "yillik-izin-hesaplama": "4857 sayılı İş Kanunu",
  "fazla-mesai-hesaplama": "4857 sayılı İş Kanunu", "issizlik-maasi-hesaplama": "İŞKUR, 4447 sayılı Kanun", "enflasyon-hesaplama": "TÜİK",
 }
 GUNCEL = "14.12.2026"
@@ -43,6 +44,7 @@ GUNCEL_OZEL["kredi-hesaplama"] = "24.12.2026"  # BDDK vade sınırı
 GUNCEL_OZEL["issizlik-maasi-hesaplama"] = "24.12.2026"  # ayrılış nedenleri
 GUNCEL_OZEL["mevduat-faizi-hesaplama"] = GUNCEL_OZEL["kidem-tazminati-hesaplama"] = "28.12.2026"  # stopaj süresi notu; 2027 tavan uyarısı
 GUNCEL_OZEL["askerlik-dogum-borclanmasi-hesaplama"] = "28.12.2026"
+GUNCEL_OZEL["mtv-hesaplama"] = "31.12.2026"
 GUNCEL_OZEL["kira-artis-hesaplama"] = "28.12.2026"  # Ocak tavanı tahmini
 GUNCEL_OZEL["ne-zaman-emekli-olurum"] = "24.12.2026"  # 3.600 gün seçeneği
 
